@@ -160,8 +160,10 @@ export function distribute(input: Partial<Heirs>): Result {
   };
   const split2to1 = (R: Frac, male: HeirKey, males: number, female: HeirKey, females: number, article: string) => {
     const units = males * 2 + females;
-    if (males) giveAsaba(male, mul(R, fr(males * 2, units)), article);
-    if (females) giveAsaba(female, mul(R, fr(females, units)), article);
+    // Males alone inherit by themselves (349); with females it is the 2:1 rule (351).
+    const art = article === "351" && females === 0 ? "349" : article;
+    if (males) giveAsaba(male, mul(R, fr(males * 2, units)), art);
+    if (females) giveAsaba(female, mul(R, fr(females, units)), art);
   };
   let special: T | undefined;
   let R = cmp(totalFard, ONE) < 0 ? sub(ONE, totalFard) : ZERO;
@@ -225,7 +227,7 @@ export function distribute(input: Partial<Heirs>): Result {
     giveAsaba("patSister", R, "352"); takenBy = "patSister";
   } else {
     for (const k of ["fullNephew", "patNephew", "fullUncle", "patUncle", "fullCousin", "patCousin"] as HeirKey[]) {
-      if (h[k] > 0) { giveAsaba(k, R, "349–350"); takenBy = k; break; }
+      if (h[k] > 0) { giveAsaba(k, R, "349، 350"); takenBy = k; break; }
     }
   }
 

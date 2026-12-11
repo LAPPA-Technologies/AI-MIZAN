@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getDictionary, getLocale } from "../../../lib/i18n";
 import HeritageCalculator from "../../../components/simulators/HeritageCalculator";
+import { getV2ArticleRange } from "../../../lib/lawV2";
 
 export async function generateMetadata() {
   const locale = await getLocale();
@@ -14,6 +15,8 @@ export async function generateMetadata() {
 export default async function HeritagePage() {
   const locale = await getLocale();
   const dict = getDictionary(locale);
+  // The inheritance articles of the Family Code, shown under each result as its legal basis.
+  const cited = await getV2ArticleRange("family_code", 321, 372).catch(() => null);
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
@@ -28,7 +31,7 @@ export default async function HeritagePage() {
         <h1 className="text-3xl font-bold text-slate-900 leading-tight">{dict.simInheritanceTitle}</h1>
         <p className="mt-2 text-slate-500 leading-relaxed">{dict.simInheritanceDescription}</p>
       </div>
-      <HeritageCalculator dict={dict} lang={locale} />
+      <HeritageCalculator dict={dict} lang={locale} cited={cited} />
 
       {/* Guide cross-link */}
       <Link

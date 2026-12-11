@@ -7,6 +7,7 @@ import CalculatorArticlesStrip from "./CalculatorArticlesStrip";
 import ArticleModal from "../laws/ArticleModal";
 import { CALCULATOR_ARTICLES, RELATED_CALCULATORS, type ArticleRef } from "../../lib/calculatorArticles";
 import { distribute, fracStr, HEIR_LABELS, NO_HEIRS, type Frac, type Heirs } from "../../lib/inheritance";
+import type { CitedArticle } from "../../lib/lawV2";
 
 // The rules live in lib/inheritance.ts (tested by scripts/test-inheritance.ts).
 type HeirResult = {
@@ -57,7 +58,22 @@ interface HeritageCalculatorProps {
 
 const BLANK_INP: Heirs = NO_HEIRS;
 
-export default function HeritageCalculator({ dict, lang }: HeritageCalculatorProps) {
+type Cited = { articles: Record<string, CitedArticle>; officialUrl: string | null; verified: boolean } | null;
+
+/** The articles a result relied on, each with the heirs it was applied to. */
+function legalBasis(results: HeirResult[], awl: boolean, lang: string) {
+  const map = new Map<string, string[]>();
+  for (const r of results) {
+    const label = lang === "ar" ? r.labelAr : lang === "fr" ? r.labelFr : r.labelEn;
+    for (const n of (r.article ?? "").split(/[،,]\s*/).map((s) => s.trim()).filter(Boolean)) {
+      map.set(n, [...(map.get(n) ?? []), label]);
+    }
+  }
+  if (awl && !map.has("367")) map.set("367", []);
+  return [...map.entries()].sort((a, b) => parseInt(a[0]) - parseInt(b[0]));
+}
+
+export default function HeritageCalculator({ dict, lang, cited }: HeritageCalculatorProps & { cited?: Cited }) {
   const t = (ar: string, fr: string, en: string) => lang === "ar" ? ar : lang === "fr" ? fr : en;
   const isRtl = lang === "ar";
 
@@ -521,6 +537,58 @@ export default function HeritageCalculator({ dict, lang }: HeritageCalculatorPro
                 </div>
               )}
 
+              {/* Legal basis: the exact articles this distribution applied */}
+              {cited && (
+                <section className="rounded-xl border border-slate-200 bg-white">
+                  <div className="px-4 pt-3 pb-2">
+                    <h4 className="text-sm font-bold text-slate-800">
+                      {t("الأساس القانوني لهذا التوزيع", "Base légale de ce partage", "Legal basis for this distribution")}
+                    </h4>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {t(
+                        "نص المواد المطبقة من مدونة الأسرة، كما وردت في النص الرسمي.",
+                        "Texte des articles appliqués du Code de la famille, tel qu'il figure dans le texte officiel (en arabe).",
+                        "Text of the Family Code articles applied, as in the official text (in Arabic)."
+                      )}
+                    </p>
+                  </div>
+                  <div className="divide-y divide-slate-100">
+                    {legalBasis(calcResult.results, calcResult.needsAul, lang).map(([num, heirs]) => {
+                      const art = cited.articles[num];
+                      if (!art) return null;
+                      return (
+                        <details key={num} className="group px-4 py-2.5">
+                          <summary className="flex cursor-pointer list-none items-start justify-between gap-3 text-sm">
+                            <span className="min-w-0">
+                              <span className="font-semibold text-green-800">{t("المادة", "Article", "Article")} {num}</span>
+                              {heirs.length > 0 && (
+                                <span className="text-slate-500"> · {[...new Set(heirs)].join("، ")}</span>
+                              )}
+                            </span>
+                            <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden className="heir-chevron mt-0.5 shrink-0 text-slate-400 transition-transform">
+                              <path fillRule="evenodd" d="M5.2 7.2a.75.75 0 011.06 0L10 10.94l3.74-3.74a.75.75 0 111.06 1.06l-4.27 4.27a.75.75 0 01-1.06 0L5.2 8.26a.75.75 0 010-1.06z" clipRule="evenodd" />
+                            </svg>
+                          </summary>
+                          <div dir="rtl" lang="ar" className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-sm leading-7 text-slate-800 whitespace-pre-line">
+                            {art.text}
+                          </div>
+                          {cited.officialUrl && art.page && (
+                            <a
+                              href={`${cited.officialUrl}#page=${art.page}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mt-1.5 inline-block text-xs font-medium text-green-700 hover:underline"
+                            >
+                              {t("النص الرسمي (PDF)", "Texte officiel (PDF)", "Official text (PDF)")} · {t("ص.", "p.", "p.")} {art.page}
+                            </a>
+                          )}
+                        </details>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+
               {/* Legal reference note */}
               <p className="text-xs text-slate-400">
                 {t(
@@ -589,6 +657,7 @@ export default function HeritageCalculator({ dict, lang }: HeritageCalculatorPro
       <ArticleModal articleRef={modalArticle} lang={lang} dict={dict} onClose={() => setModalArticle(null)} />
 
       <style jsx global>{`
+        details[open] > summary .heir-chevron { transform: rotate(180deg); }
         @keyframes simSlideUp {
           from { opacity: 0; transform: translateY(16px); }
           to { opacity: 1; transform: translateY(0); }

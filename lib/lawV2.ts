@@ -39,6 +39,25 @@ export async function getV2Tree(versionId: string): Promise<V2Node[]> {
   });
 }
 
+export type CitedArticle = { number: string; text: string; page: number | null };
+
+/** Arabic text of a range of articles, for showing the exact article a tool relied on. */
+export async function getV2ArticleRange(code: string, from: number, to: number) {
+  const v2 = await getV2Law(code);
+  if (!v2) return null;
+  const arts = await prisma.article.findMany({
+    where: { versionId: v2.version.id, numberSort: { gte: from, lte: to } },
+    include: { texts: { where: { language: "ar" } } },
+    orderBy: { position: "asc" },
+  });
+  const articles: Record<string, CitedArticle> = {};
+  for (const a of arts) {
+    const t = a.texts[0];
+    if (t) articles[a.number] = { number: a.number, text: t.text, page: t.pageStart };
+  }
+  return { articles, officialUrl: v2.source?.officialUrl ?? null, verified: v2.verified };
+}
+
 /** Show paragraph breaks: the extractor stores each article as one line. */
 export function paragraphs(text: string): string[] {
   return text
