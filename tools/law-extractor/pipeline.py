@@ -495,6 +495,13 @@ def learned_repair(doc: dict) -> int:
             a.setdefault("aiChanges", []).extend(_word_changes(a["text"], new))
             a["text"] = new
             changed += 1
+    # Headings have the same PDF defects as article text.
+    for n in doc.get("structure", []):
+        new = _AR_RUN.sub(lambda m: mapping.get(m.group(0), m.group(0)), n["heading"])
+        if new != n["heading"] and _guard_key(new) == _guard_key(n["heading"]):
+            n.setdefault("aiChanges", []).extend(_word_changes(n["heading"], new))
+            n.setdefault("rawHeading", n["heading"])
+            n["heading"] = new
     doc["report"]["learnedFixes"] = len(mapping)
     doc["report"]["learnedChanged"] = changed
     return changed
@@ -591,6 +598,44 @@ def ai_repair(doc: dict, limit: int | None = None, workers: int = 6, model: str 
     doc["report"]["aiRejected"] = sum(1 for a in doc["articles"] if "ai_fix_rejected" in a["flags"])
 
 
+def ai_repair_headings(doc: dict, model: str = AI_MODEL) -> None:
+    """All headings of a law in one guarded call (they are short)."""
+    import anthropic
+    from dotenv import load_dotenv
+    load_dotenv(TOOL_DIR / ".env")
+    todo = [n for n in doc.get("structure", []) if not n.get("aiDone")]
+    if not todo:
+        return
+    extra = {"thinking": {"type": "between_tools"}} if model == "claude-sonnet-5-5" else {}
+    resp = anthropic.Anthropic().messages.create(
+        model=model, max_tokens=8000, output_config={"effort": "low"},
+        messages=[{"role": "user", "content": AI_PROMPT.replace("Text:", "Text (one heading per line; keep exactly one output line per input line):")
+                   + "\n".join(n["heading"] for n in todo)}],
+        **extra,
+    )
+    price_in, price_out = PRICES.get(model, (5.0, 25.0))
+    cost = (resp.usage.input_tokens * price_in + resp.usage.output_tokens * price_out) / 1e6
+    lines = "".join(b.text for b in resp.content if b.type == "text").strip().split("\n")
+    if resp.stop_reason != "end_turn" or len(lines) != len(todo):
+        print(f"[AI] headings: unusable reply ({len(lines)} lines for {len(todo)}), nothing changed")
+        return
+    changed = 0
+    for n, fixed in zip(todo, lines):
+        fixed = fixed.strip()
+        n["aiDone"] = True
+        if _guard_key(fixed) != _guard_key(n["heading"]):
+            n["aiRejected"] = True
+            continue
+        ch = _word_changes(n["heading"], fixed)
+        if ch:
+            n.setdefault("aiChanges", []).extend(ch)
+            n.setdefault("rawHeading", n["heading"])
+            n["heading"] = fixed
+            changed += 1
+    doc["report"]["aiCostUsd"] = round(doc["report"].get("aiCostUsd", 0) + cost, 4)
+    print(f"[AI] headings: {changed} of {len(todo)} corrected, about ${cost:.4f}")
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description="AI-Mizan law extraction pipeline v2")
@@ -621,9 +666,11 @@ def main() -> None:
 
     if args.cmd == "repair":
         result = json.loads(args.draft.read_text(encoding="utf-8"))
+        learned_repair(result)  # free fixes first, so the AI sees less
         if args.ai:
             ai_repair(result, limit=args.ai_limit, model=args.model, budget=args.budget)
-        learned_repair(result)
+            ai_repair_headings(result, model=args.model)
+            learned_repair(result)
         out = args.draft.resolve()
     else:
         result = extract(args.slug, args.lang)

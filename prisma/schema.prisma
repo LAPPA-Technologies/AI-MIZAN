@@ -222,6 +222,14 @@ model StructureNode {
   headingAr String? @map("heading_ar")
   headingFr String? @map("heading_fr")
   position  Int
+  page      Int? // PDF page where the heading is printed (Arabic source)
+
+  // Headings go through the same two-person review as article texts.
+  status       TextStatus @default(EXTRACTED)
+  checkedById  String?    @map("checked_by_id")
+  checkedAt    DateTime?  @map("checked_at")
+  approvedById String?    @map("approved_by_id")
+  approvedAt   DateTime?  @map("approved_at")
 
   version  LawVersion      @relation(fields: [versionId], references: [id], onDelete: Cascade)
   parent   StructureNode?  @relation("NodeTree", fields: [parentId], references: [id], onDelete: Cascade)

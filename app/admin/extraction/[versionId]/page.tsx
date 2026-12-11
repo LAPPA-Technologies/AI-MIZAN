@@ -51,6 +51,8 @@ export default async function VersionPage({
   });
   const total = allCounts.reduce((s, r) => s + r._count._all, 0);
   const approved = allCounts.find((r) => r.status === "APPROVED")?._count._all ?? 0;
+  const headingsTotal = await prisma.structureNode.count({ where: { versionId } });
+  const headingsApproved = await prisma.structureNode.count({ where: { versionId, status: "APPROVED" } });
 
   // The next article this person should look at, for the "start" button.
   const nextStatus: TextStatus[] = can.approve(user.role) && !can.check(user.role)
@@ -92,6 +94,10 @@ export default async function VersionPage({
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
           <p className="text-sm">{approved} / {total} textes approuvés</p>
+          <p className="text-sm">
+            {headingsApproved} / {headingsTotal} titres approuvés ·{" "}
+            <Link href={`/admin/extraction/${versionId}/titres`} className="text-green-700 underline">Vérifier les titres et chapitres</Link>
+          </p>
           {next && !locked && (
             <Link href={`/admin/extraction/${versionId}/${next.articleId}?lang=${lang}`}
               className="block rounded-lg bg-green-600 py-2 text-center font-medium text-white hover:bg-green-700">
@@ -102,7 +108,7 @@ export default async function VersionPage({
             <form action={signOff} className="space-y-2">
               <input type="hidden" name="versionId" value={versionId} />
               <textarea name="note" placeholder="Note de signature (facultatif)" className="w-full rounded-lg border border-slate-300 p-2 text-sm" rows={2} />
-              <button disabled={approved !== total || total === 0}
+              <button disabled={approved !== total || total === 0 || headingsApproved !== headingsTotal}
                 className="w-full rounded-lg border border-green-600 py-2 text-sm font-medium text-green-700 disabled:opacity-40">
                 Signer la version
               </button>

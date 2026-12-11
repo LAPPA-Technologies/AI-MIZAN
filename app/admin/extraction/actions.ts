@@ -144,6 +144,70 @@ export async function addComment(form: FormData) {
   redirect(back(t));
 }
 
+// ── Headings (books, titles, chapters…) ──────────────────────────────────────
+// Same two-person rule as article texts. Send-back comments live in the audit log.
+
+async function loadNode(id: string) {
+  const n = await prisma.structureNode.findUnique({ where: { id }, include: { version: true } });
+  if (!n) throw new Error("Titre introuvable");
+  if (n.version.status !== "DRAFT" && n.version.status !== "IN_REVIEW") throw new Error("Cette version est verrouillée");
+  return n;
+}
+
+function backToHeadings(n: { versionId: string; id: string }) {
+  revalidatePath(`${BASE}/${n.versionId}/titres`);
+  return `${BASE}/${n.versionId}/titres#n-${n.id}`;
+}
+
+/** Editor saves (and optionally checks) a heading. Any edit resets it. */
+export async function saveHeading(form: FormData) {
+  const user = await requireUser();
+  if (!can.edit(user.role)) throw new Error("Action réservée à l'éditeur");
+  const n = await loadNode(String(form.get("id")));
+  if (n.status === "APPROVED") throw new Error("Titre déjà approuvé : le relecteur doit d'abord le renvoyer");
+  const heading = String(form.get("heading") ?? "").replace(/\s+/g, " ").trim();
+  if (!heading) throw new Error("Le titre est vide");
+  if (heading !== n.headingAr) {
+    await prisma.structureNode.update({
+      where: { id: n.id }, data: { headingAr: heading, status: "EXTRACTED", checkedById: null, checkedAt: null },
+    });
+    await audit(user.id, "edit_heading", "StructureNode", n.id, { heading: n.headingAr }, { heading });
+  }
+  if (form.get("andCheck") === "1") {
+    await prisma.structureNode.update({
+      where: { id: n.id }, data: { status: "CHECKED", checkedById: user.id, checkedAt: new Date() },
+    });
+    await audit(user.id, "check_heading", "StructureNode", n.id, { status: n.status }, { status: "CHECKED" });
+  }
+  redirect(backToHeadings(n));
+}
+
+export async function approveHeading(form: FormData) {
+  const user = await requireUser();
+  if (!can.approve(user.role)) throw new Error("Action réservée au relecteur");
+  const n = await loadNode(String(form.get("id")));
+  if (n.status !== "CHECKED") throw new Error("Le titre doit d'abord être vérifié par l'éditeur");
+  if (n.checkedById === user.id) throw new Error("La même personne ne peut pas vérifier et approuver");
+  await prisma.structureNode.update({
+    where: { id: n.id }, data: { status: "APPROVED", approvedById: user.id, approvedAt: new Date() },
+  });
+  await audit(user.id, "approve_heading", "StructureNode", n.id, { status: n.status }, { status: "APPROVED" });
+  redirect(backToHeadings(n));
+}
+
+export async function sendBackHeading(form: FormData) {
+  const user = await requireUser();
+  if (!can.approve(user.role)) throw new Error("Action réservée au relecteur");
+  const n = await loadNode(String(form.get("id")));
+  const comment = String(form.get("comment") ?? "").trim();
+  if (!comment) throw new Error("Expliquez ce qui ne va pas");
+  await prisma.structureNode.update({
+    where: { id: n.id }, data: { status: "SENT_BACK", approvedById: null, approvedAt: null },
+  });
+  await audit(user.id, "send_back_heading", "StructureNode", n.id, { status: n.status }, { status: "SENT_BACK", comment });
+  redirect(backToHeadings(n));
+}
+
 // ── Versions ─────────────────────────────────────────────────────────────────
 
 /** The reviewer signs off a language once every article in it is approved. */
@@ -158,6 +222,8 @@ export async function signOff(form: FormData) {
     where: { article: { versionId }, status: { not: "APPROVED" } },
   });
   if (notApproved > 0) throw new Error(`${notApproved} textes ne sont pas encore approuvés`);
+  const headingsLeft = await prisma.structureNode.count({ where: { versionId, status: { not: "APPROVED" } } });
+  if (headingsLeft > 0) throw new Error(`${headingsLeft} titres (livres, chapitres…) ne sont pas encore approuvés`);
   await prisma.lawVersion.update({
     where: { id: versionId },
     data: { status: "SIGNED_OFF", signedOffById: user.id, signedOffAt: new Date(), signOffNote: note },

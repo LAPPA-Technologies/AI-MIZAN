@@ -48,7 +48,7 @@
   "aiRejected": 18,
   "learnedFixes": 158,
   "learnedChanged": 0,
-  "aiCostUsd": 0.5233,
+  "aiCostUsd": 0.5467,
   "aiDone": 400
  },
  "structure": [
@@ -58,7 +58,8 @@
    "level": "title",
    "heading": "باب تمهيدي: أحكام عامة",
    "position": 1,
-   "page": 10
+   "page": 10,
+   "aiDone": true
   },
   {
    "key": "n2",
@@ -66,7 +67,8 @@
    "level": "book",
    "heading": "الكتاب الأول: الزواج",
    "position": 2,
-   "page": 11
+   "page": 11,
+   "aiDone": true
   },
   {
    "key": "n3",
@@ -74,7 +76,8 @@
    "level": "part",
    "heading": "القسم الأول: الخطبة والزواج",
    "position": 3,
-   "page": 11
+   "page": 11,
+   "aiDone": true
   },
   {
    "key": "n4",
@@ -82,7 +85,8 @@
    "level": "title",
    "heading": "الباب الأول: الخطبة",
    "position": 4,
-   "page": 11
+   "page": 11,
+   "aiDone": true
   },
   {
    "key": "n5",
@@ -90,23 +94,40 @@
    "level": "title",
    "heading": "الباب الثاني: الزواج",
    "position": 5,
-   "page": 12
+   "page": 12,
+   "aiDone": true
   },
   {
    "key": "n6",
    "parentKey": "n2",
    "level": "part",
-   "heading": "القسم الثاني: الأهلية والوالية والصداق",
+   "heading": "القسم الثاني: الأهلية والولاية والصداق",
    "position": 6,
-   "page": 16
+   "page": 16,
+   "aiDone": true,
+   "aiChanges": [
+    [
+     "والوالية",
+     "والولاية"
+    ]
+   ],
+   "rawHeading": "القسم الثاني: الأهلية والوالية والصداق"
   },
   {
    "key": "n7",
    "parentKey": "n6",
    "level": "title",
-   "heading": "الباب الأول: الأهلية والوالية في الزواج",
+   "heading": "الباب الأول: الأهلية والولاية في الزواج",
    "position": 7,
-   "page": 16
+   "page": 16,
+   "aiDone": true,
+   "aiChanges": [
+    [
+     "والوالية",
+     "والولاية"
+    ]
+   ],
+   "rawHeading": "الباب الأول: الأهلية والوالية في الزواج"
   },
   {
    "key": "n8",
@@ -114,7 +135,8 @@
    "level": "title",
    "heading": "الباب الثاني: الصداق",
    "position": 8,
-   "page": 17
+   "page": 17,
+   "aiDone": true
   },
   {
    "key": "n9",
@@ -122,7 +144,8 @@
    "level": "part",
    "heading": "القسم الثالث: موانع الزواج",
    "position": 9,
-   "page": 19
+   "page": 19,
+   "aiDone": true
   },
   {
    "key": "n10",
@@ -130,7 +153,8 @@
    "level": "title",
    "heading": "الباب الأول: الموانع المؤبدة",
    "position": 10,
-   "page": 19
+   "page": 19,
+   "aiDone": true
   },
   {
    "key": "n11",
@@ -138,7 +162,8 @@
    "level": "title",
    "heading": "الباب الثاني: الموانع المؤقتة",
    "position": 11,
-   "page": 20
+   "page": 20,
+   "aiDone": true
   },
   {
    "key": "n12",
@@ -146,7 +171,8 @@
    "level": "part",
    "heading": "القسم الرابع: الشروط الإرادية لعقد الزواج وآثارها",
    "position": 12,
-   "page": 23
+   "page": 23,
+   "aiDone": true
   },
   {
    "key": "n13",
@@ -154,15 +180,24 @@
    "level": "part",
    "heading": "القسم الخامس: أنواع الزواج وأحكامها",
    "position": 13,
-   "page": 24
+   "page": 24,
+   "aiDone": true
   },
   {
    "key": "n14",
    "parentKey": "n13",
    "level": "title",
-   "heading": "الباب الأول: الزواج الصحيح وآث اره",
+   "heading": "الباب الأول: الزواج الصحيح وآثاره",
    "position": 14,
-   "page": 24
+   "page": 24,
+   "aiDone": true,
+   "aiChanges": [
+    [
+     "وآث اره",
+     "وآثاره"
+    ]
+   ],
+   "rawHeading": "الباب الأول: الزواج الصحيح وآث اره"
   },
   {
    "key": "n15",
@@ -170,7 +205,8 @@
    "level": "section",
    "heading": "الفرع الأول: الزوجان",
    "position": 15,
-   "page": 24
+   "page": 24,
+   "aiDone": true
   },
   {
    "key": "n16",
@@ -178,7 +214,8 @@
    "level": "section",
    "heading": "الفرع الثاني: الأطفال",
    "position": 16,
-   "page": 25
+   "page": 25,
+   "aiDone": true
   },
   {
    "key": "n17",
@@ -186,7 +223,8 @@
    "level": "section",
    "heading": "الفرع الثالث: الأقارب",
    "position": 17,
-   "page": 26
+   "page": 26,
+   "aiDone": true
   },
   {
    "key": "n18",
@@ -194,7 +232,8 @@
    "level": "title",
    "heading": "الباب الثاني: الزواج غير الصحيح وآثاره",
    "position": 18,
-   "page": 26
+   "page": 26,
+   "aiDone": true
   },
   {
    "key": "n19",
@@ -202,7 +241,8 @@
    "level": "section",
    "heading": "الفرع الأول: الزواج الباطل",
    "position": 19,
-   "page": 27
+   "page": 27,
+   "aiDone": true
   },
   {
    "key": "n20",
@@ -210,23 +250,40 @@
    "level": "section",
    "heading": "الفرع الثاني: الزواج الفاسد",
    "position": 20,
-   "page": 27
+   "page": 27,
+   "aiDone": true
   },
   {
    "key": "n21",
    "parentKey": "n2",
    "level": "part",
-   "heading": "القسم السادس: الإجراءات الإدارية والشكلية إلبرام عقد الزواج",
+   "heading": "القسم السادس: الإجراءات الإدارية والشكلية لإبرام عقد الزواج",
    "position": 21,
-   "page": 28
+   "page": 28,
+   "aiDone": true,
+   "aiChanges": [
+    [
+     "إلبرام",
+     "لإبرام"
+    ]
+   ],
+   "rawHeading": "القسم السادس: الإجراءات الإدارية والشكلية إلبرام عقد الزواج"
   },
   {
    "key": "n22",
    "parentKey": null,
    "level": "book",
-   "heading": "الكتاب الثاني: انحالل ميثاق الزوجية وآثاره",
+   "heading": "الكتاب الثاني: انحلال ميثاق الزوجية وآثاره",
    "position": 22,
-   "page": 32
+   "page": 32,
+   "aiChanges": [
+    [
+     "انحالل",
+     "انحلال"
+    ]
+   ],
+   "rawHeading": "الكتاب الثاني: انحالل ميثاق الزوجية وآثاره",
+   "aiDone": true
   },
   {
    "key": "n23",
@@ -234,7 +291,8 @@
    "level": "part",
    "heading": "القسم الأول: أحكام عامة",
    "position": 23,
-   "page": 32
+   "page": 32,
+   "aiDone": true
   },
   {
    "key": "n24",
@@ -242,7 +300,8 @@
    "level": "part",
    "heading": "القسم الثاني: الوفاة والفسخ",
    "position": 24,
-   "page": 33
+   "page": 33,
+   "aiDone": true
   },
   {
    "key": "n25",
@@ -250,7 +309,8 @@
    "level": "title",
    "heading": "الباب الأول: الوفاة",
    "position": 25,
-   "page": 33
+   "page": 33,
+   "aiDone": true
   },
   {
    "key": "n26",
@@ -258,15 +318,24 @@
    "level": "title",
    "heading": "الباب الثاني: الفسخ",
    "position": 26,
-   "page": 34
+   "page": 34,
+   "aiDone": true
   },
   {
    "key": "n27",
    "parentKey": "n22",
    "level": "part",
-   "heading": "القسم الثالث: الطالق",
+   "heading": "القسم الثالث: الطلاق",
    "position": 27,
-   "page": 34
+   "page": 34,
+   "aiChanges": [
+    [
+     "الطالق",
+     "الطلاق"
+    ]
+   ],
+   "rawHeading": "القسم الثالث: الطالق",
+   "aiDone": true
   },
   {
    "key": "n28",
@@ -274,7 +343,8 @@
    "level": "part",
    "heading": "القسم الرابع: التطليق",
    "position": 28,
-   "page": 38
+   "page": 38,
+   "aiDone": true
   },
   {
    "key": "n29",
@@ -282,23 +352,40 @@
    "level": "title",
    "heading": "الباب الأول: التطليق بطلب أحد الزوجين بسبب الشقاق",
    "position": 29,
-   "page": 38
+   "page": 38,
+   "aiDone": true
   },
   {
    "key": "n30",
    "parentKey": "n28",
    "level": "title",
-   "heading": "الباب الثاني: التطليق ألسباب أخرى",
+   "heading": "الباب الثاني: التطليق لأسباب أخرى",
    "position": 30,
-   "page": 39
+   "page": 39,
+   "aiDone": true,
+   "aiChanges": [
+    [
+     "ألسباب",
+     "لأسباب"
+    ]
+   ],
+   "rawHeading": "الباب الثاني: التطليق ألسباب أخرى"
   },
   {
    "key": "n31",
    "parentKey": "n30",
    "level": "section",
-   "heading": "الفرع الأول: الإخالل بشرط في عقد الزواج أو الضرر",
+   "heading": "الفرع الأول: الإخلال بشرط في عقد الزواج أو الضرر",
    "position": 31,
-   "page": 39
+   "page": 39,
+   "aiChanges": [
+    [
+     "الإخالل",
+     "الإخلال"
+    ]
+   ],
+   "rawHeading": "الفرع الأول: الإخالل بشرط في عقد الزواج أو الضرر",
+   "aiDone": true
   },
   {
    "key": "n32",
@@ -306,7 +393,8 @@
    "level": "section",
    "heading": "الفرع الثاني: عدم الإنفاق",
    "position": 32,
-   "page": 40
+   "page": 40,
+   "aiDone": true
   },
   {
    "key": "n33",
@@ -314,7 +402,8 @@
    "level": "section",
    "heading": "الفرع الثالث: الغيبة",
    "position": 33,
-   "page": 40
+   "page": 40,
+   "aiDone": true
   },
   {
    "key": "n34",
@@ -322,15 +411,24 @@
    "level": "section",
    "heading": "الفرع الرابع: العيب",
    "position": 34,
-   "page": 41
+   "page": 41,
+   "aiDone": true
   },
   {
    "key": "n35",
    "parentKey": "n30",
    "level": "section",
-   "heading": "الفرع الخامس: الإيالء والهجر",
+   "heading": "الفرع الخامس: الإيلاء والهجر",
    "position": 35,
-   "page": 42
+   "page": 42,
+   "aiChanges": [
+    [
+     "الإيالء",
+     "الإيلاء"
+    ]
+   ],
+   "rawHeading": "الفرع الخامس: الإيالء والهجر",
+   "aiDone": true
   },
   {
    "key": "n36",
@@ -338,39 +436,72 @@
    "level": "section",
    "heading": "الفرع السادس: دعاوى التطليق",
    "position": 36,
-   "page": 42
+   "page": 42,
+   "aiDone": true
   },
   {
    "key": "n37",
    "parentKey": "n22",
    "level": "part",
-   "heading": "القسم الخامس: الطالق بالاتفاق أو بالخلع",
+   "heading": "القسم الخامس: الطلاق بالاتفاق أو بالخلع",
    "position": 37,
-   "page": 43
+   "page": 43,
+   "aiChanges": [
+    [
+     "الطالق",
+     "الطلاق"
+    ]
+   ],
+   "rawHeading": "القسم الخامس: الطالق بالاتفاق أو بالخلع",
+   "aiDone": true
   },
   {
    "key": "n38",
    "parentKey": "n37",
    "level": "title",
-   "heading": "الباب الأول: الطالق بالاتفاق",
+   "heading": "الباب الأول: الطلاق بالاتفاق",
    "position": 38,
-   "page": 43
+   "page": 43,
+   "aiChanges": [
+    [
+     "الطالق",
+     "الطلاق"
+    ]
+   ],
+   "rawHeading": "الباب الأول: الطالق بالاتفاق",
+   "aiDone": true
   },
   {
    "key": "n39",
    "parentKey": "n37",
    "level": "title",
-   "heading": "الباب الثاني: الطالق بالخلع",
+   "heading": "الباب الثاني: الطلاق بالخلع",
    "position": 39,
-   "page": 43
+   "page": 43,
+   "aiChanges": [
+    [
+     "الطالق",
+     "الطلاق"
+    ]
+   ],
+   "rawHeading": "الباب الثاني: الطالق بالخلع",
+   "aiDone": true
   },
   {
    "key": "n40",
    "parentKey": "n22",
    "level": "part",
-   "heading": "القسم السادس: أنواع الطالق والتطليق",
+   "heading": "القسم السادس: أنواع الطلاق والتطليق",
    "position": 40,
-   "page": 44
+   "page": 44,
+   "aiChanges": [
+    [
+     "الطالق",
+     "الطلاق"
+    ]
+   ],
+   "rawHeading": "القسم السادس: أنواع الطالق والتطليق",
+   "aiDone": true
   },
   {
    "key": "n41",
@@ -378,23 +509,44 @@
    "level": "title",
    "heading": "الباب الأول: التدابير المؤقتة",
    "position": 41,
-   "page": 44
+   "page": 44,
+   "aiDone": true
   },
   {
    "key": "n42",
    "parentKey": "n40",
    "level": "title",
-   "heading": "الباب الثاني: الطالق الرجعي والطالق البائن",
+   "heading": "الباب الثاني: الطلاق الرجعي والطلاق البائن",
    "position": 42,
-   "page": 44
+   "page": 44,
+   "aiChanges": [
+    [
+     "الطالق",
+     "الطلاق"
+    ],
+    [
+     "والطالق",
+     "والطلاق"
+    ]
+   ],
+   "rawHeading": "الباب الثاني: الطالق الرجعي والطالق البائن",
+   "aiDone": true
   },
   {
    "key": "n43",
    "parentKey": "n22",
    "level": "part",
-   "heading": "القسم السابع: آثار انحالل ميثاق الزوجية",
+   "heading": "القسم السابع: آثار انحلال ميثاق الزوجية",
    "position": 43,
-   "page": 46
+   "page": 46,
+   "aiChanges": [
+    [
+     "انحالل",
+     "انحلال"
+    ]
+   ],
+   "rawHeading": "القسم السابع: آثار انحالل ميثاق الزوجية",
+   "aiDone": true
   },
   {
    "key": "n44",
@@ -402,7 +554,8 @@
    "level": "title",
    "heading": "الباب الأول: العدة",
    "position": 44,
-   "page": 46
+   "page": 46,
+   "aiDone": true
   },
   {
    "key": "n45",
@@ -410,7 +563,8 @@
    "level": "section",
    "heading": "الفرع الأول: عدة الوفاة",
    "position": 45,
-   "page": 46
+   "page": 46,
+   "aiDone": true
   },
   {
    "key": "n46",
@@ -418,7 +572,8 @@
    "level": "section",
    "heading": "الفرع الثاني: عدة الحامل",
    "position": 46,
-   "page": 46
+   "page": 46,
+   "aiDone": true
   },
   {
    "key": "n47",
@@ -426,23 +581,40 @@
    "level": "title",
    "heading": "الباب الثاني: تداخل العدد",
    "position": 47,
-   "page": 47
+   "page": 47,
+   "aiDone": true
   },
   {
    "key": "n48",
    "parentKey": "n22",
    "level": "part",
-   "heading": "القسم الثامن: إجراءات ومضمون الإشهاد على الطالق",
+   "heading": "القسم الثامن: إجراءات ومضمون الإشهاد على الطلاق",
    "position": 48,
-   "page": 47
+   "page": 47,
+   "aiChanges": [
+    [
+     "الطالق",
+     "الطلاق"
+    ]
+   ],
+   "rawHeading": "القسم الثامن: إجراءات ومضمون الإشهاد على الطالق",
+   "aiDone": true
   },
   {
    "key": "n49",
    "parentKey": null,
    "level": "book",
-   "heading": "الكتاب الثالث: الوالدة ونتائجها",
+   "heading": "الكتاب الثالث: الولادة ونتائجها",
    "position": 49,
-   "page": 49
+   "page": 49,
+   "aiChanges": [
+    [
+     "الوالدة",
+     "الولادة"
+    ]
+   ],
+   "rawHeading": "الكتاب الثالث: الوالدة ونتائجها",
+   "aiDone": true
   },
   {
    "key": "n50",
@@ -450,7 +622,8 @@
    "level": "part",
    "heading": "القسم الأول: البنوة والنسب",
    "position": 50,
-   "page": 49
+   "page": 49,
+   "aiDone": true
   },
   {
    "key": "n51",
@@ -458,7 +631,8 @@
    "level": "title",
    "heading": "الباب الأول: البنوة",
    "position": 51,
-   "page": 49
+   "page": 49,
+   "aiDone": true
   },
   {
    "key": "n52",
@@ -466,7 +640,8 @@
    "level": "title",
    "heading": "الباب الثاني: النسب ووسائل إثباته",
    "position": 52,
-   "page": 50
+   "page": 50,
+   "aiDone": true
   },
   {
    "key": "n53",
@@ -474,7 +649,8 @@
    "level": "part",
    "heading": "القسم الثاني: الحضانة",
    "position": 53,
-   "page": 53
+   "page": 53,
+   "aiDone": true
   },
   {
    "key": "n54",
@@ -482,7 +658,8 @@
    "level": "title",
    "heading": "الباب الأول: أحكام عامة",
    "position": 54,
-   "page": 53
+   "page": 53,
+   "aiDone": true
   },
   {
    "key": "n55",
@@ -490,7 +667,8 @@
    "level": "title",
    "heading": "الباب الثاني: مستحقو الحضانة وترتيبهم",
    "position": 55,
-   "page": 55
+   "page": 55,
+   "aiDone": true
   },
   {
    "key": "n56",
@@ -498,7 +676,8 @@
    "level": "title",
    "heading": "الباب الثالث: شروط استحقاق الحضانة وأسباب سقوطها",
    "position": 56,
-   "page": 56
+   "page": 56,
+   "aiDone": true
   },
   {
    "key": "n57",
@@ -506,7 +685,8 @@
    "level": "title",
    "heading": "الباب الرابع: زيارة المحضون",
    "position": 57,
-   "page": 58
+   "page": 58,
+   "aiDone": true
   },
   {
    "key": "n58",
@@ -514,7 +694,8 @@
    "level": "part",
    "heading": "القسم الثالث: النفقة",
    "position": 58,
-   "page": 59
+   "page": 59,
+   "aiDone": true
   },
   {
    "key": "n59",
@@ -522,7 +703,8 @@
    "level": "title",
    "heading": "الباب الأول: أحكام عامة",
    "position": 59,
-   "page": 59
+   "page": 59,
+   "aiDone": true
   },
   {
    "key": "n60",
@@ -530,7 +712,8 @@
    "level": "title",
    "heading": "الباب الثاني: نفقة الزوجة",
    "position": 60,
-   "page": 60
+   "page": 60,
+   "aiDone": true
   },
   {
    "key": "n61",
@@ -538,15 +721,24 @@
    "level": "title",
    "heading": "الباب الثالث: نفقة الأقارب",
    "position": 61,
-   "page": 61
+   "page": 61,
+   "aiDone": true
   },
   {
    "key": "n62",
    "parentKey": "n61",
    "level": "section",
-   "heading": "الفرع الأول: النفقة على الأوالد",
+   "heading": "الفرع الأول: النفقة على الأولاد",
    "position": 62,
-   "page": 61
+   "page": 61,
+   "aiChanges": [
+    [
+     "الأوالد",
+     "الأولاد"
+    ]
+   ],
+   "rawHeading": "الفرع الأول: النفقة على الأوالد",
+   "aiDone": true
   },
   {
    "key": "n63",
@@ -554,7 +746,8 @@
    "level": "section",
    "heading": "الفرع الثاني: نفقة الأبوين",
    "position": 63,
-   "page": 62
+   "page": 62,
+   "aiDone": true
   },
   {
    "key": "n64",
@@ -562,7 +755,8 @@
    "level": "title",
    "heading": "الباب الرابع: الالتزام بالنفقة",
    "position": 64,
-   "page": 62
+   "page": 62,
+   "aiDone": true
   },
   {
    "key": "n65",
@@ -570,7 +764,8 @@
    "level": "book",
    "heading": "الكتاب الرابع: الأهلية والنيابة الشرعية",
    "position": 65,
-   "page": 63
+   "page": 63,
+   "aiDone": true
   },
   {
    "key": "n66",
@@ -578,7 +773,8 @@
    "level": "part",
    "heading": "القسم الأول: الأهلية وأسباب الحجر وتصرفات المحجور",
    "position": 66,
-   "page": 63
+   "page": 63,
+   "aiDone": true
   },
   {
    "key": "n67",
@@ -586,7 +782,8 @@
    "level": "title",
    "heading": "الباب الأول: الأهلية",
    "position": 67,
-   "page": 63
+   "page": 63,
+   "aiDone": true
   },
   {
    "key": "n68",
@@ -594,7 +791,8 @@
    "level": "title",
    "heading": "الباب الثاني: أسباب الحجر وإجراءات إثباته",
    "position": 68,
-   "page": 64
+   "page": 64,
+   "aiDone": true
   },
   {
    "key": "n69",
@@ -602,7 +800,8 @@
    "level": "section",
    "heading": "الفرع الأول: أسباب الحجر",
    "position": 69,
-   "page": 64
+   "page": 64,
+   "aiDone": true
   },
   {
    "key": "n70",
@@ -610,7 +809,8 @@
    "level": "section",
    "heading": "الفرع الثاني: إجراءات إثبات الحجر ورفعه",
    "position": 70,
-   "page": 66
+   "page": 66,
+   "aiDone": true
   },
   {
    "key": "n71",
@@ -618,7 +818,8 @@
    "level": "title",
    "heading": "الباب الثالث: تصرفات المحجور",
    "position": 71,
-   "page": 66
+   "page": 66,
+   "aiDone": true
   },
   {
    "key": "n72",
@@ -626,7 +827,8 @@
    "level": "section",
    "heading": "الفرع الأول: تصرفات عديم الأهلية",
    "position": 72,
-   "page": 66
+   "page": 66,
+   "aiDone": true
   },
   {
    "key": "n73",
@@ -634,7 +836,8 @@
    "level": "section",
    "heading": "الفرع الثاني: تصرفات ناقص الأهلية",
    "position": 73,
-   "page": 66
+   "page": 66,
+   "aiDone": true
   },
   {
    "key": "n74",
@@ -642,7 +845,8 @@
    "level": "part",
    "heading": "القسم الثاني: النيابة الشرعية",
    "position": 74,
-   "page": 67
+   "page": 67,
+   "aiDone": true
   },
   {
    "key": "n75",
@@ -650,15 +854,24 @@
    "level": "title",
    "heading": "الباب الأول: أحكام عامة",
    "position": 75,
-   "page": 67
+   "page": 67,
+   "aiDone": true
   },
   {
    "key": "n76",
    "parentKey": "n74",
    "level": "title",
-   "heading": "الباب الثاني: صالحيات ومسؤوليات النائب الشرعي",
+   "heading": "الباب الثاني: صلاحيات ومسؤوليات النائب الشرعي",
    "position": 76,
-   "page": 69
+   "page": 69,
+   "aiDone": true,
+   "aiChanges": [
+    [
+     "صالحيات",
+     "صلاحيات"
+    ]
+   ],
+   "rawHeading": "الباب الثاني: صالحيات ومسؤوليات النائب الشرعي"
   },
   {
    "key": "n77",
@@ -666,7 +879,8 @@
    "level": "section",
    "heading": "الفرع الأول: الولي",
    "position": 77,
-   "page": 69
+   "page": 69,
+   "aiDone": true
   },
   {
    "key": "n78",
@@ -674,7 +888,8 @@
    "level": "section",
    "heading": "الفرع الثاني: الوصي والمقدم",
    "position": 78,
-   "page": 71
+   "page": 71,
+   "aiDone": true
   },
   {
    "key": "n79",
@@ -682,7 +897,8 @@
    "level": "title",
    "heading": "الباب الثالث: الرقابة القضائية",
    "position": 79,
-   "page": 76
+   "page": 76,
+   "aiDone": true
   },
   {
    "key": "n80",
@@ -690,7 +906,8 @@
    "level": "book",
    "heading": "الكتاب الخامس: الوصية",
    "position": 80,
-   "page": 80
+   "page": 80,
+   "aiDone": true
   },
   {
    "key": "n81",
@@ -698,7 +915,8 @@
    "level": "part",
    "heading": "القسم الأول: شروط الوصية وإجراءات تنفيذها",
    "position": 81,
-   "page": 80
+   "page": 80,
+   "aiDone": true
   },
   {
    "key": "n82",
@@ -706,7 +924,8 @@
    "level": "title",
    "heading": "الباب الأول: الموصي",
    "position": 82,
-   "page": 80
+   "page": 80,
+   "aiDone": true
   },
   {
    "key": "n83",
@@ -714,7 +933,8 @@
    "level": "title",
    "heading": "الباب الثاني: الموصى له",
    "position": 83,
-   "page": 80
+   "page": 80,
+   "aiDone": true
   },
   {
    "key": "n84",
@@ -722,7 +942,8 @@
    "level": "title",
    "heading": "الباب الثالث: الإيجاب والقبول",
    "position": 84,
-   "page": 81
+   "page": 81,
+   "aiDone": true
   },
   {
    "key": "n85",
@@ -730,7 +951,8 @@
    "level": "title",
    "heading": "الباب الرابع: الموصى به",
    "position": 85,
-   "page": 82
+   "page": 82,
+   "aiDone": true
   },
   {
    "key": "n86",
@@ -738,7 +960,8 @@
    "level": "title",
    "heading": "الباب الخامس: شكل الوصية",
    "position": 86,
-   "page": 83
+   "page": 83,
+   "aiDone": true
   },
   {
    "key": "n87",
@@ -746,7 +969,8 @@
    "level": "title",
    "heading": "الباب السادس: تنفيذ الوصية",
    "position": 87,
-   "page": 83
+   "page": 83,
+   "aiDone": true
   },
   {
    "key": "n88",
@@ -754,7 +978,8 @@
    "level": "part",
    "heading": "القسم الثاني: التنزيل",
    "position": 88,
-   "page": 86
+   "page": 86,
+   "aiDone": true
   },
   {
    "key": "n89",
@@ -762,7 +987,8 @@
    "level": "part",
    "heading": "القسم الأول: أحكام عامة",
    "position": 89,
-   "page": 88
+   "page": 88,
+   "aiDone": true
   },
   {
    "key": "n90",
@@ -770,7 +996,8 @@
    "level": "part",
    "heading": "القسم الثاني: أسباب الإرث وشروطه وموانعه",
    "position": 90,
-   "page": 89
+   "page": 89,
+   "aiDone": true
   },
   {
    "key": "n91",
@@ -778,7 +1005,8 @@
    "level": "part",
    "heading": "القسم الثالث: طرائق الإرث",
    "position": 91,
-   "page": 90
+   "page": 90,
+   "aiDone": true
   },
   {
    "key": "n92",
@@ -786,7 +1014,8 @@
    "level": "part",
    "heading": "القسم الرابع: أصحاب الفروض",
    "position": 92,
-   "page": 91
+   "page": 91,
+   "aiDone": true
   },
   {
    "key": "n93",
@@ -794,7 +1023,8 @@
    "level": "part",
    "heading": "القسم الخامس: الإرث بطريق التعصيب",
    "position": 93,
-   "page": 93
+   "page": 93,
+   "aiDone": true
   },
   {
    "key": "n94",
@@ -802,7 +1032,8 @@
    "level": "part",
    "heading": "القسم السادس: الحجب",
    "position": 94,
-   "page": 95
+   "page": 95,
+   "aiDone": true
   },
   {
    "key": "n95",
@@ -810,7 +1041,8 @@
    "level": "part",
    "heading": "القسم السابع: مسائل خاصة",
    "position": 95,
-   "page": 98
+   "page": 98,
+   "aiDone": true
   },
   {
    "key": "n96",
@@ -818,7 +1050,8 @@
    "level": "part",
    "heading": "القسم الثامن: وصية واجبة",
    "position": 96,
-   "page": 100
+   "page": 100,
+   "aiDone": true
   },
   {
    "key": "n97",
@@ -826,7 +1059,8 @@
    "level": "part",
    "heading": "القسم التاسع: تصفية التركة",
    "position": 97,
-   "page": 100
+   "page": 100,
+   "aiDone": true
   },
   {
    "key": "n98",
@@ -834,15 +1068,24 @@
    "level": "part",
    "heading": "القسم العاشر: تسليم التركة وقسمتها",
    "position": 98,
-   "page": 105
+   "page": 105,
+   "aiDone": true
   },
   {
    "key": "n99",
    "parentKey": null,
    "level": "book",
-   "heading": "الكتاب السابع: أح ك ام انتقالية وختامية",
+   "heading": "الكتاب السابع: أحكام انتقالية وختامية",
    "position": 99,
-   "page": 105
+   "page": 105,
+   "aiDone": true,
+   "aiChanges": [
+    [
+     "أح ك ام",
+     "أحكام"
+    ]
+   ],
+   "rawHeading": "الكتاب السابع: أح ك ام انتقالية وختامية"
   }
  ],
  "articles": [

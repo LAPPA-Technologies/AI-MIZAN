@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Load an extraction draft (JSON from tools/law-extractor/pipeline.py) into
  * the law database v2 as a DRAFT version, ready for the two-person review.
  *
@@ -28,7 +28,7 @@ type Draft = {
     file: string; officialUrl?: string; kind: string; title?: string;
     sha256: string; pageCount: number; isScanned: boolean; extractedAt: string;
   };
-  structure: { key: string; parentKey: string | null; level: string; heading: string; position: number }[];
+  structure: { key: string; parentKey: string | null; level: string; heading: string; position: number; page?: number }[];
   articles: {
     number: string; numberSort: number; suffixSort: number; position: number;
     nodeKey: string | null; pageStart: number; pageEnd: number;
@@ -107,7 +107,7 @@ async function main() {
         data: {
           versionId: version.id, level: n.level, position: n.position,
           parentId: n.parentKey ? nodeIds.get(n.parentKey) ?? null : null,
-          ...(lang === "ar" ? { headingAr: n.heading } : { headingFr: n.heading }),
+          ...(lang === "ar" ? { headingAr: n.heading, page: n.page ?? null } : { headingFr: n.heading }),
         },
       });
       nodeIds.set(n.key, created.id);
@@ -115,10 +115,12 @@ async function main() {
   } else {
     d.structure.forEach((n, i) => existing[i] && nodeIds.set(n.key, existing[i].id));
     if (existing.length === d.structure.length) {
-      for (const n of d.structure) {
+      for (const [i, n] of d.structure.entries()) {
+        // Like article texts: never overwrite a heading someone has already checked.
+        if (existing[i].status !== "EXTRACTED") continue;
         await prisma.structureNode.update({
           where: { id: nodeIds.get(n.key)! },
-          data: lang === "ar" ? { headingAr: n.heading } : { headingFr: n.heading },
+          data: lang === "ar" ? { headingAr: n.heading, page: n.page ?? null } : { headingFr: n.heading },
         });
       }
     } else {
