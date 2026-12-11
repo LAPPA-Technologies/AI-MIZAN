@@ -27,6 +27,7 @@ const L = {
   situationsTitle: { ar: "تصفح حسب المجال", fr: "Parcourir par domaine", en: "Browse by topic" },
   toolsTitle: { ar: "جميع الحاسبات", fr: "Tous les calculateurs", en: "All calculators" },
   allTools: { ar: "عرض الكل", fr: "Tout voir", en: "See all" },
+  servicesTitle: { ar: "خدمات عملية", fr: "Services pratiques", en: "Practical services" },
   libraryTitle: { ar: "المكتبة القانونية", fr: "Bibliothèque juridique", en: "Legal library" },
   allLaws: { ar: "جميع القوانين", fr: "Tous les textes", en: "All laws" },
   underReview: { ar: "قيد التحقق", fr: "En vérification", en: "Under verification" },
@@ -80,7 +81,7 @@ const TOOLS: { icon: ReactNode; href: string; tint: string; title: T; desc: T }[
     desc: { ar: "متى وبكم يمكن رفع الكراء", fr: "Quand et de combien le loyer peut augmenter", en: "When and by how much rent can rise" } },
   { icon: I.stamp, href: "/simulateurs/notaire", tint: "from-slate-500 to-slate-700",
     title: { ar: "مصاريف شراء عقار", fr: "Frais d'achat immobilier", en: "Property purchase costs" },
-    desc: { ar: "رسوم التسجيل والمحافظة العقارية", fr: "Enregistrement et conservation foncière", en: "Registration and land registry" } },
+    desc: { ar: "التسجيل، المحافظة العقارية وأتعاب الموثق", fr: "Enregistrement, conservation foncière et notaire", en: "Registration, land registry and notary" } },
   { icon: I.shop, href: "/simulateurs/auto-entrepreneur", tint: "from-violet-500 to-indigo-700",
     title: { ar: "المقاول الذاتي", fr: "Auto-entrepreneur", en: "Self-employed" },
     desc: { ar: "الضريبة وسقوف رقم المعاملات", fr: "Impôt et plafonds de chiffre d'affaires", en: "Tax and turnover ceilings" } },
@@ -93,6 +94,21 @@ const SITUATIONS: { icon: ReactNode; href: string; tint: string; title: T }[] = 
   { icon: I.home, href: "/simulateurs/loyer", tint: "text-amber-700 bg-amber-50", title: { ar: "السكن", fr: "Logement", en: "Housing" } },
   { icon: I.shop, href: "/simulateurs/auto-entrepreneur", tint: "text-violet-700 bg-violet-50", title: { ar: "المقاولة", fr: "Entreprise", en: "Business" } },
   { icon: I.court, href: "/services#courts", tint: "text-slate-700 bg-slate-100", title: { ar: "المحاكم", fr: "Tribunaux", en: "Courts" } },
+];
+
+const SERVICES: { icon: ReactNode; href: string; tint: string; title: T; desc: T }[] = [
+  { icon: I.doc, href: "/services/documents", tint: "text-green-700 bg-green-50",
+    title: { ar: "نماذج الوثائق", fr: "Modèles de documents", en: "Document templates" },
+    desc: { ar: "عقود ونماذج جاهزة للتعبئة والتحميل", fr: "Contrats et formulaires à remplir et télécharger", en: "Contracts and forms to fill in and download" } },
+  { icon: I.court, href: "/services/courts", tint: "text-slate-700 bg-slate-100",
+    title: { ar: "دليل المحاكم", fr: "Annuaire des tribunaux", en: "Courts directory" },
+    desc: { ar: "عناوين المحاكم واختصاصاتها", fr: "Adresses et compétences des juridictions", en: "Court addresses and jurisdiction" } },
+  { icon: icon("M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"), href: "/services#contacts", tint: "text-rose-600 bg-rose-50",
+    title: { ar: "أرقام الطوارئ", fr: "Numéros d'urgence", en: "Emergency numbers" },
+    desc: { ar: "الشرطة، الدرك، الإسعاف، خطوط الاستماع", fr: "Police, gendarmerie, secours, lignes d'écoute", en: "Police, gendarmerie, ambulance, helplines" } },
+  { icon: I.book, href: "/services#resources", tint: "text-sky-700 bg-sky-50",
+    title: { ar: "مؤسسات ومواقع رسمية", fr: "Institutions et sites officiels", en: "Official institutions" },
+    desc: { ar: "هيئات المحامين، الجريدة الرسمية، الوسيط", fr: "Barreaux, Bulletin officiel, Médiateur", en: "Bar associations, Official Bulletin, Ombudsman" } },
 ];
 
 const LIBRARY = ["family_code", "labor_code", "obligations_contracts", "penal_code", "criminal_procedure", "civil_procedure", "commerce_code", "urbanism_code"];
@@ -189,6 +205,24 @@ const HomePage = async () => {
                     <span className="block text-[15px] font-semibold text-slate-900">{t.title[lang]}</span>
                     <span className="block text-xs text-slate-500">{t.desc[lang]}</span>
                   </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          {/* Practical services */}
+          <section className="space-y-4">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="section-title">{L.servicesTitle[lang]}</h2>
+              <Link href="/services" className="text-sm font-semibold text-green-700 hover:text-green-800">{L.allTools[lang]}</Link>
+            </div>
+            <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
+              {SERVICES.map((s) => (
+                <Link key={s.href} href={s.href}
+                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:shadow-md hover:border-green-200 transition-all">
+                  <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${s.tint} [&_svg]:h-5 [&_svg]:w-5`}>{s.icon}</span>
+                  <span className="mt-3 block text-sm font-semibold text-slate-900 leading-tight">{s.title[lang]}</span>
+                  <span className="mt-1 block text-xs leading-snug text-slate-500">{s.desc[lang]}</span>
                 </Link>
               ))}
             </div>
