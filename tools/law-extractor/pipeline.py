@@ -420,7 +420,8 @@ def extract(slug: str, lang: str) -> dict:
 
 # ── Guarded AI repair (Arabic letter order and stray spaces only) ─────────────
 
-AI_MODEL = "claude-opus-5-5"
+# Sonnet 5.5 matched Opus 5.5 on 20/20 test articles at ~0.25 cent each (11 Dec 2026).
+AI_MODEL = "claude-sonnet-5-5"
 AI_PROMPT = """You repair Arabic text extracted from an official Moroccan law PDF.
 The PDF's text layer has two known defects:
 1. The lam-alef ligature is stored with its letters swapped: "الوالية" should be "الولاية", "أعاله" should be "أعلاه", "الطالق" should be "الطلاق", "إال" should be "إلا".
@@ -514,7 +515,13 @@ def ai_fix_text(client, text: str, model: str) -> tuple[str | None, str]:
     return fixed, "ok"
 
 
-def ai_repair(doc: dict, limit: int | None = None, workers: int = 6, model: str = AI_MODEL) -> None:
+PRICES = {"claude-sonnet-5-5": (2.0, 10.0), "claude-opus-5-5": (4.0, 20.0), "claude-haiku-5-5": (0.10, 0.50)}  # $/MTok
+
+
+def ai_repair(doc: dict, limit: int | None = None, workers: int = 6, model: str = AI_MODEL,
+              budget: float | None = None) -> None:
+    """budget: stop starting new calls once this many dollars are spent (estimate
+    from token usage; calls already running may add a few cents' fraction)."""
     import concurrent.futures
     import threading
     import anthropic
@@ -524,15 +531,25 @@ def ai_repair(doc: dict, limit: int | None = None, workers: int = 6, model: str 
     todo = [a for a in doc["articles"] if not a.get("aiDone")]
     arts = todo[:limit] if limit else todo
     stop = threading.Event()
+    lock = threading.Lock()
+    price_in, price_out = PRICES.get(model, (5.0, 25.0))
+    spent = [0.0]
 
     def one(a: dict) -> None:
         if stop.is_set():
             return
+        if budget is not None and spent[0] >= budget:
+            if not stop.is_set():
+                print(f"[AI] budget ${budget:.2f} reached, stopping")
+            stop.set()
+            return
         try:
+            extra = {"thinking": {"type": "between_tools"}} if model == "claude-sonnet-5-5" else {}
             resp = client.messages.create(
                 model=model, max_tokens=16000,
                 output_config={"effort": "low"},
                 messages=[{"role": "user", "content": AI_PROMPT + a["text"]}],
+                **extra,  # thinking off on Sonnet 5.5: same quality here, half the cost
             )
         except (anthropic.AuthenticationError, anthropic.PermissionDeniedError, anthropic.BadRequestError) as e:
             # No credit, bad key, or the like: every other call would fail too.
@@ -540,6 +557,8 @@ def ai_repair(doc: dict, limit: int | None = None, workers: int = 6, model: str 
                 print(f"[AI] stopping: {e}")
             stop.set()
             return
+        with lock:
+            spent[0] += (resp.usage.input_tokens * price_in + resp.usage.output_tokens * price_out) / 1e6
         a["aiDone"] = True
         if resp.stop_reason != "end_turn":
             a["flags"] = sorted(set(a["flags"]) | {"ai_not_finished"})
@@ -565,6 +584,8 @@ def ai_repair(doc: dict, limit: int | None = None, workers: int = 6, model: str 
                 print(f"[AI] {done}/{len(arts)}")
     models = set(filter(None, (doc["source"].get("aiModel") or "").split(", "))) | {model}
     doc["source"]["aiModel"] = ", ".join(sorted(models))
+    print(f"[AI] spent about ${spent[0]:.3f}")
+    doc["report"]["aiCostUsd"] = round(doc["report"].get("aiCostUsd", 0) + spent[0], 4)
     doc["report"]["aiDone"] = sum(1 for a in doc["articles"] if a.get("aiDone"))
     doc["report"]["aiChanged"] = sum(1 for a in doc["articles"] if a.get("aiChanges"))
     doc["report"]["aiRejected"] = sum(1 for a in doc["articles"] if "ai_fix_rejected" in a["flags"])
@@ -585,19 +606,20 @@ def main() -> None:
     rp.add_argument("--ai-limit", type=int)
     for p in (ex, rp):
         p.add_argument("--model", default=AI_MODEL, help=f"Claude model for --ai (default {AI_MODEL})")
+        p.add_argument("--budget", type=float, default=1.0, help="stop the AI after about this many dollars (default 1)")
     args = ap.parse_args()
 
     if args.cmd == "repair":
         result = json.loads(args.draft.read_text(encoding="utf-8"))
         if args.ai:
-            ai_repair(result, limit=args.ai_limit, model=args.model)
+            ai_repair(result, limit=args.ai_limit, model=args.model, budget=args.budget)
         learned_repair(result)
         out = args.draft.resolve()
     else:
         result = extract(args.slug, args.lang)
         if args.lang == "ar":
             if args.ai:
-                ai_repair(result, limit=args.ai_limit, model=args.model)
+                ai_repair(result, limit=args.ai_limit, model=args.model, budget=args.budget)
             learned_repair(result)
         out = OUT_DIR / args.slug / result["version"]["label"] / f"{args.lang}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
