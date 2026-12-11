@@ -124,13 +124,17 @@ const RESOURCES: { title: T; description: T; icon: string; link: string; linkLab
   },
 ];
 
+// Checked Dec. 2026 against press and helpline directories (L'Economiste, findahelpline,
+// ICMEC 2025 report, Le Matin 2025, Medias24 Apr. 2026).
 const CONTACTS: { name: T; number: string; icon: string }[] = [
   { name: { ar: "الشرطة", fr: "Police", en: "Police" }, number: "19", icon: "🚔" },
   { name: { ar: "الدرك الملكي", fr: "Gendarmerie royale", en: "Royal Gendarmerie" }, number: "177", icon: "🛡️" },
-  { name: { ar: "الوقاية المدنية / الإسعاف", fr: "Pompiers / Ambulance", en: "Fire / Ambulance" }, number: "15", icon: "🚒" },
-  { name: { ar: "خط الاستماع للنساء", fr: "Ligne d'écoute femmes", en: "Women's helpline" }, number: "0801 00 08 88", icon: "📞" },
-  { name: { ar: "حماية الطفولة", fr: "Protection de l'enfance", en: "Child protection" }, number: "0801 00 09 00", icon: "👶" },
-  { name: { ar: "التبليغ عن الرشوة", fr: "Lutte anticorruption", en: "Anti-corruption line" }, number: "0537 57 86 00", icon: "🔍" },
+  { name: { ar: "الوقاية المدنية", fr: "Protection civile (pompiers)", en: "Civil protection (fire)" }, number: "15", icon: "🚒" },
+  { name: { ar: "الإسعاف الطبي المستعجل", fr: "SAMU", en: "Medical emergency (SAMU)" }, number: "141", icon: "🚑" },
+  { name: { ar: "النساء ضحايا العنف (24/24)", fr: "Femmes victimes de violence (24h/24)", en: "Women facing violence (24/7)" }, number: "8350", icon: "📞" },
+  { name: { ar: "الأطفال ضحايا العنف", fr: "Enfants victimes de violence", en: "Children facing violence" }, number: "0800 00 25 11", icon: "👶" },
+  { name: { ar: "التبليغ عن الرشوة (النيابة العامة)", fr: "Signaler la corruption (ministère public)", en: "Report bribery (public prosecution)" }, number: "0537 71 88 88", icon: "🔍" },
+  { name: { ar: "التبليغ عن الرشوة (هيئة النزاهة)", fr: "Signaler la corruption (INPPLC)", en: "Report corruption (INPPLC)" }, number: "3003", icon: "⚖️" },
 ];
 
 const S = {
@@ -164,7 +168,7 @@ const ServicesPage = async () => {
           <h2 className="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
             🚨 {dict.emergencyTitle || "Emergency & Legal Contacts"}
           </h2>
-          <div className="grid gap-2 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="grid gap-2 grid-cols-2 sm:grid-cols-4">
             {CONTACTS.map((c) => (
               <a key={c.number} href={`tel:${c.number.replace(/\s/g, "")}`} className="card text-center py-3 px-2 space-y-1 hover:border-green-200 transition-colors">
                 <span className="text-xl">{c.icon}</span>
