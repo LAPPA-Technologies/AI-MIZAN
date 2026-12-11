@@ -4,6 +4,11 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true
   },
+  // Official PDFs shown to reviewers in /admin/extraction (copied there by
+  // scripts/laws/import-draft.ts) must ship with the route that serves them.
+  outputFileTracingIncludes: {
+    "/api/admin/extraction/pdf/[sourceId]": ["./data/sources/**/*.pdf"]
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: "2mb"

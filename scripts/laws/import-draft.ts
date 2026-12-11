@@ -8,7 +8,9 @@
  * overwritten; untouched texts are refreshed from the new extraction.
  * Refuses to touch a version that is signed off or published.
  */
-import { readFileSync } from "fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from "fs";
+import { createHash } from "crypto";
+import { dirname } from "path";
 import { PrismaClient, Prisma } from "@prisma/client";
 
 const prisma = new PrismaClient();
@@ -64,6 +66,18 @@ async function main() {
     });
   }
 
+  // Keep our own copy of the official PDF in a tracked folder, so the
+  // deployed site can show it to reviewers (data/Moroccan_Laws_PDF is not in git).
+  const storageUrl = `data/sources/${d.law.slug}/${d.version.label}/${lang}.pdf`;
+  if (!existsSync(storageUrl)) {
+    const bytes = readFileSync(d.source.file);
+    if (createHash("sha256").update(bytes).digest("hex") !== d.source.sha256) {
+      throw new Error(`${d.source.file} changed since it was extracted; re-run the extraction`);
+    }
+    mkdirSync(dirname(storageUrl), { recursive: true });
+    copyFileSync(d.source.file, storageUrl);
+  }
+
   // Source document: one per language and file hash.
   let source = await prisma.sourceDocument.findFirst({
     where: { versionId: version.id, language: lang, sha256: d.source.sha256 },
@@ -72,11 +86,13 @@ async function main() {
     source = await prisma.sourceDocument.create({
       data: {
         versionId: version.id, language: lang, kind: d.source.kind, title: d.source.title,
-        officialUrl: d.source.officialUrl, storageUrl: d.source.file, sha256: d.source.sha256,
+        officialUrl: d.source.officialUrl, storageUrl, sha256: d.source.sha256,
         pageCount: d.source.pageCount, isScanned: d.source.isScanned,
         fetchedAt: new Date(d.source.extractedAt),
       },
     });
+  } else if (source.storageUrl !== storageUrl) {
+    source = await prisma.sourceDocument.update({ where: { id: source.id }, data: { storageUrl } });
   }
 
   // Structure: the Arabic draft creates the tree; a French draft only fills
