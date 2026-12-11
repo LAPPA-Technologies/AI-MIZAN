@@ -21,7 +21,7 @@
     "@hookform/resolvers": "^5.2.2",
     "@prisma/client": "^5.18.0",
     "@vercel/analytics": "^2.0.1",
-    "html2pdf.js": "^0.10.1",
+    "html2pdf.js": "^0.14.0",
     "jspdf": "^4.2.0",
     "jspdf-autotable": "^5.0.7",
     "next": "^16.2.4",
