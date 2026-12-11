@@ -4,10 +4,11 @@ import { prisma } from "../../../../lib/prisma";
 import { getDictionary, getLocale } from "../../../../lib/i18n";
 import { getLawMetadata } from "../../../../lib/lawMetadata";
 import ArticlesLanguageSelector from "./ArticlesLanguageSelector";
+import { NONE, compareArticleNumbers, sectionFilter } from "../../../../lib/lawSections";
 
 type Props = {
   params: Promise<{ code: string }>;
-  searchParams: Promise<{ q?: string; article?: string; chapter?: string; lang?: string }>;
+  searchParams: Promise<{ q?: string; article?: string; chapter?: string; book?: string; title?: string; lang?: string }>;
 };
 
 const ArticlesPage = async ({ params, searchParams }: Props) => {
@@ -36,18 +37,24 @@ const ArticlesPage = async ({ params, searchParams }: Props) => {
   });
   const chapterList = allChapters.map((c) => c.chapter).filter(Boolean) as string[];
 
-  // Fetch filtered articles
-  const articles = await prisma.lawArticle.findMany({
-    where: {
-      code,
-      language: selectedLang,
-      ...(chapter ? { chapter } : {}),
-      ...(articleNumber ? { articleNumber } : {}),
-      ...(query ? { text: { contains: query, mode: "insensitive" } } : {}),
-    },
-    orderBy: [{ articleNumber: "asc" }],
-    take: 50,
-  });
+  // Fetch filtered articles. A section (book/title/chapter) is shown whole and in
+  // article order; an unfiltered list is capped.
+  const book = sp.book?.trim();
+  const title = sp.title?.trim();
+  const inSection = Boolean(chapter || book || title);
+  const where = {
+    code,
+    language: selectedLang,
+    ...(sectionFilter(chapter) !== undefined ? { chapter: sectionFilter(chapter) } : {}),
+    ...(sectionFilter(book) !== undefined ? { book: sectionFilter(book) } : {}),
+    ...(sectionFilter(title) !== undefined ? { title: sectionFilter(title) } : {}),
+    ...(articleNumber ? { articleNumber } : {}),
+    ...(query ? { text: { contains: query, mode: "insensitive" as const } } : {}),
+  };
+  const articles = (await prisma.lawArticle.findMany({ where, take: inSection || query ? 500 : 2000 }))
+    .sort((a, b) => compareArticleNumbers(a.articleNumber, b.articleNumber))
+    .slice(0, inSection ? 500 : 50);
+  const chapterLabel = chapter === NONE ? dict.generalProvisions : chapter;
 
   const lawMetadata = getLawMetadata(code);
   const isRtl = selectedLang === "ar";
@@ -103,6 +110,7 @@ const ArticlesPage = async ({ params, searchParams }: Props) => {
               <label htmlFor="chapter" className="block text-xs font-medium text-slate-500 mb-1">{dict.allChapters}</label>
               <select id="chapter" name="chapter" defaultValue={chapter || ""} className="input-shell">
                 <option value="">{dict.allChapters}</option>
+                {chapter === NONE && <option value={NONE}>{dict.generalProvisions}</option>}
                 {chapterList.map((ch) => (
                   <option key={ch} value={ch}>{ch}</option>
                 ))}
@@ -125,7 +133,7 @@ const ArticlesPage = async ({ params, searchParams }: Props) => {
             <p className="text-sm text-slate-500">
               {articles.length} {dict.articlesLower || "articles"}
               {query && <>{" · "}<span className="font-medium text-green-700">&quot;{query}&quot;</span></>}
-              {chapter && <>{" · "}<span className="bg-green-50 text-green-700 text-xs px-2 py-0.5 rounded-full">{chapter}</span></>}
+              {chapter && <>{" · "}<span className="bg-green-50 text-green-700 text-xs px-2 py-0.5 rounded-full">{chapterLabel}</span></>}
             </p>
             <div className="grid gap-3">
               {articles.map((article) => (

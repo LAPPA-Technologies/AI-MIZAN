@@ -1,9 +1,10 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import Container from "../../../components/Container";
 import { prisma } from "../../../lib/prisma";
 import { getDictionary, getLocale } from "../../../lib/i18n";
 import { getLawMetadata } from "../../../lib/lawMetadata";
 import LawsLanguageSelector from "./LawsLanguageSelector";
+import { NONE, sectionHref } from "../../../lib/lawSections";
 
 const LawChaptersPage = async ({
   params,
@@ -56,7 +57,7 @@ const LawChaptersPage = async ({
   const groupedHierarchy = regularArticles.reduce((acc, article) => {
     const book = article.book!;
     const title = article.title || 'No Title';
-    const chapter = article.chapter || dict.generalProvisions;
+    const chapter = article.chapter || NONE;
 
     if (!acc[book]) acc[book] = {};
     if (!acc[book][title]) acc[book][title] = {};
@@ -68,7 +69,7 @@ const LawChaptersPage = async ({
 
   // Group preliminary articles by chapter
   const preliminaryChapters = preliminaryArticles.reduce((acc, article) => {
-    const chapter = article.chapter || dict.generalProvisions;
+    const chapter = article.chapter || NONE;
     if (!acc[chapter]) acc[chapter] = [];
     acc[chapter].push(article.articleNumber);
     return acc;
@@ -114,12 +115,12 @@ const LawChaptersPage = async ({
             <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
               {Object.entries(preliminaryChapters).map(([chapter, articles]) => (
                 <div key={chapter} className="card">
-                  <h4 className="font-medium text-slate-900 mb-2">{chapter}</h4>
+                  <h4 className="font-medium text-slate-900 mb-2">{chapter === NONE ? dict.generalProvisions : chapter}</h4>
                   <div className="text-sm text-slate-600 mb-3">
                     {articles.length} {dict.articlesLower}
                   </div>
                   <Link
-                    href={`/laws/${code}/articles?chapter=${encodeURIComponent(chapter)}&lang=${selectedLang}`}
+                    href={sectionHref(code, selectedLang, NONE, undefined, chapter)}
                     className="text-sm font-medium text-green-700 hover:text-green-800"
                   >
                     {dict.viewArticles}
@@ -140,12 +141,12 @@ const LawChaptersPage = async ({
                 <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
                   {Object.entries(Object.values(titles)[0]).map(([chapter, articles]) => (
                     <div key={chapter} className="card">
-                      <h4 className="font-medium text-slate-900 mb-2">{chapter}</h4>
+                      <h4 className="font-medium text-slate-900 mb-2">{chapter === NONE ? dict.generalProvisions : chapter}</h4>
                       <div className="text-sm text-slate-600 mb-3">
                         {articles.length} {dict.articlesLower}
                       </div>
                       <Link
-                        href={`/laws/${code}/articles?chapter=${encodeURIComponent(chapter)}&lang=${selectedLang}`}
+                        href={sectionHref(code, selectedLang, book, NONE, chapter)}
                         className="text-sm font-medium text-green-700 hover:text-green-800"
                       >
                         {dict.viewArticles}
@@ -163,12 +164,12 @@ const LawChaptersPage = async ({
                     <div className={`${title !== 'No Title' ? 'ltr:ml-4 rtl:mr-4' : ''} grid gap-3 md:grid-cols-2 lg:grid-cols-3`}>
                       {Object.entries(chapters).map(([chapter, articles]) => (
                         <div key={chapter} className="card">
-                          <h4 className="font-medium text-slate-900 mb-2">{chapter}</h4>
+                          <h4 className="font-medium text-slate-900 mb-2">{chapter === NONE ? dict.generalProvisions : chapter}</h4>
                           <div className="text-sm text-slate-600 mb-3">
                             {articles.length} {dict.articlesLower}
                           </div>
                           <Link
-                            href={`/laws/${code}/articles?chapter=${encodeURIComponent(chapter)}&lang=${selectedLang}`}
+                            href={sectionHref(code, selectedLang, book, title === "No Title" ? NONE : title, chapter)}
                             className="text-sm font-medium text-green-700 hover:text-green-800"
                           >
                             {dict.viewArticles}
