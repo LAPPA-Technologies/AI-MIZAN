@@ -100,6 +100,9 @@ const LawChaptersPage = async ({
               </div>
             )}
             <p className="text-slate-600 mt-2">{dict.chaptersSubtitle}</p>
+            <Link href={`/laws/${code}/articles?lang=${selectedLang}`} className="btn-outline text-sm inline-flex mt-3">
+              {{ ar: "البحث في هذا القانون", fr: "Rechercher dans ce texte", en: "Search this law" }[locale as "ar" | "fr" | "en"] ?? "Rechercher dans ce texte"}
+            </Link>
           </div>
           <LawsLanguageSelector code={code} selectedLang={selectedLang} languageCounts={languageCounts} />
         </div>

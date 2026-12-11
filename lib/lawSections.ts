@@ -16,7 +16,7 @@ export function sectionHref(
   if (title !== undefined) p.set("title", title);
   p.set("chapter", chapter);
   p.set("lang", lang);
-  return `/laws/${code}/articles?${p.toString()}`;
+  return `/laws/${code}/section?${p.toString()}`; // reading view
 }
 
 /** Prisma filter for one of the book/title/chapter URL values. */
