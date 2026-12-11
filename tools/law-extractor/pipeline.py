@@ -609,6 +609,16 @@ def main() -> None:
         p.add_argument("--budget", type=float, default=1.0, help="stop the AI after about this many dollars (default 1)")
     args = ap.parse_args()
 
+    if args.ai:
+        # Paid AI only on a version someone confirmed is the latest official one,
+        # recently: an outdated text would have to be redone from scratch.
+        slug = args.slug if args.cmd == "extract" else json.loads(args.draft.read_text(encoding="utf-8"))["law"]["slug"]
+        checked = json.loads((LAWS_DIR / f"{slug}.json").read_text(encoding="utf-8"))["version"].get("checkedLatestOn")
+        import datetime
+        if not checked or (datetime.date.today() - datetime.date.fromisoformat(checked)).days > 30:
+            sys.exit(f"--ai refused: set version.checkedLatestOn in laws/{slug}.json after confirming "
+                     f"(within the last 30 days) that this PDF is the latest official version.")
+
     if args.cmd == "repair":
         result = json.loads(args.draft.read_text(encoding="utf-8"))
         if args.ai:
