@@ -1,307 +1,49 @@
-"use client";
+﻿"use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { fmt } from "../../lib/simulatorHelpers";
 import ShareButtons from "./ShareButtons";
 import CalculatorArticlesStrip from "./CalculatorArticlesStrip";
 import ArticleModal from "../laws/ArticleModal";
 import { CALCULATOR_ARTICLES, RELATED_CALCULATORS, type ArticleRef } from "../../lib/calculatorArticles";
+import { distribute, fracStr, HEIR_LABELS, NO_HEIRS, type Frac, type Heirs } from "../../lib/inheritance";
 
-// ── Fraction arithmetic for Faraid calculations ──
-type Frac = { n: number; d: number };
+// The rules live in lib/inheritance.ts (tested by scripts/test-inheritance.ts).
+type HeirResult = {
+  labelAr: string; labelFr: string; labelEn: string;
+  count: number; shareFrac: Frac; perPersonFrac: Frac;
+  totalAmount: number; perPersonAmount: number;
+  note?: string; article?: string; blocked?: boolean;
+};
 
-function frac(n: number, d: number): Frac {
-  if (d === 0 || n === 0) return { n: 0, d: 1 };
-  const g = gcdCalc(Math.abs(n), Math.abs(d));
-  return { n: (d < 0 ? -n : n) / g, d: Math.abs(d) / g };
-}
+const BASIS_NOTE: Record<string, { ar: string; fr: string; en: string }> = {
+  fard: { ar: "فرض", fr: "Part fixe", en: "Fixed share" },
+  asaba: { ar: "تعصيب", fr: "Résidu (ta'sib)", en: "Residue (ta'sib)" },
+  "fard+asaba": { ar: "فرض وتعصيب", fr: "Part fixe et résidu", en: "Fixed share and residue" },
+  radd: { ar: "فرض ورد", fr: "Part fixe et retour (radd)", en: "Fixed share and return (radd)" },
+  treasury: { ar: "لا وارث للباقي", fr: "Aucun héritier pour le reste", en: "No heir for the remainder" },
+  blocked: { ar: "محجوب", fr: "Exclu", en: "Excluded" },
+};
 
-function gcdCalc(a: number, b: number): number {
-  return b === 0 ? a : gcdCalc(b, a % b);
-}
-
-function addFrac(a: Frac, b: Frac): Frac { return frac(a.n * b.d + b.n * a.d, a.d * b.d); }
-function subFrac(a: Frac, b: Frac): Frac { return frac(a.n * b.d - b.n * a.d, a.d * b.d); }
-
-function fracStr(f: Frac): string {
-  if (f.n <= 0) return "0";
-  if (f.d === 1) return `${f.n}`;
-  return `${f.n}/${f.d}`;
-}
-
-function fracGt(a: Frac, b: Frac): boolean { return a.n * b.d > b.n * a.d; }
-function fracEq(a: Frac, _b: Frac): boolean { return a.n * _b.d === _b.n * a.d; }
-
-interface InheritanceInput {
-  estate: number;
-  husband: number;
-  wife: number;
-  son: number;
-  daughter: number;
-  father: number;
-  mother: number;
-  paternalGrandfather: number;
-  paternalGrandmother: number;
-  maternalGrandmother: number;
-  fullBrother: number;
-  fullSister: number;
-  halfBrotherPat: number;
-  halfSisterPat: number;
-  uterineSibling: number;
-}
-
-interface HeirResult {
-  labelAr: string;
-  labelFr: string;
-  labelEn: string;
-  count: number;
-  shareFrac: Frac;
-  perPersonFrac: Frac;
-  totalAmount: number;
-  perPersonAmount: number;
-  note?: string;
-  blocked?: boolean;
-}
-
-function calcInheritance(inp: InheritanceInput): { results: HeirResult[]; needsAul: boolean; totalFixed: Frac } {
-  const hasDescendant = inp.son + inp.daughter > 0;
-  const hasSon = inp.son > 0;
-  const hasFather = inp.father > 0;
-  const hasMother = inp.mother > 0;
-  const hasGrandfather = inp.paternalGrandfather > 0 && !hasFather;
-  const hasGrandmother = (inp.paternalGrandmother > 0 || inp.maternalGrandmother > 0) && !hasMother;
-  const pluralSiblings = (inp.fullBrother + inp.fullSister + inp.halfBrotherPat + inp.halfSisterPat + inp.uterineSibling) >= 2;
-
-  const blockedByFather = !hasFather && !hasGrandfather;
-  void blockedByFather;
-  const fullSibsBlock = hasSon || hasFather || hasGrandfather;
-  const halfSibsPatBlock = hasSon || hasFather || hasGrandfather || inp.fullBrother > 0;
-  const uterineBlock = hasDescendant || hasFather || hasGrandfather;
-
-  const shares: Array<{ key: string; labelAr: string; labelFr: string; labelEn: string; count: number; frac: Frac; blocked: boolean; note?: string }> = [];
-
-  const add = (key: string, ar: string, fr: string, en: string, count: number, f: Frac, blocked = false, note?: string) =>
-    shares.push({ key, labelAr: ar, labelFr: fr, labelEn: en, count, frac: f, blocked, note });
-
-  if (inp.husband > 0)
-    add("husband", "زوج", "Mari", "Husband", 1, hasDescendant ? frac(1, 4) : frac(1, 2));
-
-  if (inp.wife > 0)
-    add("wife", "زوجة", "Épouse", "Wife", inp.wife, hasDescendant ? frac(1, 8) : frac(1, 4));
-
-  if (hasMother) {
-    const motherFrac = (hasDescendant || pluralSiblings) ? frac(1, 6) : frac(1, 3);
-    add("mother", "أم المتوفى", "Mère", "Mother", 1, motherFrac);
-  }
-
-  if (hasFather) {
-    add("father_fixed", "أب المتوفى (فرض)", "Père (quote-part)", "Father (fixed)", 1,
-      hasDescendant ? frac(1, 6) : frac(0, 1),
-      false,
-      hasDescendant ? undefined : "يرث بالتعصيب"
-    );
-  }
-
-  if (hasGrandfather) {
-    add("grandfather_fixed", "جد المتوفى — أب الأب (فرض)", "Grand-père paternel", "Paternal Grandfather", 1,
-      hasDescendant ? frac(1, 6) : frac(0, 1),
-      false,
-      hasDescendant ? undefined : "يرث بالتعصيب"
-    );
-  }
-
-  const patGrandmother = inp.paternalGrandmother > 0 ? 1 : 0;
-  const matGrandmother = inp.maternalGrandmother > 0 ? 1 : 0;
-  const grandmotherCount = Math.min(2, patGrandmother + matGrandmother);
-  if (grandmotherCount > 0) {
-    add("grandmother", "جدة المتوفى", "Grand-mère", "Grandmother", grandmotherCount,
-      hasGrandmother ? frac(1, 6) : frac(0, 1),
-      !hasGrandmother,
-      !hasGrandmother ? "محجوبة بالأم" : undefined
-    );
-  }
-
-  if (!hasSon && inp.daughter > 0) {
-    const df = inp.daughter === 1 ? frac(1, 2) : frac(2, 3);
-    add("daughter_fixed", "بنت/بنات", "Fille(s)", "Daughter(s)", inp.daughter, df);
-  }
-
-  if (!fullSibsBlock && inp.fullSister > 0 && inp.fullBrother === 0 && !hasSon && inp.daughter === 0) {
-    const sf = inp.fullSister === 1 ? frac(1, 2) : frac(2, 3);
-    add("full_sister", "أخت شقيقة (من الأبوين)", "Sœur germaine", "Full Sister", inp.fullSister, sf);
-  } else if (!fullSibsBlock && inp.fullSister > 0 && inp.fullBrother === 0 && !hasSon && inp.daughter > 0) {
-    // عصبة مع الغير — sisters take the residue alongside daughters when no male عصبة exists
-    add("full_sister", "أخت شقيقة (من الأبوين)", "Sœur germaine (résidu)", "Full Sister (with daughter)", inp.fullSister, frac(0, 1), false, "عصبة مع الغير");
-  } else if (inp.fullSister > 0 && fullSibsBlock) {
-    add("full_sister", "أخت شقيقة (من الأبوين)", "Sœur germaine", "Full Sister", inp.fullSister, frac(0, 1), true, "محجوبة");
-  }
-
-  if (!halfSibsPatBlock && inp.halfSisterPat > 0 && inp.halfBrotherPat === 0) {
-    const hsf = inp.halfSisterPat === 1 ? frac(1, 2) : frac(2, 3);
-    add("half_sister_pat", "أخت من الأب فقط", "Demi-sœur paternelle", "Half-Sister (pat.)", inp.halfSisterPat, hsf);
-  } else if (inp.halfSisterPat > 0 && halfSibsPatBlock) {
-    add("half_sister_pat", "أخت من الأب فقط", "Demi-sœur paternelle", "Half-Sister (pat.)", inp.halfSisterPat, frac(0, 1), true, "محجوبة");
-  }
-
-  // Blocked brothers — must be explicit so they appear in results as محجوب rows
-  if (inp.fullBrother > 0 && fullSibsBlock) {
-    add("full_brother", "أخ شقيق (من الأبوين)", "Frère germain", "Full Brother(s)", inp.fullBrother, frac(0, 1), true, "محجوب");
-  }
-  if (inp.halfBrotherPat > 0 && halfSibsPatBlock) {
-    add("half_brother_pat", "أخ من الأب فقط", "Demi-frère paternel", "Half-Brother (pat.)", inp.halfBrotherPat, frac(0, 1), true, "محجوب");
-  }
-
-  if (!uterineBlock && inp.uterineSibling > 0) {
-    const uf = inp.uterineSibling === 1 ? frac(1, 6) : frac(1, 3);
-    add("uterine", "أخ أو أخت من الأم فقط", "Frère/sœur utérin(e)", "Uterine Sibling", inp.uterineSibling, uf);
-  } else if (inp.uterineSibling > 0 && uterineBlock) {
-    add("uterine", "أخ أو أخت من الأم فقط", "Frère/sœur utérin(e)", "Uterine Sibling", inp.uterineSibling, frac(0, 1), true, "محجوب بالفرع/الأصل");
-  }
-
-  let totalFixed = frac(0, 1);
-  for (const s of shares) {
-    if (!s.blocked) totalFixed = addFrac(totalFixed, s.frac);
-  }
-
-  const needsAul = fracGt(totalFixed, frac(1, 1));
-  let residual = needsAul ? frac(0, 1) : subFrac(frac(1, 1), totalFixed);
-  if (residual.n < 0) residual = frac(0, 1);
-
-  const residualHeirs: typeof shares = [];
-
-  if (hasSon && inp.daughter > 0) {
-    // Split residue between sons and daughters at 2:1 — compute fractions directly
-    // so perPersonAmount reflects the correct ratio, not an equal head-count split.
-    const units = inp.son * 2 + inp.daughter;
-    const sonFrac = frac(residual.n * inp.son * 2, residual.d * units);
-    const dauFrac = frac(residual.n * inp.daughter, residual.d * units);
-    add("son_residual", "ابن (تعصيب)", "Fils (résidu)", "Son(s) (residual)", inp.son, sonFrac, false, "للذكر مثل حظ الأنثيين");
-    add("daughter_residual", "بنت (تعصيب)", "Fille(s) (résidu)", "Daughter(s) (residual)", inp.daughter, dauFrac, false, "للذكر مثل حظ الأنثيين");
-  } else if (hasSon) {
-    add("son", "ابن/أبناء", "Fils", "Son(s)", inp.son, frac(0, 1), false, "يرث بالتعصيب");
-    residualHeirs.push({ key: "son", labelAr: "", labelFr: "", labelEn: "", count: inp.son, frac: residual, blocked: false });
-  } else if (hasFather && !hasDescendant) {
-    residualHeirs.push({ key: "father_fixed", labelAr: "", labelFr: "", labelEn: "", count: 1, frac: residual, blocked: false });
-  } else if (hasGrandfather && !hasDescendant) {
-    residualHeirs.push({ key: "grandfather_fixed", labelAr: "", labelFr: "", labelEn: "", count: 1, frac: residual, blocked: false });
-  } else if (!fullSibsBlock && inp.fullBrother > 0) {
-    if (inp.fullSister > 0) {
-      const units = inp.fullBrother * 2 + inp.fullSister;
-      add("full_sibling_res", "إخوة وأخوات أشقاء (من الأبوين)", "Frères/sœurs germain(e)s", "Full Siblings (residual)", inp.fullBrother + inp.fullSister,
-        frac(0, 1), false, "للذكر مثل حظ الأنثيين");
-      residualHeirs.push({ key: "full_sibling_res", labelAr: "", labelFr: "", labelEn: "", count: units, frac: residual, blocked: false });
-    } else {
-      add("full_brother", "أخ شقيق (من الأبوين)", "Frère germain", "Full Brother(s)", inp.fullBrother, frac(0, 1), false, "يرث بالتعصيب");
-      residualHeirs.push({ key: "full_brother", labelAr: "", labelFr: "", labelEn: "", count: inp.fullBrother, frac: residual, blocked: false });
-    }
-  } else if (!halfSibsPatBlock && inp.halfBrotherPat > 0) {
-    if (inp.halfSisterPat > 0) {
-      const units = inp.halfBrotherPat * 2 + inp.halfSisterPat;
-      add("half_sib_pat_res", "إخوة وأخوات لأب", "Demi-frères/sœurs pat.", "Half Siblings (pat.) residual", inp.halfBrotherPat + inp.halfSisterPat,
-        frac(0, 1), false, "للذكر مثل حظ الأنثيين");
-      residualHeirs.push({ key: "half_sib_pat_res", labelAr: "", labelFr: "", labelEn: "", count: units, frac: residual, blocked: false });
-    } else {
-      add("half_brother_pat", "أخ من الأب فقط", "Demi-frère paternel", "Half-Brother (pat.)", inp.halfBrotherPat, frac(0, 1), false, "يرث بالتعصيب");
-      residualHeirs.push({ key: "half_brother_pat", labelAr: "", labelFr: "", labelEn: "", count: inp.halfBrotherPat, frac: residual, blocked: false });
-    }
-  } else if (hasFather && hasDescendant) {
-    const hasDaughtersOnly = inp.daughter > 0 && !hasSon;
-    if (hasDaughtersOnly && residual.n > 0) {
-      residualHeirs.push({ key: "father_fixed", labelAr: "", labelFr: "", labelEn: "", count: 1, frac: residual, blocked: false });
-    }
-  } else if (!fullSibsBlock && inp.fullSister > 0 && inp.fullBrother === 0 && !hasSon && inp.daughter > 0) {
-    // عصبة مع الغير — full sisters take residue with daughters
-    residualHeirs.push({ key: "full_sister", labelAr: "", labelFr: "", labelEn: "", count: inp.fullSister, frac: residual, blocked: false });
-  }
-
-  // hasSon+daughter branch embeds the residual directly into shares without pushing to
-  // residualHeirs — so we track عصبة presence explicitly to avoid false الرد triggering.
-  const hasAsaba = residualHeirs.length > 0 || (hasSon && inp.daughter > 0);
-
-  // الرد — return unallocated residue proportionally to non-spouse heirs when no عصبة exists
-  if (!needsAul && residual.n > 0 && !hasAsaba) {
-    const spouseKeys = new Set(["husband", "wife"]);
-    const eligible = shares.filter(s => !s.blocked && s.frac.n > 0 && !spouseKeys.has(s.key));
-    if (eligible.length > 0) {
-      let totalEligibleFrac = frac(0, 1);
-      for (const e of eligible) totalEligibleFrac = addFrac(totalEligibleFrac, e.frac);
-      for (const e of eligible) {
-        const radFrac = frac(residual.n * e.frac.n * totalEligibleFrac.d, residual.d * e.frac.d * totalEligibleFrac.n);
-        residualHeirs.push({ key: e.key, labelAr: "", labelFr: "", labelEn: "", count: e.count, frac: radFrac, blocked: false });
-      }
-    }
-  }
-
-  let aulFactor = frac(1, 1);
-  if (needsAul) {
-    aulFactor = totalFixed;
-  }
-
-  const results: HeirResult[] = [];
-  const processedKeys = new Set<string>();
-
-  for (const s of shares) {
-    if (processedKeys.has(s.key)) continue;
-    processedKeys.add(s.key);
-
-    if (s.blocked) {
-      results.push({
-        labelAr: s.labelAr, labelFr: s.labelFr, labelEn: s.labelEn,
-        count: s.count,
-        shareFrac: frac(0, 1),
-        perPersonFrac: frac(0, 1),
-        totalAmount: 0, perPersonAmount: 0,
-        blocked: true,
-        note: s.note,
-      });
-      continue;
-    }
-
-    const residualEntry = residualHeirs.find(r => r.key === s.key);
-    let totalFrac = s.frac;
-    if (residualEntry) {
-      totalFrac = addFrac(s.frac, residualEntry.frac);
-    }
-    if (needsAul && s.frac.n > 0) {
-      totalFrac = frac(s.frac.n * aulFactor.d, s.frac.d * aulFactor.n);
-    }
-    if (fracEq(s.frac, frac(0, 1)) && residualEntry) {
-      totalFrac = residualEntry.frac;
-    }
-
-    const totalAmount = Math.round((inp.estate * totalFrac.n) / totalFrac.d);
-    const perPersonFrac = s.count > 1 ? frac(totalFrac.n, totalFrac.d * s.count) : totalFrac;
-    const perPersonAmount = s.count > 0 ? Math.round(totalAmount / s.count) : 0;
-
-    results.push({
-      labelAr: s.labelAr, labelFr: s.labelFr, labelEn: s.labelEn,
-      count: s.count,
-      shareFrac: totalFrac,
-      perPersonFrac,
-      totalAmount, perPersonAmount,
-      note: s.note,
-    });
-  }
-
-  for (const r of residualHeirs) {
-    if (!processedKeys.has(r.key)) {
-      processedKeys.add(r.key);
-      const s = shares.find(sh => sh.key === r.key);
-      if (!s) continue;
-      const totalAmount = Math.round((inp.estate * r.frac.n) / r.frac.d);
-      const perPersonFrac = s.count > 1 ? frac(r.frac.n, r.frac.d * s.count) : r.frac;
-      const perPersonAmount = s.count > 0 ? Math.round(totalAmount / s.count) : 0;
-      results.push({
-        labelAr: s.labelAr, labelFr: s.labelFr, labelEn: s.labelEn,
-        count: s.count,
-        shareFrac: r.frac,
-        perPersonFrac, totalAmount, perPersonAmount,
-        note: s.note,
-      });
-    }
-  }
-
-  return { results: results.filter(r => r.count > 0), needsAul, totalFixed };
+function calcInheritance(estate: number, heirs: Heirs, lang: string) {
+  const r = distribute(heirs);
+  const pick = (t: { ar: string; fr: string; en: string }) => (lang === "ar" ? t.ar : lang === "fr" ? t.fr : t.en);
+  const results: HeirResult[] = r.rows.map((row) => {
+    const label = HEIR_LABELS[row.key];
+    const totalAmount = Math.round((estate * row.share.n) / row.share.d);
+    return {
+      labelAr: label.ar, labelFr: label.fr, labelEn: label.en,
+      count: row.count,
+      shareFrac: row.share,
+      perPersonFrac: { n: row.share.n, d: row.share.d * row.count },
+      totalAmount,
+      perPersonAmount: Math.round(totalAmount / row.count),
+      note: pick(row.note ?? BASIS_NOTE[row.basis]),
+      article: row.article,
+      blocked: row.basis === "blocked",
+    };
+  });
+  return { results, needsAul: r.awl !== null, totalFixed: r.awl ?? { n: 1, d: 1 }, special: r.special ? pick(r.special) : undefined, notes: r.notes.map(pick) };
 }
 
 // ── Component ──
@@ -313,11 +55,7 @@ interface HeritageCalculatorProps {
   lang: string;
 }
 
-const BLANK_INP = {
-  husband: 0, wife: 0, son: 0, daughter: 0, father: 0, mother: 0,
-  paternalGrandfather: 0, paternalGrandmother: 0, maternalGrandmother: 0,
-  fullBrother: 0, fullSister: 0, halfBrotherPat: 0, halfSisterPat: 0, uterineSibling: 0,
-};
+const BLANK_INP: Heirs = NO_HEIRS;
 
 export default function HeritageCalculator({ dict, lang }: HeritageCalculatorProps) {
   const t = (ar: string, fr: string, en: string) => lang === "ar" ? ar : lang === "fr" ? fr : en;
@@ -327,7 +65,7 @@ export default function HeritageCalculator({ dict, lang }: HeritageCalculatorPro
   const [estate, setEstate] = useState("");
   const [bequest, setBequest] = useState("");
   const [debts, setDebts] = useState("");
-  const [inp, setInp] = useState<Omit<InheritanceInput, "estate">>(BLANK_INP);
+  const [inp, setInp] = useState<Heirs>(BLANK_INP);
   const [calcResult, setCalcResult] = useState<ReturnType<typeof calcInheritance> | null>(null);
   const [modalArticle, setModalArticle] = useState<ArticleRef | null>(null);
   const [showBlocked, setShowBlocked] = useState(false);
@@ -345,7 +83,7 @@ export default function HeritageCalculator({ dict, lang }: HeritageCalculatorPro
   }
 
   // Heir fields grouped into logical Islamic inheritance sections
-  type HeirField = { key: keyof typeof BLANK_INP; ar: string; fr: string; en: string; max?: number };
+  type HeirField = { key: keyof Heirs; ar: string; fr: string; en: string; max?: number };
   const heirGroups: Array<{ sectionAr: string; sectionFr: string; sectionEn: string; rows: HeirField[][] }> = [
     {
       sectionAr: "الأصول", sectionFr: "Ascendants", sectionEn: "Ascendants",
@@ -355,11 +93,11 @@ export default function HeritageCalculator({ dict, lang }: HeritageCalculatorPro
           { key: "mother", ar: "أم المتوفى", fr: "Mère", en: "Mother", max: 1 },
         ],
         [
-          { key: "paternalGrandfather", ar: "جد المتوفى (أب الأب)", fr: "Grand-père paternel", en: "Paternal Grandfather", max: 1 },
-          { key: "paternalGrandmother", ar: "جدة المتوفى (أم الأب)", fr: "Grand-mère paternelle", en: "Paternal Grandmother", max: 1 },
+          { key: "grandfather", ar: "جد المتوفى (أب الأب)", fr: "Grand-père paternel", en: "Paternal Grandfather", max: 1 },
+          { key: "patGrandmother", ar: "جدة المتوفى (أم الأب)", fr: "Grand-mère paternelle", en: "Paternal Grandmother", max: 1 },
         ],
         [
-          { key: "maternalGrandmother", ar: "جدة المتوفى (أم الأم)", fr: "Grand-mère maternelle", en: "Maternal Grandmother", max: 1 },
+          { key: "matGrandmother", ar: "جدة المتوفى (أم الأم)", fr: "Grand-mère maternelle", en: "Maternal Grandmother", max: 1 },
         ],
       ],
     },
@@ -369,6 +107,10 @@ export default function HeritageCalculator({ dict, lang }: HeritageCalculatorPro
         [
           { key: "son", ar: "ابن / أبناء", fr: "Fils", en: "Son(s)" },
           { key: "daughter", ar: "ابنة / بنات", fr: "Fille(s)", en: "Daughter(s)" },
+        ],
+        [
+          { key: "sonSon", ar: "ابن الابن", fr: "Fils du fils", en: "Son's son" },
+          { key: "sonDaughter", ar: "بنت الابن", fr: "Fille du fils", en: "Son's daughter" },
         ],
       ],
     },
@@ -380,11 +122,28 @@ export default function HeritageCalculator({ dict, lang }: HeritageCalculatorPro
           { key: "fullSister", ar: "أخت شقيقة (من الأبوين)", fr: "Sœur germaine", en: "Full Sister(s)" },
         ],
         [
-          { key: "halfBrotherPat", ar: "أخ من الأب فقط", fr: "Demi-frère paternel", en: "Half-Brother (pat.)" },
-          { key: "halfSisterPat", ar: "أخت من الأب فقط", fr: "Demi-sœur paternelle", en: "Half-Sister (pat.)" },
+          { key: "patBrother", ar: "أخ من الأب فقط", fr: "Demi-frère paternel", en: "Half-Brother (pat.)" },
+          { key: "patSister", ar: "أخت من الأب فقط", fr: "Demi-sœur paternelle", en: "Half-Sister (pat.)" },
         ],
         [
-          { key: "uterineSibling", ar: "أخ أو أخت من الأم فقط", fr: "Frère/sœur utérin(e)", en: "Uterine Sibling(s)" },
+          { key: "uterine", ar: "أخ أو أخت من الأم فقط", fr: "Frère/sœur utérin(e)", en: "Uterine Sibling(s)" },
+        ],
+      ],
+    },
+    {
+      sectionAr: "العصبة الأبعد", sectionFr: "Autres parents paternels", sectionEn: "Other paternal relatives",
+      rows: [
+        [
+          { key: "fullNephew", ar: "ابن الأخ الشقيق", fr: "Fils du frère germain", en: "Full brother's son" },
+          { key: "patNephew", ar: "ابن الأخ للأب", fr: "Fils du frère consanguin", en: "Half-brother's son" },
+        ],
+        [
+          { key: "fullUncle", ar: "العم الشقيق", fr: "Oncle paternel germain", en: "Full paternal uncle" },
+          { key: "patUncle", ar: "العم للأب", fr: "Oncle paternel consanguin", en: "Paternal half-uncle" },
+        ],
+        [
+          { key: "fullCousin", ar: "ابن العم الشقيق", fr: "Fils de l'oncle germain", en: "Full uncle's son" },
+          { key: "patCousin", ar: "ابن العم للأب", fr: "Fils de l'oncle consanguin", en: "Half-uncle's son" },
         ],
       ],
     },
@@ -393,7 +152,7 @@ export default function HeritageCalculator({ dict, lang }: HeritageCalculatorPro
   const onCalculate = (e: React.FormEvent) => {
     e.preventDefault();
     if (netEstate <= 0 || bequestExceedsThird || debtsExceedEstate) return;
-    setCalcResult(calcInheritance({ estate: netEstate, ...inp }));
+    setCalcResult(calcInheritance(netEstate, inp, lang));
   };
 
   const hasAnyHeir = Object.values(inp).some(v => v > 0);
@@ -627,13 +386,22 @@ export default function HeritageCalculator({ dict, lang }: HeritageCalculatorPro
                   </p>
                   <p className="text-xs leading-relaxed">
                     {t(
-                      `مجموع الفروض المقدرة (${fracStr(calcResult.totalFixed)}) يتجاوز التركة. تُخفَّض جميع الحصص بنسبة متساوية وفق الفصل 352 من مدونة الأسرة.`,
-                      `La somme des parts fixes (${fracStr(calcResult.totalFixed)}) dépasse la succession. Toutes les parts sont réduites proportionnellement (Art. 352 Moudawana).`,
-                      `Sum of fixed shares (${fracStr(calcResult.totalFixed)}) exceeds the estate. All shares are reduced proportionally (Moudawana Art. 352).`
+                      `مجموع الفروض المقدرة (${fracStr(calcResult.totalFixed)}) يتجاوز التركة، فتُخفَّض جميع الفروض بنفس النسبة (العول، كما في المادتين 367 و368).`,
+                      `La somme des parts fixes (${fracStr(calcResult.totalFixed)}) dépasse la succession : toutes les parts sont réduites dans la même proportion (Awl, comme aux art. 367 et 368).`,
+                      `Sum of fixed shares (${fracStr(calcResult.totalFixed)}) exceeds the estate, so all shares are reduced in the same proportion (Awl, as in arts. 367 and 368).`
                     )}
                   </p>
                 </div>
               )}
+
+              {calcResult.special && (
+                <div className="rounded-xl bg-sky-50 border border-sky-200 px-4 py-3 text-sm text-sky-900 font-medium">
+                  {calcResult.special}
+                </div>
+              )}
+              {calcResult.notes.map((n, i) => (
+                <div key={i} className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs leading-relaxed text-amber-900">{n}</div>
+              ))}
 
               {/* Deduction breakdown — shown when debts or bequest entered */}
               {(debtsNum > 0 || bequestNum > 0) && (
@@ -673,8 +441,8 @@ export default function HeritageCalculator({ dict, lang }: HeritageCalculatorPro
                         </p>
                       </div>
                       {r.note && (
-                        <p className={`text-xs mt-0.5 ${r.note === "للذكر مثل حظ الأنثيين" ? "text-green-700 font-medium" : "text-slate-400"}`}>
-                          {r.note}
+                        <p className="text-xs mt-0.5 text-slate-500">
+                          {r.note}{r.article && <span className="text-slate-400"> · {t("المادة", "art.", "art.")} {r.article}</span>}
                         </p>
                       )}
                     </div>
@@ -756,9 +524,9 @@ export default function HeritageCalculator({ dict, lang }: HeritageCalculatorPro
               {/* Legal reference note */}
               <p className="text-xs text-slate-400">
                 {t(
-                  "المراجع: مدونة الأسرة المغربية، المواد 321-395 (الفرائض)",
-                  "Réf. : Moudawana marocaine Art. 321-395 (successions)",
-                  "Ref: Moroccan Moudawana Art. 321-395 (Faraid)"
+                  "المراجع: مدونة الأسرة، المواد 321–368. غير محتسب: الوصية الواجبة للأحفاد (369–372)، المفقود والحمل.",
+                  "Réf. : Code de la famille, art. 321–368. Non calculé : legs obligatoire des petits-enfants (369–372), absent et enfant à naître.",
+                  "Ref: Family Code arts. 321–368. Not calculated: obligatory bequest for grandchildren (369–372), missing person and unborn child."
                 )}
               </p>
 
