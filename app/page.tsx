@@ -66,18 +66,18 @@ const I = {
   arrow: icon("M5 12h14M13 6l6 6-6 6"),
 };
 
-const SITUATIONS: { icon: ReactNode; href: string; title: T; desc: T }[] = [
-  { icon: I.family, href: "/laws/family_code", title: { ar: "الأسرة", fr: "Famille", en: "Family" },
+const SITUATIONS: { icon: ReactNode; href: string; tint: string; title: T; desc: T }[] = [
+  { icon: I.family, href: "/laws/family_code", tint: "from-rose-500 to-pink-600", title: { ar: "الأسرة", fr: "Famille", en: "Family" },
     desc: { ar: "الزواج، الطلاق، النفقة، الحضانة", fr: "Mariage, divorce, pension, garde", en: "Marriage, divorce, alimony, custody" } },
-  { icon: I.scale, href: "/simulateurs/heritage", title: { ar: "الإرث", fr: "Succession", en: "Inheritance" },
+  { icon: I.scale, href: "/simulateurs/heritage", tint: "from-emerald-500 to-green-700", title: { ar: "الإرث", fr: "Succession", en: "Inheritance" },
     desc: { ar: "الورثة والأنصبة وتقسيم التركة", fr: "Héritiers, parts et partage", en: "Heirs, shares and division" } },
-  { icon: I.work, href: "/laws/labor_code", title: { ar: "الشغل", fr: "Travail", en: "Work" },
+  { icon: I.work, href: "/laws/labor_code", tint: "from-sky-500 to-blue-700", title: { ar: "الشغل", fr: "Travail", en: "Work" },
     desc: { ar: "عقد الشغل، الأجر، الفصل", fr: "Contrat, salaire, licenciement", en: "Contract, salary, dismissal" } },
-  { icon: I.home, href: "/simulateurs/loyer", title: { ar: "السكن والكراء", fr: "Logement et location", en: "Housing and rent" },
+  { icon: I.home, href: "/simulateurs/loyer", tint: "from-amber-400 to-orange-600", title: { ar: "السكن والكراء", fr: "Logement et location", en: "Housing and rent" },
     desc: { ar: "عقد الكراء، الضمانة، الإفراغ", fr: "Bail, caution, expulsion", en: "Lease, deposit, eviction" } },
-  { icon: I.shop, href: "/simulateurs/auto-entrepreneur", title: { ar: "المقاولة", fr: "Entreprise", en: "Business" },
+  { icon: I.shop, href: "/simulateurs/auto-entrepreneur", tint: "from-violet-500 to-purple-700", title: { ar: "المقاولة", fr: "Entreprise", en: "Business" },
     desc: { ar: "المقاول الذاتي، الضرائب، التجارة", fr: "Auto-entrepreneur, impôts, commerce", en: "Self-employed, taxes, trade" } },
-  { icon: I.court, href: "/services#courts", title: { ar: "المحاكم والمساطر", fr: "Tribunaux et procédures", en: "Courts and procedures" },
+  { icon: I.court, href: "/services#courts", tint: "from-slate-500 to-slate-700", title: { ar: "المحاكم والمساطر", fr: "Tribunaux et procédures", en: "Courts and procedures" },
     desc: { ar: "المحكمة المختصة والإجراءات", fr: "Tribunal compétent et démarches", en: "Competent court and steps" } },
 ];
 
@@ -127,36 +127,44 @@ const HomePage = async () => {
   return (
     <>
       <Container>
-        <div className="section space-y-14">
-          {/* Search */}
-          <section className="pt-4 sm:pt-10 max-w-3xl mx-auto text-center space-y-5">
-            <p className="text-sm font-semibold tracking-wide text-green-700">{L.eyebrow[lang]}</p>
-            <h1 className="text-3xl sm:text-5xl font-bold leading-tight text-slate-900">{L.title[lang]}</h1>
-            <p className="text-base sm:text-lg text-slate-600">{L.subtitle[lang]}</p>
-            <form action="/laws/search" className="flex gap-2 rounded-xl border border-slate-300 bg-white p-1.5 shadow-sm focus-within:border-green-600">
-              <input name="q" required placeholder={L.searchPlaceholder[lang]} aria-label={L.search[lang]}
-                className="flex-1 min-w-0 bg-transparent px-3 py-2.5 text-base text-slate-900 placeholder-slate-400 outline-none" />
-              <input type="hidden" name="lang" value={contentLang} />
-              <button type="submit" className="rounded-lg bg-green-700 px-5 text-sm font-semibold text-white hover:bg-green-800">{L.search[lang]}</button>
-            </form>
-            <div className="flex flex-wrap justify-center items-center gap-2 text-sm">
-              <span className="text-slate-500">{L.examples[lang]}</span>
-              {EXAMPLES[lang].map((q) => (
-                <Link key={q} href={`/laws/search?q=${encodeURIComponent(q)}&lang=${contentLang}`}
-                  className="rounded-full border border-slate-200 px-3 py-1 text-slate-700 hover:border-green-300 hover:text-green-800">{q}</Link>
-              ))}
+        <div className="section space-y-10">
+          {/* Header with search */}
+          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-green-700 via-emerald-700 to-emerald-900 px-5 py-8 sm:px-10 sm:py-14 text-white shadow-lg">
+            <div className="pointer-events-none absolute -top-24 -end-24 h-64 w-64 rounded-full bg-white/10" />
+            <div className="pointer-events-none absolute -bottom-20 -start-16 h-48 w-48 rounded-full bg-white/10" />
+            <div className="pointer-events-none absolute top-6 start-6 h-24 w-24 rounded-full border border-white/10" />
+            <div className="relative max-w-3xl mx-auto text-center space-y-5">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1 text-sm font-semibold">
+                <span className="text-green-100">{I.scale}</span>{L.eyebrow[lang]}
+              </span>
+              <h1 className="text-3xl sm:text-5xl font-bold leading-tight">{L.title[lang]}</h1>
+              <p className="text-base sm:text-lg text-green-50/90">{L.subtitle[lang]}</p>
+              <form action="/laws/search" className="flex gap-2 rounded-2xl bg-white p-1.5 shadow-xl">
+                <input name="q" required placeholder={L.searchPlaceholder[lang]} aria-label={L.search[lang]}
+                  className="flex-1 min-w-0 bg-transparent px-3 py-3 text-base text-slate-900 placeholder-slate-400 outline-none" />
+                <input type="hidden" name="lang" value={contentLang} />
+                <button type="submit" className="rounded-xl bg-green-700 px-5 text-sm font-semibold text-white hover:bg-green-800">{L.search[lang]}</button>
+              </form>
+              <div className="flex flex-wrap justify-center items-center gap-2 text-sm">
+                <span className="text-green-100/80">{L.examples[lang]}</span>
+                {EXAMPLES[lang].map((q) => (
+                  <Link key={q} href={`/laws/search?q=${encodeURIComponent(q)}&lang=${contentLang}`}
+                    className="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-white hover:bg-white/20">{q}</Link>
+                ))}
+              </div>
             </div>
           </section>
 
-          {/* Situations */}
-          <section className="space-y-5">
+          {/* Situations: app-style tiles */}
+          <section className="space-y-4">
             <h2 className="section-title">{L.situationsTitle[lang]}</h2>
-            <div className="grid gap-3 grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-3 grid-cols-3 lg:grid-cols-6">
               {SITUATIONS.map((s) => (
-                <Link key={s.href} href={s.href} className="card group flex flex-col gap-2 hover:border-green-300 transition-colors">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-green-50 text-green-800">{s.icon}</span>
-                  <span className="text-[15px] font-semibold text-slate-900 group-hover:text-green-800">{s.title[lang]}</span>
-                  <span className="text-xs leading-relaxed text-slate-500">{s.desc[lang]}</span>
+                <Link key={s.href} href={s.href}
+                  className="group flex flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white px-2 py-4 text-center shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+                  <span className={`flex h-14 w-14 items-center justify-center rounded-2xl text-white shadow-md bg-gradient-to-br ${s.tint} [&_svg]:h-7 [&_svg]:w-7`}>{s.icon}</span>
+                  <span className="text-sm font-semibold text-slate-900 leading-tight">{s.title[lang]}</span>
+                  <span className="hidden sm:block text-[11px] leading-snug text-slate-500">{s.desc[lang]}</span>
                 </Link>
               ))}
             </div>
@@ -169,12 +177,18 @@ const HomePage = async () => {
               <Link href="/simulateurs" className="text-sm font-semibold text-green-700 hover:text-green-800">{L.allTools[lang]}</Link>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
-              {TOOLS.map((t) => (
-                <Link key={t.href} href={t.href} className="card group flex items-start gap-3 hover:border-green-300 transition-colors">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">{I.calc}</span>
-                  <span className="space-y-1">
-                    <span className="block text-[15px] font-semibold text-slate-900 group-hover:text-green-800">{t.title[lang]}</span>
-                    <span className="block text-xs text-slate-500">{t.desc[lang]}</span>
+              {TOOLS.map((t, i) => (
+                <Link key={t.href} href={t.href}
+                  className={i === 0
+                    ? "group relative overflow-hidden rounded-2xl bg-gradient-to-br from-green-600 to-emerald-800 p-5 text-white shadow-md hover:shadow-lg transition-all sm:row-span-1"
+                    : "group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"}>
+                  {i === 0 && <span className="pointer-events-none absolute -bottom-10 -end-10 h-32 w-32 rounded-full bg-white/10" />}
+                  <span className="relative flex items-start gap-3">
+                    <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${i === 0 ? "bg-white/15 text-white" : "bg-green-50 text-green-700"}`}>{I.calc}</span>
+                    <span className="space-y-1">
+                      <span className={`block text-base font-bold ${i === 0 ? "" : "text-slate-900"}`}>{t.title[lang]}</span>
+                      <span className={`block text-xs ${i === 0 ? "text-green-50/90" : "text-slate-500"}`}>{t.desc[lang]}</span>
+                    </span>
                   </span>
                 </Link>
               ))}
@@ -187,7 +201,7 @@ const HomePage = async () => {
               <h2 className="section-title">{L.libraryTitle[lang]}</h2>
               <Link href="/laws" className="text-sm font-semibold text-green-700 hover:text-green-800">{L.allLaws[lang]}</Link>
             </div>
-            <ul className="surface divide-y divide-slate-100 p-0">
+            <ul className="grid gap-3 sm:grid-cols-2">
               {LIBRARY.map((code) => {
                 const meta = getLawMetadata(code);
                 if (!meta) return null;
@@ -198,11 +212,13 @@ const HomePage = async () => {
                     : { text: L.underReview[lang], cls: "bg-amber-50 text-amber-800 border-amber-200" }
                   : outdatedCodes[code] ? { text: L.updating[lang], cls: "bg-slate-50 text-slate-600 border-slate-200" } : null;
                 return (
-                  <li key={code}>
-                    <Link href={`/laws/${code}?lang=${contentLang}`} className="flex items-center gap-3 px-4 py-3.5 hover:bg-slate-50">
-                      <span className="text-slate-500">{I.book}</span>
+                  <li key={code} className="min-w-0">
+                    <Link href={`/laws/${code}?lang=${contentLang}`}
+                      className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 shadow-sm hover:shadow-md hover:border-green-200 transition-all">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-50 text-green-700">{I.book}</span>
                       <span className="flex-1 min-w-0">
-                        <span className="block text-[15px] font-medium text-slate-900">{meta.name[lang]}</span>
+                        <span className="block text-[15px] font-semibold text-slate-900">{meta.name[lang]}</span>
+                        {meta.description && <span className="block truncate text-xs text-slate-500">{meta.description[lang]}</span>}
                       </span>
                       {badge && <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium ${badge.cls}`}>{badge.text}</span>}
                     </Link>
@@ -220,9 +236,10 @@ const HomePage = async () => {
                 const meta = getLawMetadata(code);
                 if (!meta) return null;
                 return (
-                  <Link key={code} href={`/laws/${code}?lang=${contentLang}`} className="card group hover:border-green-300 transition-colors space-y-1">
-                    <span className="block text-xs font-medium text-green-700">{meta.name[lang]}</span>
-                    <span className="block text-sm text-slate-800">{text[lang]}</span>
+                  <Link key={code} href={`/laws/${code}?lang=${contentLang}`}
+                    className="block rounded-2xl border border-slate-200 border-s-4 border-s-amber-400 bg-white p-4 shadow-sm hover:shadow-md transition-all space-y-1">
+                    <span className="block text-xs font-semibold text-amber-700">{meta.name[lang]}</span>
+                    <span className="block text-sm font-medium text-slate-800 leading-relaxed">{text[lang]}</span>
                   </Link>
                 );
               })}
