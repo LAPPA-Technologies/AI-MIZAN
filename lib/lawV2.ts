@@ -50,14 +50,14 @@ export function paragraphs(text: string): string[] {
 
 export const V2_LABELS = {
   underReview: {
-    ar: "قيد التحقق: جميع مواد هذا القانون منقولة من الصيغة الرسمية المحينة، ولم تكتمل بعد مراجعتها من طرف مراجعَين اثنين. للتأكد من أي مادة، اضغط على رابط «النص الرسمي» بجانبها لفتح صفحتها في الوثيقة الرسمية.",
-    fr: "En cours de vérification : tous les articles de ce texte sont repris de la version officielle consolidée, mais leur double relecture n'est pas terminée. Pour vérifier un article, ouvrez le lien « Texte officiel » à côté de celui-ci.",
-    en: "Under verification: every article of this law is taken from the official consolidated version, but its review by two people is not finished. To check an article, open the “Official text” link next to it.",
+    ar: "قيد التحقق: جميع مواد هذا القانون منقولة من الصيغة الرسمية المحينة، ولم تكتمل بعد مراجعتها. للتأكد من أي مادة، اضغط على رابط «النص الرسمي» بجانبها لفتح صفحتها في الوثيقة الرسمية.",
+    fr: "En cours de vérification : tous les articles de ce texte sont repris de la version officielle consolidée, mais leur vérification n'est pas terminée. Pour vérifier un article, ouvrez le lien « Texte officiel » à côté de celui-ci.",
+    en: "Under verification: every article of this law is taken from the official consolidated version, but its verification is not finished. To check an article, open the “Official text” link next to it.",
   },
   verified: {
-    ar: "تمت مطابقة هذا النص مع الصيغة الرسمية من طرف مراجعين اثنين.",
-    fr: "Texte vérifié par deux relecteurs contre la version officielle.",
-    en: "Checked against the official version by two reviewers.",
+    ar: "نص تم التحقق منه.",
+    fr: "Texte vérifié.",
+    en: "Verified text.",
   },
   officialText: { ar: "النص الرسمي (PDF)", fr: "Texte officiel (PDF)", en: "Official text (PDF)" },
   versionOf: { ar: "الصيغة", fr: "Version", en: "Version" },
