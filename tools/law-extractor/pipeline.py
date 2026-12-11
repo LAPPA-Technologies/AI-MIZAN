@@ -449,20 +449,64 @@ def _word_changes(before: str, after: str) -> list[list[str]]:
     return out
 
 
+_AR_RUN = re.compile(r"[ء-ي]+")
+
+
+def learned_repair(doc: dict) -> int:
+    """Apply word fixes already made (and guarded) in some articles to the
+    articles the AI has not seen. A word is fixed only if every fix seen for
+    it agrees and the AI never left it unchanged elsewhere. Free and offline."""
+    done = [a for a in doc["articles"] if a.get("aiDone")]
+    fixes: dict[str, set[str]] = {}
+    for a in done:
+        for before, after in a.get("aiChanges", []):
+            b, f = _AR_RUN.findall(before), _AR_RUN.findall(after)
+            if len(b) == 1 and len(f) == 1 and b[0] != f[0]:
+                fixes.setdefault(b[0], set()).add(f[0])
+    kept_as_is = {w for a in done for w in _AR_RUN.findall(a["text"])}
+    mapping = {b: next(iter(f)) for b, f in fixes.items() if len(f) == 1 and b not in kept_as_is}
+
+    changed = 0
+    for a in doc["articles"]:
+        if a.get("aiDone"):
+            continue
+        new = _AR_RUN.sub(lambda m: mapping.get(m.group(0), m.group(0)), a["text"])
+        if new != a["text"] and _guard_key(new) == _guard_key(a["text"]):
+            a.setdefault("aiChanges", []).extend(_word_changes(a["text"], new))
+            a["text"] = new
+            changed += 1
+    doc["report"]["learnedFixes"] = len(mapping)
+    doc["report"]["learnedChanged"] = changed
+    return changed
+
+
 def ai_repair(doc: dict, limit: int | None = None, workers: int = 6) -> None:
     import concurrent.futures
+    import threading
     import anthropic
     from dotenv import load_dotenv
     load_dotenv(TOOL_DIR / ".env")
     client = anthropic.Anthropic()
-    arts = doc["articles"][:limit] if limit else doc["articles"]
+    todo = [a for a in doc["articles"] if not a.get("aiDone")]
+    arts = todo[:limit] if limit else todo
+    stop = threading.Event()
 
     def one(a: dict) -> None:
-        resp = client.messages.create(
-            model=AI_MODEL, max_tokens=16000,
-            output_config={"effort": "low"},
-            messages=[{"role": "user", "content": AI_PROMPT + a["text"]}],
-        )
+        if stop.is_set():
+            return
+        try:
+            resp = client.messages.create(
+                model=AI_MODEL, max_tokens=16000,
+                output_config={"effort": "low"},
+                messages=[{"role": "user", "content": AI_PROMPT + a["text"]}],
+            )
+        except (anthropic.AuthenticationError, anthropic.PermissionDeniedError, anthropic.BadRequestError) as e:
+            # No credit, bad key, or the like: every other call would fail too.
+            if not stop.is_set():
+                print(f"[AI] stopping: {e}")
+            stop.set()
+            return
+        a["aiDone"] = True
         if resp.stop_reason != "end_turn":
             a["flags"] = sorted(set(a["flags"]) | {"ai_not_finished"})
             return
@@ -486,6 +530,7 @@ def ai_repair(doc: dict, limit: int | None = None, workers: int = 6) -> None:
             if done % 25 == 0:
                 print(f"[AI] {done}/{len(arts)}")
     doc["source"]["aiModel"] = AI_MODEL
+    doc["report"]["aiDone"] = sum(1 for a in doc["articles"] if a.get("aiDone"))
     doc["report"]["aiChanged"] = sum(1 for a in doc["articles"] if a.get("aiChanges"))
     doc["report"]["aiRejected"] = sum(1 for a in doc["articles"] if "ai_fix_rejected" in a["flags"])
 
@@ -499,12 +544,24 @@ def main() -> None:
     ex.add_argument("--lang", required=True, choices=["ar", "fr"])
     ex.add_argument("--ai", action="store_true", help="Arabic only: guarded AI repair of letter order and spaces")
     ex.add_argument("--ai-limit", type=int, help="repair only the first N articles (for testing)")
+    rp = sub.add_parser("repair", help="continue the letter repair on an existing Arabic draft")
+    rp.add_argument("draft", type=Path)
+    rp.add_argument("--ai", action="store_true", help="also send articles the AI has not seen yet")
+    rp.add_argument("--ai-limit", type=int)
     args = ap.parse_args()
 
-    result = extract(args.slug, args.lang)
-    if args.ai and args.lang == "ar":
-        ai_repair(result, limit=args.ai_limit)
-    out = OUT_DIR / args.slug / result["version"]["label"] / f"{args.lang}.json"
+    if args.cmd == "repair":
+        result = json.loads(args.draft.read_text(encoding="utf-8"))
+        if args.ai:
+            ai_repair(result, limit=args.ai_limit)
+        learned_repair(result)
+        out = args.draft.resolve()
+    else:
+        result = extract(args.slug, args.lang)
+        if args.ai and args.lang == "ar":
+            ai_repair(result, limit=args.ai_limit)
+            learned_repair(result)
+        out = OUT_DIR / args.slug / result["version"]["label"] / f"{args.lang}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -517,7 +574,10 @@ def main() -> None:
     print(f"Duplicates: {r['duplicateNumbers']}")
     print(f"Flagged: {r['flagged']}  {r['flagCounts']}")
     if "aiChanged" in r:
-        print(f"AI repair: {r['aiChanged']} articles corrected, {r['aiRejected']} rejected by the guard")
+        print(f"AI repair: {r.get('aiDone', '?')} articles seen by the AI, {r['aiChanged']} corrected in total, "
+              f"{r['aiRejected']} rejected by the guard")
+    if "learnedFixes" in r:
+        print(f"Learned fixes: {r['learnedFixes']} words, applied to {r['learnedChanged']} articles the AI has not seen")
 
 
 if __name__ == "__main__":
