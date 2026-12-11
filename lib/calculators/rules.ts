@@ -153,13 +153,22 @@ export type PropertyKind = "built" | "land" | "social";
 // CGI art. 133: 4% built property, 5% bare land, 3% first sale of social / low-value housing.
 const REGISTRATION: Record<PropertyKind, number> = { built: 0.04, land: 0.05, social: 0.03 };
 
-export function purchaseCosts(price: number, kind: PropertyKind) {
+/**
+ * `untraceable`: the part of the price not paid by a means listed in CGI art. 11-II
+ * (bank transfer, crossed non-endorsable cheque, bill of exchange, card or electronic
+ * payment). From 1 July 2026, CGI art. 133-III (finance law n° 50-25) adds 2% on that
+ * part when the price exceeds 300,000 DH.
+ */
+export function purchaseCosts(price: number, kind: PropertyKind, untraceable = 0) {
   const registration = Math.max(100, price * REGISTRATION[kind]); // art. 133-II: minimum 100 DH
   // Land registry (ANCFCC) tariff, decree n° 2-16-375: 1.5% + 100 DH fixed fee per title.
   const landRegistry = price * 0.015 + 100;
+  const cashBase = price > 300000 ? Math.min(Math.max(0, untraceable), price) : 0;
+  const cashSurtax = cashBase * 0.02;
   return {
     registrationRate: REGISTRATION[kind], registration: round2(registration),
-    landRegistry: round2(landRegistry), total: round2(registration + landRegistry),
+    landRegistry: round2(landRegistry), cashBase: round2(cashBase), cashSurtax: round2(cashSurtax),
+    total: round2(registration + landRegistry + cashSurtax),
   };
 }
 

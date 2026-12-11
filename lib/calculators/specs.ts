@@ -468,23 +468,48 @@ const notaire: Spec = {
         { value: "social", label: ["أول بيع لسكن اجتماعي", "Première vente d'un logement social", "First sale of social housing"] },
       ],
     },
+    {
+      id: "especes", label: ["المبلغ المؤدى نقدا أو بوسيلة غير قابلة للتتبع (درهم)", "Montant payé en espèces ou par un moyen non traçable (DH)", "Amount paid in cash or by an untraceable means (DH)"], kind: "number", placeholder: "0", optional: true,
+      help: [
+        "الوسائل القابلة للتتبع: التحويل البنكي، الشيك المسطر غير القابل للتظهير، الكمبيالة، الأداء الإلكتروني. ما عداها، كالنقد، يخضع لرسم إضافي 2% إذا تجاوز الثمن 300.000 درهم.",
+        "Moyens traçables : virement, chèque barré non endossable, effet de commerce, paiement électronique. Le reste, comme les espèces, supporte 2 % de plus si le prix dépasse 300 000 DH.",
+        "Traceable means: bank transfer, crossed non-endorsable cheque, bill of exchange, electronic payment. Anything else, such as cash, bears 2% more if the price exceeds 300,000 DH.",
+      ],
+    },
   ],
-  allRefs: [{ code: "cgi", n: "133" }, { code: "land_registry" }],
+  allRefs: [{ code: "cgi", n: "133" }, { code: "cgi", n: "133-III" }, { code: "land_registry" }],
   related: ["loyer", "salaire"],
   compute(v) {
-    const p = num(v.prix);
+    const p = num(v.prix), cash = num(v.especes);
     if (!(p > 0)) return { ok: false, error: need };
     const kind = (["built", "land", "social"].includes(v.type) ? v.type : "built") as R.PropertyKind;
-    const c = R.purchaseCosts(p, kind);
+    const c = R.purchaseCosts(p, kind, Number.isFinite(cash) ? cash : 0);
+    const surtaxRef: Ref = { code: "cgi", n: "133-III" };
+    const traceNote: Note = p > 300000
+      ? { tone: "warn", text: [
+          "منذ 1 يوليوز 2026: إذا لم يذكر العقد طريقة أداء الثمن ومراجعها (رقم التحويل أو الشيك)، يطبق الرسم الإضافي 2% على الثمن كله، ولو تم الأداء فعلا بوسيلة قابلة للتتبع. تأكد أن الموثق يضمنها في العقد.",
+          "Depuis le 1er juillet 2026 : si l'acte ne mentionne pas le mode et les références du paiement (n° de virement ou de chèque), les 2 % s'appliquent à tout le prix, même payé de façon traçable. Vérifiez que le notaire les indique dans l'acte.",
+          "Since 1 July 2026: if the deed does not state how the price was paid and its references (transfer or cheque number), the 2% applies to the whole price, even if paid traceably. Make sure the notary records them in the deed.",
+        ] }
+      : { tone: "info", text: [
+          "الثمن لا يتجاوز 300.000 درهم: لا يطبق الرسم الإضافي 2% على الأداء غير القابل للتتبع.",
+          "Prix ≤ 300 000 DH : pas de droit supplémentaire de 2 % pour paiement non traçable.",
+          "Price ≤ 300,000 DH: no 2% surcharge for untraceable payment.",
+        ] };
     return {
       ok: true,
       headline: { label: ["الرسوم التقديرية دون أتعاب الموثق", "Frais estimés hors honoraires du notaire", "Estimated fees, excluding notary"], value: dh(c.total) },
       lines: [
         { label: [`رسوم التسجيل (${pct(c.registrationRate)})`, `Droits d'enregistrement (${pct(c.registrationRate)})`, `Registration duty (${pct(c.registrationRate)})`], value: dh(c.registration), refs: [{ code: "cgi", n: "133" }] },
         { label: ["المحافظة العقارية (1,5% + 100 درهم)", "Conservation foncière (1,5 % + 100 DH)", "Land registry (1.5% + 100 DH)"], value: dh(c.landRegistry), refs: [{ code: "land_registry" }] },
+        ...(c.cashSurtax > 0 ? [{
+          label: [`رسم إضافي 2% على ${dh(c.cashBase)} مؤداة بوسيلة غير قابلة للتتبع`, `Droit supplémentaire 2 % sur ${dh(c.cashBase)} payés de façon non traçable`, `2% surcharge on ${dh(c.cashBase)} paid untraceably`] as Tri,
+          value: dh(c.cashSurtax), tone: "minus" as const, refs: [surtaxRef],
+        }] : []),
         { label: ["المجموع دون أتعاب الموثق", "Total hors honoraires", "Total excluding notary fees"], value: dh(c.total), tone: "main" },
       ],
       notes: [
+        traceNote,
         { tone: "warn", text: [
           "لا يشمل هذا التقدير أتعاب الموثق أو العدول والضريبة على القيمة المضافة المترتبة عليها، ولا مصاريف الشواهد والقرض البنكي. اطلب من الموثق بيانا مفصلا قبل التوقيع.",
           "Cette estimation n'inclut pas les honoraires du notaire ou des adouls et la TVA correspondante, ni les frais de certificats et de crédit. Demandez au notaire un état détaillé avant de signer.",
@@ -496,7 +521,7 @@ const notaire: Spec = {
           "General rates: exemptions and special rates exist (some housing support programmes). The final assessment is made by the tax administration and the land registry.",
         ] },
       ],
-      refs: [{ code: "cgi", n: "133" }, { code: "land_registry" }],
+      refs: [{ code: "cgi", n: "133" }, ...(p > 300000 ? [surtaxRef] : []), { code: "land_registry" }],
     };
   },
 };

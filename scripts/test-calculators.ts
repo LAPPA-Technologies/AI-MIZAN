@@ -64,6 +64,10 @@ eq("rent low", R.rentRevision(400, "habitation", 3).lowRent, true);
 const pc = R.purchaseCosts(1500000, "built");
 eq("purchase registration", pc.registration, 60000);
 eq("purchase land registry", pc.landRegistry, 22600);
+// 800,000 DH, 300,000 paid in cash: 2% of 300,000.
+eq("cash surtax", R.purchaseCosts(800000, "built", 300000).cashSurtax, 6000);
+eq("cash surtax under threshold", R.purchaseCosts(300000, "built", 300000).cashSurtax, 0);
+eq("cash surtax capped at price", R.purchaseCosts(400000, "built", 900000).cashBase, 400000);
 
 const ae = R.autoEntrepreneur(150000, "services", 100000);
 eq("ae flat", ae.flat, 1300);
