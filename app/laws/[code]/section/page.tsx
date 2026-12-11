@@ -6,6 +6,8 @@ import { getDictionary, getLocale } from "../../../../lib/i18n";
 import { getLawMetadata } from "../../../../lib/lawMetadata";
 import { outdatedCodes, officialPdfUrl, catalogueLabels } from "../../../../lib/lawCatalogue";
 import { NONE, compareArticleNumbers, sectionFilter, sectionHref } from "../../../../lib/lawSections";
+import { getV2Law } from "../../../../lib/lawV2";
+import V2Section from "./V2Section";
 
 // Reading view: one section of a law (book / title / chapter), every article in
 // full and in order, with links to the previous and next section.
@@ -20,7 +22,7 @@ const L10N = {
 
 type Props = {
   params: Promise<{ code: string }>;
-  searchParams: Promise<{ book?: string; title?: string; chapter?: string; lang?: string }>;
+  searchParams: Promise<{ book?: string; title?: string; chapter?: string; lang?: string; node?: string }>;
 };
 
 type Row = { book: string | null; title: string | null; chapter: string | null; articleNumber: string };
@@ -33,6 +35,13 @@ const SectionPage = async ({ params, searchParams }: Props) => {
   const sp = await searchParams;
   const lang = (sp.lang || locale) === "ar" ? "ar" : "fr";
   const ui = (locale === "ar" || locale === "fr" || locale === "en" ? locale : "fr") as "ar" | "fr" | "en";
+
+  if (sp.node) {
+    const v2 = await getV2Law(code);
+    if (!v2) notFound();
+    return <V2Section code={code} nodeId={sp.node} ui={ui} v2={v2}
+      lawTitle={v2.law.titleAr ?? getLawMetadata(code)?.name.ar ?? code} />;
+  }
 
   // All sections of this law, ordered by their first article.
   const rows: Row[] = await prisma.lawArticle.findMany({

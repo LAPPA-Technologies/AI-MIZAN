@@ -5,6 +5,8 @@ import { getDictionary, getLocale } from "../../../lib/i18n";
 import { getLawMetadata } from "../../../lib/lawMetadata";
 import LawsLanguageSelector from "./LawsLanguageSelector";
 import { NONE, sectionHref } from "../../../lib/lawSections";
+import { getV2Law, uiLang } from "../../../lib/lawV2";
+import V2Contents from "./V2Contents";
 
 const LawChaptersPage = async ({
   params,
@@ -20,6 +22,18 @@ const LawChaptersPage = async ({
   // Map 'en' → 'fr' since articles only exist in ar/fr
   const rawLang = searchParamsResolved.lang || locale;
   const selectedLang = rawLang === 'en' ? 'fr' : rawLang;
+
+  // Laws rebuilt from the official PDF are shown from the new tables (Arabic for now).
+  const v2 = selectedLang === "ar" ? await getV2Law(code) : null;
+  if (v2) {
+    const meta = getLawMetadata(code);
+    const ui = uiLang(locale);
+    return (
+      <V2Contents code={code} ui={ui} v2={v2}
+        lawTitle={v2.law.titleAr ?? meta?.name.ar ?? code}
+        subtitle={meta?.description?.ar ?? ""} />
+    );
+  }
 
   // Get language counts for this code
   const languageCounts = await prisma.lawArticle.groupBy({
