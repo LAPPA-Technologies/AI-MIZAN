@@ -3,35 +3,35 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
 
 model LawArticle {
-  id            String      @id @default(cuid())
-  code          String
-  book          String?
-  bookOrder     Int?        @map("book_order")
-  part          String?
-  title         String?
-  chapter       String?
-  section       String?
-  articleNumber String      @map("article_number")
-  language      String
-  text          String
+  id                String    @id @default(cuid())
+  code              String
+  book              String?
+  bookOrder         Int?      @map("book_order")
+  part              String?
+  title             String?
+  chapter           String?
+  section           String?
+  articleNumber     String    @map("article_number")
+  language          String
+  text              String
   source            String
-  sourcePage        Int?     @map("source_page")
-  sourceDocument    String?  @map("source_document")
-  extractionQuality String?  @map("extraction_quality")
-  approvedBy        String?  @map("approved_by")
+  sourcePage        Int?      @map("source_page")
+  sourceDocument    String?   @map("source_document")
+  extractionQuality String?   @map("extraction_quality")
+  approvedBy        String?   @map("approved_by")
   effectiveDate     DateTime? @map("effective_date")
   version           Int
-  updatedAt     DateTime    @updatedAt @map("updated_at")
-  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
 
-  embedding     LawEmbedding?
-  citations     ChatCitation[]
+  embedding LawEmbedding?
+  citations ChatCitation[]
 
   @@unique([code, articleNumber, language, version])
   @@index([code])
@@ -41,24 +41,24 @@ model LawArticle {
 }
 
 model LawEmbedding {
-  id         String     @id @default(cuid())
-  articleId  String     @unique @map("article_id")
-  embedding  Float[]
-  createdAt  DateTime   @default(now()) @map("created_at")
+  id        String   @id @default(cuid())
+  articleId String   @unique @map("article_id")
+  embedding Float[]
+  createdAt DateTime @default(now()) @map("created_at")
 
-  article    LawArticle @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  article LawArticle @relation(fields: [articleId], references: [id], onDelete: Cascade)
 
   @@map("law_embeddings")
 }
 
 model ChatQuery {
-  id        String         @id @default(cuid())
+  id        String   @id @default(cuid())
   question  String
   answer    String
-  grounded  Boolean        @default(false)
+  grounded  Boolean  @default(false)
   ip        String?
-  userAgent String?        @map("user_agent")
-  createdAt DateTime       @default(now()) @map("created_at")
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at")
 
   citations ChatCitation[]
 
@@ -67,18 +67,268 @@ model ChatQuery {
 }
 
 model ChatCitation {
-  id          String     @id @default(cuid())
-  chatQueryId String     @map("chat_query_id")
-  articleId   String     @map("article_id")
-  code        String
+  id            String   @id @default(cuid())
+  chatQueryId   String   @map("chat_query_id")
+  articleId     String   @map("article_id")
+  code          String
   articleNumber String   @map("article_number")
-  createdAt   DateTime   @default(now()) @map("created_at")
+  createdAt     DateTime @default(now()) @map("created_at")
 
-  chatQuery   ChatQuery  @relation(fields: [chatQueryId], references: [id], onDelete: Cascade)
-  article     LawArticle @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  chatQuery ChatQuery  @relation(fields: [chatQueryId], references: [id], onDelete: Cascade)
+  article   LawArticle @relation(fields: [articleId], references: [id], onDelete: Cascade)
 
   @@index([chatQueryId])
   @@map("chat_citations")
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// Law database v2: laws, versions, official sources, structure, articles,
+// and the two-person review workflow (editor checks, reviewer approves
+// and signs off). Built alongside `law_articles`, which stays in use
+// until each law is migrated.
+// ─────────────────────────────────────────────────────────────────────
+
+enum UserRole {
+  ADMIN
+  EDITOR
+  REVIEWER
+}
+
+enum LawStatus {
+  IN_FORCE
+  REPEALED
+}
+
+enum VersionStatus {
+  DRAFT // being extracted / checked by the editor
+  IN_REVIEW // submitted, reviewer is approving articles
+  SIGNED_OFF // every article approved, reviewer signed
+  PUBLISHED // live on the site
+  ARCHIVED // replaced by a newer published version
+}
+
+enum TextStatus {
+  EXTRACTED // raw output of the extractor
+  CHECKED // stage 1: editor confirmed it matches the PDF
+  APPROVED // stage 2: reviewer confirmed it matches the PDF
+  SENT_BACK // reviewer found a problem, back to the editor
+}
+
+enum ArticleStatus {
+  IN_FORCE
+  REPEALED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  role         UserRole
+  passwordHash String   @map("password_hash")
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  checkedTexts   ArticleText[]   @relation("CheckedBy")
+  approvedTexts  ArticleText[]   @relation("ApprovedBy")
+  signedVersions LawVersion[]    @relation("SignedOffBy")
+  comments       ReviewComment[]
+  auditLogs      AuditLog[]
+
+  @@map("users")
+}
+
+/// One row per law, e.g. Code de la famille, Loi 67-12.
+model Law {
+  id         String    @id @default(cuid())
+  slug       String    @unique // French URL slug: "code-de-la-famille"
+  legacyCode String?   @unique @map("legacy_code") // matching `law_articles.code`, e.g. "family_code"
+  kind       String // "code" | "loi" | "dahir" | "decret" | "constitution"
+  number     String? // "70-03"
+  titleAr    String    @map("title_ar")
+  titleFr    String    @map("title_fr")
+  titleEn    String?   @map("title_en")
+  domain     String? // "famille", "travail", ...
+  dahirRef   String?   @map("dahir_ref") // "Dahir n° 1-04-22 du 3 février 2004"
+  boRef      String?   @map("bo_ref") // "BO n° 5184 du 5 février 2004"
+  status     LawStatus @default(IN_FORCE)
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  versions LawVersion[]
+
+  @@map("laws")
+}
+
+/// A text of the law as in force over a period. A new version is created
+/// when the law is amended or re-extracted; older versions stay readable.
+model LawVersion {
+  id            String        @id @default(cuid())
+  lawId         String        @map("law_id")
+  label         String // "2004 consolidé 2025"
+  effectiveFrom DateTime?     @map("effective_from")
+  effectiveTo   DateTime?     @map("effective_to")
+  amendedBy     String?       @map("amended_by") // amending law(s), free text
+  status        VersionStatus @default(DRAFT)
+  lastCheckedAt DateTime?     @map("last_checked_at")
+  submittedAt   DateTime?     @map("submitted_at")
+  signedOffById String?       @map("signed_off_by_id")
+  signedOffAt   DateTime?     @map("signed_off_at")
+  signOffNote   String?       @map("sign_off_note")
+  publishedAt   DateTime?     @map("published_at")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  law         Law              @relation(fields: [lawId], references: [id], onDelete: Cascade)
+  signedOffBy User?            @relation("SignedOffBy", fields: [signedOffById], references: [id])
+  sources     SourceDocument[]
+  nodes       StructureNode[]
+  articles    Article[]
+
+  @@unique([lawId, label])
+  @@index([lawId, status])
+  @@map("law_versions")
+}
+
+/// An official PDF the text was extracted from, one per language.
+model SourceDocument {
+  id          String   @id @default(cuid())
+  versionId   String   @map("version_id")
+  language    String // "ar" | "fr"
+  kind        String // "bo" | "consolidated" | "other"
+  title       String?
+  officialUrl String?  @map("official_url") // e.g. adala.justice.gov.ma
+  storageUrl  String?  @map("storage_url") // our own copy
+  sha256      String
+  pageCount   Int      @map("page_count")
+  pageOffset  Int      @default(0) @map("page_offset") // printed page = pdf page - offset
+  isScanned   Boolean  @default(false) @map("is_scanned")
+  fetchedAt   DateTime @map("fetched_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  version LawVersion    @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  texts   ArticleText[]
+
+  @@index([versionId, language])
+  @@map("source_documents")
+}
+
+/// Table of contents as a tree: book > title > chapter > section.
+model StructureNode {
+  id        String  @id @default(cuid())
+  versionId String  @map("version_id")
+  parentId  String? @map("parent_id")
+  level     String // "book" | "part" | "title" | "chapter" | "section"
+  number    String?
+  headingAr String? @map("heading_ar")
+  headingFr String? @map("heading_fr")
+  position  Int
+
+  version  LawVersion      @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  parent   StructureNode?  @relation("NodeTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children StructureNode[] @relation("NodeTree")
+  articles Article[]
+
+  @@index([versionId, position])
+  @@map("structure_nodes")
+}
+
+/// One article, shared by its AR and FR texts.
+model Article {
+  id         String        @id @default(cuid())
+  versionId  String        @map("version_id")
+  nodeId     String?       @map("node_id")
+  number     String // as displayed: "115", "115 bis"
+  numberSort Int           @map("number_sort") // 115
+  suffixSort Int           @default(0) @map("suffix_sort") // 0 none, 1 bis, 2 ter...
+  position   Int // order in the law
+  status     ArticleStatus @default(IN_FORCE)
+
+  version LawVersion     @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  node    StructureNode? @relation(fields: [nodeId], references: [id], onDelete: SetNull)
+  texts   ArticleText[]
+
+  @@unique([versionId, number])
+  @@index([versionId, numberSort, suffixSort])
+  @@map("articles")
+}
+
+/// The text of an article in one language, tied to a page of the official PDF.
+model ArticleText {
+  id               String     @id @default(cuid())
+  articleId        String     @map("article_id")
+  language         String // "ar" | "fr"
+  text             String
+  rawText          String     @map("raw_text") // extractor output before any edit
+  sourceDocumentId String?    @map("source_document_id")
+  pageStart        Int?       @map("page_start") // PDF page (1-based)
+  pageEnd          Int?       @map("page_end")
+  flags            Json? // warnings from automatic checks
+  status           TextStatus @default(EXTRACTED)
+  checkedById      String?    @map("checked_by_id")
+  checkedAt        DateTime?  @map("checked_at")
+  approvedById     String?    @map("approved_by_id")
+  approvedAt       DateTime?  @map("approved_at")
+  createdAt        DateTime   @default(now()) @map("created_at")
+  updatedAt        DateTime   @updatedAt @map("updated_at")
+
+  article        Article         @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  sourceDocument SourceDocument? @relation(fields: [sourceDocumentId], references: [id], onDelete: SetNull)
+  checkedBy      User?           @relation("CheckedBy", fields: [checkedById], references: [id])
+  approvedBy     User?           @relation("ApprovedBy", fields: [approvedById], references: [id])
+  comments       ReviewComment[]
+  errorReports   ErrorReport[]
+
+  @@unique([articleId, language])
+  @@index([status])
+  @@map("article_texts")
+}
+
+model ReviewComment {
+  id            String    @id @default(cuid())
+  articleTextId String    @map("article_text_id")
+  authorId      String    @map("author_id")
+  body          String
+  resolvedAt    DateTime? @map("resolved_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  articleText ArticleText @relation(fields: [articleTextId], references: [id], onDelete: Cascade)
+  author      User        @relation(fields: [authorId], references: [id])
+
+  @@index([articleTextId])
+  @@map("review_comments")
+}
+
+/// Reports from the public "Signaler une erreur" button.
+model ErrorReport {
+  id            String   @id @default(cuid())
+  articleTextId String   @map("article_text_id")
+  message       String
+  contact       String?
+  status        String   @default("open") // "open" | "fixed" | "rejected"
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  articleText ArticleText @relation(fields: [articleTextId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@map("error_reports")
+}
+
+/// Every edit, check, approval, sign-off and publish, with who and when.
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?  @map("user_id")
+  action    String // "edit_text" | "check" | "approve" | "send_back" | "sign_off" | "publish" ...
+  entity    String // "ArticleText" | "LawVersion" | ...
+  entityId  String   @map("entity_id")
+  before    Json?
+  after     Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
 }
 
 model RateLimit {
