@@ -172,6 +172,39 @@ export function purchaseCosts(price: number, kind: PropertyKind, untraceable = 0
   };
 }
 
+/**
+ * Indicative notary fee range for a sale, from the scale of decree n° 2.17.481 (law 32-09,
+ * art. 15) as approved by the Government Council on 13 Dec. 2018 and reported by the press.
+ * The reports do not say whether band rates apply to the whole price or to each slice, and
+ * give 1% or 1.25% for 1-5 MDH, so we return the lowest and highest readings. VAT 10% on top
+ * (CGI art. 99, notaries). The notary's own statement is the real figure.
+ */
+export const NOTARY_BANDS = [
+  { upTo: 1000000, low: 0.015, high: 0.015 },
+  { upTo: 5000000, low: 0.01, high: 0.0125 },
+  { upTo: 10000000, low: 0.0075, high: 0.0075 },
+  { upTo: Infinity, low: 0.005, high: 0.005 },
+];
+export const NOTARY_VAT = 0.1;
+
+export function notaryFees(price: number) {
+  if (price <= 300000) {
+    const fee = 4000;
+    return { low: fee, high: fee, lowTtc: round2(fee * (1 + NOTARY_VAT)), highTtc: round2(fee * (1 + NOTARY_VAT)) };
+  }
+  // Slice reading: 4,000 DH for the first 300,000, then each band's rate on its slice.
+  let low = 4000, from = 300000;
+  for (const b of NOTARY_BANDS) {
+    if (price <= from) break;
+    low += (Math.min(price, b.upTo) - from) * b.low;
+    from = b.upTo;
+  }
+  // Whole-price reading: the band's rate on the whole price.
+  const band = NOTARY_BANDS.find((b) => price <= b.upTo)!;
+  const high = Math.max(low, price * band.high);
+  return { low: round2(low), high: round2(high), lowTtc: round2(low * (1 + NOTARY_VAT)), highTtc: round2(high * (1 + NOTARY_VAT)) };
+}
+
 /* ---------------- Auto-entrepreneur ---------------- */
 
 export type AeActivity = "commerce" | "services";

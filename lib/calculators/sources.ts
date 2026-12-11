@@ -5,7 +5,7 @@
 export type Tri = [ar: string, fr: string, en: string];
 export const tr = (t: Tri, lang: string) => (lang === "ar" ? t[0] : lang === "fr" ? t[1] : t[2]);
 
-export type SourceCode = "labor_code" | "law_07_03" | "cgi" | "decree_notice" | "decree_smig" | "land_registry";
+export type SourceCode = "labor_code" | "law_07_03" | "cgi" | "decree_notice" | "decree_smig" | "land_registry" | "notary_fees";
 export type Ref = { code: SourceCode; n?: string };
 export const refKey = (r: Ref) => `${r.code}:${r.n ?? ""}`;
 
@@ -15,6 +15,7 @@ export const SOURCE_NAMES: Record<SourceCode, Tri> = {
   cgi: ["المدونة العامة للضرائب", "Code général des impôts", "General Tax Code"],
   decree_notice: ["المرسوم 2.04.469 بتحديد أجل الإخطار", "Décret n° 2-04-469 fixant le délai de préavis", "Decree 2-04-469 on notice periods"],
   decree_smig: ["المرسوم 2.25.983 بتحديد الحد الأدنى للأجر", "Décret n° 2-25-983 fixant le SMIG", "Decree 2-25-983 on the minimum wage"],
+  notary_fees: ["أتعاب الموثقين (القانون 32.09 ومشروع المرسوم 2.17.481)", "Honoraires des notaires (loi 32-09, projet de décret n° 2.17.481)", "Notary fees (law 32-09, draft decree 2.17.481)"],
   land_registry: ["تعريفة المحافظة العقارية (المرسوم 2.16.375)", "Tarif de la conservation foncière (décret n° 2-16-375)", "Land registry tariff (decree 2-16-375)"],
 };
 
@@ -56,5 +57,10 @@ export const STATIC_TEXTS: Record<string, { summary: Tri; textFr?: string }> = {
   "cgi:ae": { summary: ["المقاول الذاتي: ضريبة نهائية 0,5% من رقم المعاملات (التجارة والصناعة والصناعة التقليدية) أو 1% (الخدمات)، في حدود 500.000 أو 200.000 درهم. ما يفوق 80.000 درهم سنويا من الخدمات لنفس الزبون يخضع لحجز في المنبع بنسبة 30% (المادة 73-II-G-8°).", "Auto-entrepreneur : IR libératoire de 0,5 % du CA (commerce, industrie, artisanat) ou 1 % (services), dans la limite de 500 000 ou 200 000 DH. Au-delà de 80 000 DH par an de services pour un même client : retenue à la source de 30 % (art. 73-II-G-8°).", "Auto-entrepreneur: final tax of 0.5% of turnover (trade, industry, crafts) or 1% (services), within 500,000 or 200,000 DH. Services above 80,000 DH a year to one client: 30% withholding (art. 73-II-G-8°)."] },
   "decree_notice:": { summary: ["الأطر ومن في حكمهم: شهر (أقل من سنة)، شهران (من سنة إلى 5)، ثلاثة أشهر (أكثر من 5). المستخدمون والعمال: 8 أيام، شهر، شهران.", "Cadres et assimilés : 1 mois (< 1 an), 2 mois (1 à 5 ans), 3 mois (> 5 ans). Employés et ouvriers : 8 jours, 1 mois, 2 mois.", "Managers: 1 month (< 1 year), 2 months (1-5 years), 3 months (> 5 years). Employees and workers: 8 days, 1 month, 2 months."] },
   "decree_smig:": { summary: ["الحد الأدنى للأجر في النشاطات غير الفلاحية: 17,92 درهم للساعة ابتداء من 1 يناير 2026.", "SMIG (activités non agricoles) : 17,92 DH de l'heure à compter du 1er janvier 2026.", "Minimum wage (non-agricultural): 17.92 DH an hour from 1 January 2026."] },
+  "notary_fees:": { summary: [
+    "جدول البيوع العقارية كما نشرته الصحافة بعد مصادقة مجلس الحكومة (13 دجنبر 2018): 4.000 درهم إلى 300.000 درهم؛ 1,5% من 300.001 إلى مليون؛ 1% أو 1,25% من مليون إلى 5 ملايين (تختلف المصادر)؛ 0,75% إلى 10 ملايين؛ 0,5% فوقها. مبالغ خاصة للسكن الاجتماعي والاقتصادي. لم تحدد المصادر هل تطبق النسبة على الثمن كله أو على كل شريحة، لذلك نعرض مجالا.",
+    "Barème des ventes immobilières rapporté par la presse après l'approbation en Conseil de gouvernement (13 décembre 2018) : 4 000 DH jusqu'à 300 000 DH ; 1,5 % de 300 001 à 1 MDH ; 1 % ou 1,25 % de 1 à 5 MDH (selon les sources) ; 0,75 % jusqu'à 10 MDH ; 0,5 % au-delà. Montants spécifiques pour le logement social et économique. Les sources ne précisent pas si le taux s'applique au prix entier ou par tranche : nous affichons une fourchette.",
+    "Property sale scale reported by the press after Government Council approval (13 December 2018): 4,000 DH up to 300,000 DH; 1.5% from 300,001 to 1 MDH; 1% or 1.25% from 1 to 5 MDH (sources differ); 0.75% up to 10 MDH; 0.5% above. Specific amounts for social and economic housing. Sources do not say whether the rate applies to the whole price or per band, so we show a range.",
+  ] },
   "land_registry:": { summary: ["رسم التقييد بالرسم العقاري: 1,5% من الثمن زائد 100 درهم رسم ثابت.", "Inscription à la conservation foncière : 1,5 % du prix plus 100 DH de droit fixe.", "Land registry entry: 1.5% of the price plus a 100 DH fixed fee."] },
 };

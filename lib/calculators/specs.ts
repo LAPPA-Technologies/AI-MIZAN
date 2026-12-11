@@ -453,9 +453,9 @@ const notaire: Spec = {
   icon: "🏡",
   title: ["تقدير مصاريف شراء عقار", "Estimation des frais d'achat immobilier", "Property purchase costs estimate"],
   description: [
-    "رسوم التسجيل ورسم المحافظة العقارية عند شراء عقار، مع التنبيه إلى أتعاب الموثق.",
-    "Droits d'enregistrement et conservation foncière lors d'un achat immobilier, honoraires du notaire en sus.",
-    "Registration duty and land registry fees on a property purchase, notary fees on top.",
+    "رسوم التسجيل، المحافظة العقارية، الرسم الإضافي عن الأداء نقدا، وأتعاب الموثق التقريبية عند شراء عقار.",
+    "Droits d'enregistrement, conservation foncière, droit supplémentaire pour paiement en espèces et honoraires indicatifs du notaire.",
+    "Registration duty, land registry, the cash-payment surcharge and indicative notary fees on a property purchase.",
   ],
   button: ["تقدير المصاريف", "Estimer les frais", "Estimate costs"],
   fields: [
@@ -477,7 +477,7 @@ const notaire: Spec = {
       ],
     },
   ],
-  allRefs: [{ code: "cgi", n: "133" }, { code: "cgi", n: "133-III" }, { code: "land_registry" }],
+  allRefs: [{ code: "cgi", n: "133" }, { code: "cgi", n: "133-III" }, { code: "land_registry" }, { code: "notary_fees" }],
   related: ["loyer", "salaire"],
   compute(v) {
     const p = num(v.prix), cash = num(v.especes);
@@ -485,6 +485,8 @@ const notaire: Spec = {
     const kind = (["built", "land", "social"].includes(v.type) ? v.type : "built") as R.PropertyKind;
     const c = R.purchaseCosts(p, kind, Number.isFinite(cash) ? cash : 0);
     const surtaxRef: Ref = { code: "cgi", n: "133-III" };
+    const n = R.notaryFees(p);
+    const range = (a: number, b: number) => (Math.abs(a - b) < 1 ? dh(a) : `${dh(a)} – ${dh(b)}`);
     const traceNote: Note = p > 300000
       ? { tone: "warn", text: [
           "منذ 1 يوليوز 2026: إذا لم يذكر العقد طريقة أداء الثمن ومراجعها (رقم التحويل أو الشيك)، يطبق الرسم الإضافي 2% على الثمن كله، ولو تم الأداء فعلا بوسيلة قابلة للتتبع. تأكد أن الموثق يضمنها في العقد.",
@@ -498,7 +500,7 @@ const notaire: Spec = {
         ] };
     return {
       ok: true,
-      headline: { label: ["الرسوم التقديرية دون أتعاب الموثق", "Frais estimés hors honoraires du notaire", "Estimated fees, excluding notary"], value: dh(c.total) },
+      headline: { label: ["مجموع المصاريف التقديرية مع أتعاب الموثق", "Frais totaux estimés, honoraires compris", "Estimated total costs, notary included"], value: range(c.total + n.lowTtc, c.total + n.highTtc) },
       lines: [
         { label: [`رسوم التسجيل (${pct(c.registrationRate)})`, `Droits d'enregistrement (${pct(c.registrationRate)})`, `Registration duty (${pct(c.registrationRate)})`], value: dh(c.registration), refs: [{ code: "cgi", n: "133" }] },
         { label: ["المحافظة العقارية (1,5% + 100 درهم)", "Conservation foncière (1,5 % + 100 DH)", "Land registry (1.5% + 100 DH)"], value: dh(c.landRegistry), refs: [{ code: "land_registry" }] },
@@ -506,14 +508,16 @@ const notaire: Spec = {
           label: [`رسم إضافي 2% على ${dh(c.cashBase)} مؤداة بوسيلة غير قابلة للتتبع`, `Droit supplémentaire 2 % sur ${dh(c.cashBase)} payés de façon non traçable`, `2% surcharge on ${dh(c.cashBase)} paid untraceably`] as Tri,
           value: dh(c.cashSurtax), tone: "minus" as const, refs: [surtaxRef],
         }] : []),
-        { label: ["المجموع دون أتعاب الموثق", "Total hors honoraires", "Total excluding notary fees"], value: dh(c.total), tone: "main" },
+        { label: ["مجموع الرسوم", "Total des droits", "Total duties"], value: dh(c.total), tone: "main" },
+        { label: ["أتعاب الموثق التقديرية مع الضريبة على القيمة المضافة 10%", "Honoraires du notaire indicatifs, TVA 10 % incluse", "Indicative notary fees, incl. 10% VAT"], value: range(n.lowTtc, n.highTtc), tone: "muted", refs: [{ code: "notary_fees" }] },
+        { label: ["المجموع التقديري مع أتعاب الموثق", "Total estimé avec honoraires", "Estimated total with notary fees"], value: range(c.total + n.lowTtc, c.total + n.highTtc), tone: "main" },
       ],
       notes: [
         traceNote,
         { tone: "warn", text: [
-          "لا يشمل هذا التقدير أتعاب الموثق أو العدول والضريبة على القيمة المضافة المترتبة عليها، ولا مصاريف الشواهد والقرض البنكي. اطلب من الموثق بيانا مفصلا قبل التوقيع.",
-          "Cette estimation n'inclut pas les honoraires du notaire ou des adouls et la TVA correspondante, ni les frais de certificats et de crédit. Demandez au notaire un état détaillé avant de signer.",
-          "This estimate excludes the notary's or adouls' fees and the VAT on them, certificates and loan costs. Ask the notary for an itemised statement before signing.",
+          "أتعاب الموثق هنا تقريبية: مبنية على جدول مشروع المرسوم 2.17.481 كما صادق عليه مجلس الحكومة سنة 2018 ونشرته الصحافة، ولم نطلع على نصه المنشور في الجريدة الرسمية. لا تشمل مصاريف الشواهد والنسخ والقرض البنكي. اطلب من الموثق بيانا مفصلا مكتوبا قبل التوقيع.",
+          "Les honoraires du notaire sont indicatifs : ils reprennent la grille du projet de décret n° 2.17.481 approuvé en Conseil de gouvernement en 2018, telle que rapportée par la presse ; nous n'avons pas consulté le texte publié au Bulletin officiel. Hors frais de certificats, copies et crédit. Demandez au notaire un état détaillé écrit avant de signer.",
+          "Notary fees are indicative: they follow the scale of draft decree n° 2.17.481 approved by the Government Council in 2018 as reported by the press; we have not seen the text published in the Official Bulletin. Certificates, copies and loan costs are not included. Ask the notary for a written itemised statement before signing.",
         ] },
         { tone: "info", text: [
           "النسب الواردة هي النسب العامة؛ توجد إعفاءات ونسب خاصة (مثل بعض برامج دعم السكن). التصفية النهائية تقوم بها إدارة الضرائب والمحافظة العقارية.",
@@ -521,7 +525,7 @@ const notaire: Spec = {
           "General rates: exemptions and special rates exist (some housing support programmes). The final assessment is made by the tax administration and the land registry.",
         ] },
       ],
-      refs: [{ code: "cgi", n: "133" }, ...(p > 300000 ? [surtaxRef] : []), { code: "land_registry" }],
+      refs: [{ code: "cgi", n: "133" }, ...(p > 300000 ? [surtaxRef] : []), { code: "land_registry" }, { code: "notary_fees" }],
     };
   },
 };

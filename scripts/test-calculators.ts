@@ -69,7 +69,16 @@ eq("cash surtax", R.purchaseCosts(800000, "built", 300000).cashSurtax, 6000);
 eq("cash surtax under threshold", R.purchaseCosts(300000, "built", 300000).cashSurtax, 0);
 eq("cash surtax capped at price", R.purchaseCosts(400000, "built", 900000).cashBase, 400000);
 
-const ae = R.autoEntrepreneur(150000, "services", 100000);
+eq("notary <= 300k", R.notaryFees(250000).high, 4000);
+// 800,000: slices 4,000 + 1.5% x 500,000 = 11,500; whole price 1.5% x 800,000 = 12,000.
+eq("notary 800k low", R.notaryFees(800000).low, 11500);
+eq("notary 800k high", R.notaryFees(800000).high, 12000);
+eq("notary 800k high TTC", R.notaryFees(800000).highTtc, 13200);
+// 2,000,000: slices 4,000 + 10,500 + 1% x 1,000,000 = 24,500; whole 1.25% = 25,000.
+eq("notary 2M low", R.notaryFees(2000000).low, 24500);
+eq("notary 2M high", R.notaryFees(2000000).high, 25000);
+
+const ae =R.autoEntrepreneur(150000, "services", 100000);
 eq("ae flat", ae.flat, 1300);
 eq("ae withholding", ae.withholding, 6000);
 eq("ae commerce", R.autoEntrepreneur(400000, "commerce", 300000).total, 2000);
