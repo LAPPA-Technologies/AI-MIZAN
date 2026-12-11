@@ -1,0 +1,51 @@
+{
+  "slug": "code-de-la-famille",
+  "legacyCode": "family_code",
+  "kind": "code",
+  "number": "70-03",
+  "titleAr": "مدونة الأسرة",
+  "titleFr": "Code de la famille",
+  "titleEn": "Family Code",
+  "domain": "famille",
+  "dahirRef": "Dahir n° 1-04-22 du 12 hija 1424 (3 février 2004)",
+  "boRef": "BO n° 5184 du 5 février 2004",
+  "version": {
+    "label": "consolide-2021-07-29",
+    "effectiveFrom": "2004-02-05",
+    "consolidatedTo": "2021-07-29",
+    "amendedBy": "Loi n° 08-09 (2010), Loi n° 102-15 (2016), Loi n° 65-21 (2021, art. 15)"
+  },
+  "expectedArticles": 400,
+  "sources": {
+    "ar": {
+      "file": "data/Moroccan_Laws_PDF/arabic/Family_Code/Family_Code_arabic.pdf",
+      "officialUrl": "https://adala.justice.gov.ma/api/uploads/2024/07/22/%D9%85%D8%AF%D9%88%D9%86%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9-1721646687560.pdf",
+      "kind": "consolidated",
+      "title": "مدونة الأسرة (صيغة محينة بتاريخ 29 يوليو 2021)",
+      "startPage": 10,
+      "articleWords": ["المادة"],
+      "structure": [
+        ["book", ["الكتاب", "كتاب"]],
+        ["part", ["القسم", "قسم"]],
+        ["title", ["الباب", "باب"]],
+        ["chapter", ["الفصل", "فصل"]],
+        ["section", ["الفرع", "فرع"]]
+      ]
+    },
+    "fr": {
+      "file": "data/Moroccan_Laws_PDF/french/Family_Code/Family_Code_french.pdf",
+      "officialUrl": "https://adala.justice.gov.ma/api/uploads/2024/12/12/DAHIR%20N%C2%B0%201-04-22%20PORTANT%20PROMULGATION%20DE%20LA%20LOI.PDF-1734012188728.pdf",
+      "kind": "consolidated",
+      "title": "Code de la famille (version consolidée du 4 février 2016)",
+      "note": "Older than the Arabic consolidation: does not include Loi 65-21 (art. 15). 78 of 112 pages are scanned images.",
+      "startPage": 1,
+      "articleWords": ["Article"],
+      "structure": [
+        ["book", ["Livre"]],
+        ["part", ["Titre"]],
+        ["title", ["Chapitre"]],
+        ["section", ["Section"]]
+      ]
+    }
+  }
+}
