@@ -139,6 +139,8 @@ const CONTACTS: { name: T; number: string; icon: string }[] = [
 
 const S = {
   someCities: { ar: "من بينها:", fr: "Notamment :", en: "Including:" },
+  deadlineTitle: { ar: "حساب الآجال القانونية", fr: "Calculer un délai légal", en: "Calculate a legal deadline" },
+  deadlineDesc: { ar: "آخر أجل للطعن في الفصل، مدة العدة، تقادم الديون والأجور، مع نص المادة.", fr: "Contester un licenciement, délai de viduité, prescription des dettes et salaires, avec le texte de l'article.", en: "Challenging a dismissal, waiting periods, time limits on debts and wages, with the article text." },
 } satisfies Record<string, T>;
 
 const ServicesPage = async () => {
@@ -162,6 +164,15 @@ const ServicesPage = async () => {
             {dict.servicesSubtitle || "Courts, lawyers, legal resources, and essential contacts for navigating Moroccan law."}
           </p>
         </div>
+
+        {/* Deadline calculator: the most asked practical question */}
+        <Link href="/simulateurs/delais" className="flex items-center gap-4 rounded-2xl border border-teal-200 bg-teal-50 p-4 hover:shadow-md transition-all">
+          <span className="text-3xl">⏳</span>
+          <span className="min-w-0">
+            <span className="block text-sm font-bold text-slate-900">{S.deadlineTitle[lang]}</span>
+            <span className="block text-xs text-slate-600">{S.deadlineDesc[lang]}</span>
+          </span>
+        </Link>
 
         {/* ── Emergency Contacts Strip ── */}
         <section id="contacts" className="scroll-mt-24">
