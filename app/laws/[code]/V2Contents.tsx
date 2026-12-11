@@ -31,6 +31,7 @@ export default async function V2Contents({ code, ui, lawTitle, subtitle, v2 }: P
           <h1 className="text-3xl font-bold text-slate-900">{lawTitle}</h1>
           <p className="text-sm text-slate-600">{subtitle}</p>
           {v2.source?.title && <p className="text-sm text-slate-600">{v2.source.title}</p>}
+          <p className="text-sm text-slate-500">كل مادة مرتبطة بصفحتها في النص الرسمي.</p>
           <div className="flex flex-wrap gap-2 pt-1">
             {v2.source?.officialUrl && (
               <a href={v2.source.officialUrl} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
