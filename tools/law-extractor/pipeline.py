@@ -452,19 +452,38 @@ def _word_changes(before: str, after: str) -> list[list[str]]:
 _AR_RUN = re.compile(r"[ء-ي]+")
 
 
+LEARNED_FILE = TOOL_DIR / "learned_fixes.json"
+
+
+def load_learned() -> tuple[dict[str, set[str]], set[str]]:
+    if not LEARNED_FILE.exists():
+        return {}, set()
+    data = json.loads(LEARNED_FILE.read_text(encoding="utf-8"))
+    return {b: set(f) for b, f in data["fixes"].items()}, set(data["keptAsIs"])
+
+
+def learned_mapping(fixes: dict[str, set[str]], kept_as_is: set[str]) -> dict[str, str]:
+    """A word is fixed only if every fix seen for it agrees and the AI never
+    left it unchanged anywhere, in any law."""
+    return {b: next(iter(f)) for b, f in fixes.items() if len(f) == 1 and b not in kept_as_is}
+
+
 def learned_repair(doc: dict) -> int:
-    """Apply word fixes already made (and guarded) in some articles to the
-    articles the AI has not seen. A word is fixed only if every fix seen for
-    it agrees and the AI never left it unchanged elsewhere. Free and offline."""
+    """Apply word fixes the AI already made (guarded) to the articles the AI
+    has not seen. Evidence is pooled across all laws in learned_fixes.json,
+    so every paid fix helps every law. Free and offline."""
+    fixes, kept_as_is = load_learned()
     done = [a for a in doc["articles"] if a.get("aiDone")]
-    fixes: dict[str, set[str]] = {}
     for a in done:
         for before, after in a.get("aiChanges", []):
             b, f = _AR_RUN.findall(before), _AR_RUN.findall(after)
             if len(b) == 1 and len(f) == 1 and b[0] != f[0]:
                 fixes.setdefault(b[0], set()).add(f[0])
-    kept_as_is = {w for a in done for w in _AR_RUN.findall(a["text"])}
-    mapping = {b: next(iter(f)) for b, f in fixes.items() if len(f) == 1 and b not in kept_as_is}
+        kept_as_is.update(_AR_RUN.findall(a["text"]))
+    LEARNED_FILE.write_text(json.dumps(
+        {"fixes": {b: sorted(f) for b, f in sorted(fixes.items())}, "keptAsIs": sorted(kept_as_is)},
+        ensure_ascii=False, indent=0), encoding="utf-8")
+    mapping = learned_mapping(fixes, kept_as_is)
 
     changed = 0
     for a in doc["articles"]:
@@ -495,7 +514,7 @@ def ai_fix_text(client, text: str, model: str) -> tuple[str | None, str]:
     return fixed, "ok"
 
 
-def ai_repair(doc: dict, limit: int | None = None, workers: int = 6) -> None:
+def ai_repair(doc: dict, limit: int | None = None, workers: int = 6, model: str = AI_MODEL) -> None:
     import concurrent.futures
     import threading
     import anthropic
@@ -511,7 +530,7 @@ def ai_repair(doc: dict, limit: int | None = None, workers: int = 6) -> None:
             return
         try:
             resp = client.messages.create(
-                model=AI_MODEL, max_tokens=16000,
+                model=model, max_tokens=16000,
                 output_config={"effort": "low"},
                 messages=[{"role": "user", "content": AI_PROMPT + a["text"]}],
             )
@@ -544,7 +563,8 @@ def ai_repair(doc: dict, limit: int | None = None, workers: int = 6) -> None:
             done += 1
             if done % 25 == 0:
                 print(f"[AI] {done}/{len(arts)}")
-    doc["source"]["aiModel"] = AI_MODEL
+    models = set(filter(None, (doc["source"].get("aiModel") or "").split(", "))) | {model}
+    doc["source"]["aiModel"] = ", ".join(sorted(models))
     doc["report"]["aiDone"] = sum(1 for a in doc["articles"] if a.get("aiDone"))
     doc["report"]["aiChanged"] = sum(1 for a in doc["articles"] if a.get("aiChanges"))
     doc["report"]["aiRejected"] = sum(1 for a in doc["articles"] if "ai_fix_rejected" in a["flags"])
@@ -563,18 +583,21 @@ def main() -> None:
     rp.add_argument("draft", type=Path)
     rp.add_argument("--ai", action="store_true", help="also send articles the AI has not seen yet")
     rp.add_argument("--ai-limit", type=int)
+    for p in (ex, rp):
+        p.add_argument("--model", default=AI_MODEL, help=f"Claude model for --ai (default {AI_MODEL})")
     args = ap.parse_args()
 
     if args.cmd == "repair":
         result = json.loads(args.draft.read_text(encoding="utf-8"))
         if args.ai:
-            ai_repair(result, limit=args.ai_limit)
+            ai_repair(result, limit=args.ai_limit, model=args.model)
         learned_repair(result)
         out = args.draft.resolve()
     else:
         result = extract(args.slug, args.lang)
-        if args.ai and args.lang == "ar":
-            ai_repair(result, limit=args.ai_limit)
+        if args.lang == "ar":
+            if args.ai:
+                ai_repair(result, limit=args.ai_limit, model=args.model)
             learned_repair(result)
         out = OUT_DIR / args.slug / result["version"]["label"] / f"{args.lang}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
