@@ -6,7 +6,7 @@ import type { Ref, Tri } from "./sources";
 export type Field = {
   id: string;
   label: Tri;
-  kind: "number" | "select";
+  kind: "number" | "select" | "date";
   options?: { value: string; label: Tri }[];
   placeholder?: string;
   help?: Tri;
@@ -588,7 +588,168 @@ const autoEntrepreneur: Spec = {
   },
 };
 
+/* ---------------- Legal deadlines ---------------- */
+
+type Deadline = {
+  label: Tri;          // the situation, as the user would say it
+  start: Tri;          // what the date field means for this situation
+  period: R.Period;
+  periodLabel: Tri;
+  kind: "forfeiture" | "prescription" | "idda";
+  refs: Ref[];
+  notes?: Note[];
+};
+
+const F = (n: string): Ref => ({ code: "family_code", n });
+const D = (n: string): Ref => ({ code: "obligations_contracts", n });
+
+// Each period is the one written in the cited article; nothing is added from case law.
+const DEADLINES: Record<string, Deadline> = {
+  licenciement: {
+    label: ["الطعن في قرار الفصل من الشغل أمام المحكمة", "Contester un licenciement devant le tribunal", "Challenge a dismissal in court"],
+    start: ["تاريخ توصلك بقرار الفصل", "Date de réception de la décision de licenciement", "Date you received the dismissal decision"],
+    period: { days: 90 }, periodLabel: ["90 يوما", "90 jours", "90 days"],
+    kind: "forfeiture", refs: [L("65"), L("63")],
+  },
+  droits_travail: {
+    label: ["المطالبة بحقوق ناتجة عن عقد الشغل (أجور، تعويضات...)", "Réclamer des droits nés du contrat de travail (salaires, indemnités...)", "Claim rights arising from an employment contract (wages, compensation...)"],
+    start: ["تاريخ استحقاق المبلغ أو انتهاء العقد", "Date d'exigibilité de la somme ou de fin du contrat", "Date the amount fell due or the contract ended"],
+    period: { years: 2 }, periodLabel: ["سنتان", "2 ans", "2 years"],
+    kind: "prescription", refs: [L("395")],
+  },
+  idda_deces: {
+    label: ["عدة المتوفى عنها زوجها (غير الحامل)", "Délai de viduité après un décès (femme non enceinte)", "Waiting period (idda) after the husband's death, not pregnant"],
+    start: ["تاريخ الوفاة", "Date du décès", "Date of death"],
+    period: { months: 4, days: 10 }, periodLabel: ["أربعة أشهر وعشرة أيام", "4 mois et 10 jours", "4 months and 10 days"],
+    kind: "idda", refs: [F("132"), F("129"), F("133")],
+    notes: [{ tone: "info", text: [
+      "إذا كانت المرأة حاملا، تنتهي عدتها بوضع الحمل أو سقوطه (المادة 133).",
+      "Si la femme est enceinte, le délai prend fin à l'accouchement ou à la fausse couche (art. 133).",
+      "If the woman is pregnant, the period ends at childbirth or miscarriage (art. 133).",
+    ] }],
+  },
+  idda_divorce: {
+    label: ["عدة المطلقة التي لا تحيض أو يئست من المحيض", "Délai de viduité après un divorce (femme sans menstruations ou ménopausée)", "Waiting period (idda) after divorce, woman without periods or past menopause"],
+    start: ["تاريخ الطلاق أو التطليق أو الفسخ", "Date du divorce ou de la dissolution", "Date of the divorce or dissolution"],
+    period: { months: 3 }, periodLabel: ["ثلاثة أشهر", "3 mois", "3 months"],
+    kind: "idda", refs: [F("136"), F("129"), F("130"), F("133")],
+    notes: [{ tone: "info", text: [
+      "التي تحيض تعتد بثلاثة أطهار كاملة، ولا يمكن حساب ذلك بتاريخ. الحامل تنتهي عدتها بوضع الحمل. ولا عدة على المطلقة قبل البناء والخلوة الصحيحة (المواد 130، 133، 136).",
+      "La femme qui a ses menstruations observe trois périodes de pureté complètes, ce qui ne se calcule pas en date. La femme enceinte : jusqu'à l'accouchement. Pas de délai si le divorce intervient avant la consommation du mariage (art. 130, 133, 136).",
+      "A woman who menstruates waits three full cycles of purity, which cannot be computed as a date. A pregnant woman waits until childbirth. There is no waiting period if the divorce happens before consummation (arts. 130, 133, 136).",
+    ] }],
+  },
+  hadana: {
+    label: ["المطالبة بالحضانة بعد زواج الحاضنة", "Réclamer la garde après le mariage de la personne qui l'exerce", "Claim custody after the custodian remarries"],
+    start: ["تاريخ علمك بالبناء (الدخول بالزوجة)", "Date à laquelle vous avez appris la consommation du mariage", "Date you learned the marriage was consummated"],
+    period: { years: 1 }, periodLabel: ["سنة", "1 an", "1 year"],
+    kind: "forfeiture", refs: [F("176")],
+  },
+  loyers: {
+    label: ["المطالبة بواجبات كراء أو فوائد أو أقساط دورية غير مؤداة", "Réclamer des loyers, intérêts ou prestations périodiques impayés", "Claim unpaid rent, interest or other periodic payments"],
+    start: ["تاريخ استحقاق القسط غير المؤدى", "Date d'échéance du terme impayé", "Due date of the unpaid instalment"],
+    period: { years: 5 }, periodLabel: ["خمس سنوات عن كل قسط", "5 ans pour chaque terme", "5 years for each instalment"],
+    kind: "prescription", refs: [D("391"), D("381"), D("382")],
+  },
+  fournitures: {
+    label: ["دين طبيب أو صيدلي أو تاجر باع لك لحاجياتك المنزلية", "Facture d'un médecin, pharmacien ou commerçant pour vos besoins domestiques", "Bill from a doctor, pharmacist or shop for household needs"],
+    start: ["تاريخ تقديم الخدمة أو التوريد", "Date de la prestation ou de la fourniture", "Date of the service or supply"],
+    period: { years: 2 }, periodLabel: ["سنتان", "2 ans", "2 years"],
+    kind: "prescription", refs: [D("388"), D("381"), D("382")],
+  },
+  dette: {
+    label: ["دين عادي ناشئ عن التزام (قرض، عقد...)", "Dette ordinaire née d'une obligation (prêt, contrat...)", "Ordinary debt arising from an obligation (loan, contract...)"],
+    start: ["تاريخ استحقاق الدين", "Date d'exigibilité de la dette", "Date the debt became payable"],
+    period: { years: 15 }, periodLabel: ["خمس عشرة سنة", "15 ans", "15 years"],
+    kind: "prescription", refs: [D("387"), D("381"), D("382")],
+  },
+};
+
+const fmtDate = (d: Date): Tri => {
+  const o: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" };
+  return [d.toLocaleDateString("ar-MA-u-nu-latn", o), d.toLocaleDateString("fr-FR", o), d.toLocaleDateString("en-GB", o)];
+};
+
+const delais: Spec = {
+  slug: "delais",
+  icon: "⏳",
+  title: ["حساب الآجال القانونية", "Calcul des délais légaux", "Legal deadline calculator"],
+  description: [
+    "آخر أجل للطعن في الفصل من الشغل، مدة العدة، تقادم الديون والأجور، مع نص المادة التي تحدد كل أجل.",
+    "Dernier jour pour contester un licenciement, délai de viduité, prescription des dettes et salaires, avec le texte de l'article qui fixe chaque délai.",
+    "Last day to challenge a dismissal, waiting periods, time limits on debts and wages, with the text of the article that sets each one.",
+  ],
+  button: ["احسب الأجل", "Calculer le délai", "Calculate the deadline"],
+  fields: [
+    {
+      id: "cas", label: ["الحالة", "Situation", "Situation"], kind: "select", defaultValue: "licenciement",
+      options: Object.entries(DEADLINES).map(([value, d]) => ({ value, label: d.label })),
+    },
+    {
+      id: "date", label: ["تاريخ بداية الأجل", "Date de départ du délai", "Start date"], kind: "date",
+      help: ["مثلا تاريخ التوصل بقرار الفصل، أو تاريخ الوفاة، أو تاريخ استحقاق الدين. يظهر في النتيجة ما يعنيه حسب الحالة.", "Par exemple la réception de la décision de licenciement, le décès ou l'échéance de la dette. Le résultat précise ce qu'il représente selon la situation.", "For example when you received the dismissal decision, the date of death or when the debt fell due. The result says what it means for your situation."],
+    },
+  ],
+  allRefs: [...new Map(Object.values(DEADLINES).flatMap((d) => d.refs).map((r) => [`${r.code}:${r.n}`, r])).values()],
+  related: ["licenciement", "loyer"],
+  compute(v) {
+    const d = DEADLINES[v.cas] ?? DEADLINES.licenciement;
+    const start = R.parseDate(v.date);
+    if (!start) return { ok: false, error: ["يرجى إدخال تاريخ صحيح.", "Veuillez saisir une date valide.", "Please enter a valid date."] };
+    const end = R.addPeriod(start, d.period);
+    const now = new Date();
+    const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+    const left = R.daysBetween(today, end);
+    const idda = d.kind === "idda";
+
+    const lines: Line[] = [
+      { label: ["الحالة", "Situation", "Situation"], value: d.label },
+      { label: d.start, value: fmtDate(start) },
+      { label: ["المدة المحددة قانونا", "Durée fixée par la loi", "Period set by law"], value: d.periodLabel, refs: [d.refs[0]] },
+      { label: idda ? ["تنتهي العدة في", "Fin du délai de viduité", "Waiting period ends on"] : ["آخر أجل تقديري", "Dernier jour estimé", "Estimated last day"], value: fmtDate(end), tone: "main" },
+      left >= 0
+        ? { label: ["الأيام المتبقية من اليوم", "Jours restants à compter d'aujourd'hui", "Days left from today"], value: [`${left} يوما`, `${left} jours`, `${left} days`], tone: "muted" }
+        : { label: ["انقضى الأجل منذ", "Délai écoulé depuis", "Deadline passed"], value: [`${-left} يوما`, `${-left} jours`, `${-left} days ago`], tone: "minus" },
+    ];
+
+    const notes: Note[] = [];
+    if (!idda && left < 0) notes.push({ tone: "warn", text: [
+      "يبدو أن الأجل قد انقضى. استشر محاميا بسرعة لمعرفة ما إذا كان لا يزال أمامك أي سبيل.",
+      "Le délai semble écoulé. Consultez rapidement un avocat pour savoir si un recours reste possible.",
+      "The deadline seems to have passed. See a lawyer quickly to find out whether any option remains.",
+    ] });
+    if (d.kind === "forfeiture") notes.push({ tone: "warn", text: [
+      "هذا أجل سقوط: بعد انقضائه لا تقبل الدعوى. لا تنتظر آخر يوم، وتصرف قبله بوقت كاف.",
+      "C'est un délai de déchéance : passé ce délai, l'action n'est plus recevable. N'attendez pas le dernier jour.",
+      "This is a strict time bar: after it, the claim is no longer admissible. Do not wait until the last day.",
+    ] });
+    if (d.kind === "prescription") notes.push(d.refs[0].code === "obligations_contracts"
+      ? { tone: "info", text: [
+          "هذا أجل تقادم. ينقطع بمطالبة قضائية أو غير قضائية ثابتة التاريخ، أو باعتراف المدين بالدين كأداء قسط منه أو طلب أجل (الفصلان 381 و382).",
+          "C'est un délai de prescription. Il est interrompu par une demande judiciaire ou extrajudiciaire ayant date certaine, ou par une reconnaissance du débiteur, comme le paiement d'un acompte ou une demande de délai (art. 381 et 382).",
+          "This is a limitation period. It is interrupted by a court or out-of-court demand with a certain date, or by the debtor acknowledging the debt, such as paying an instalment or asking for time (arts. 381 and 382).",
+        ] }
+      : { tone: "info", text: [
+          "هذا أجل تقادم: بعد انقضائه يمكن للطرف الآخر أن يدفع بسقوط الحق.",
+          "C'est un délai de prescription : une fois écoulé, l'autre partie peut l'opposer.",
+          "This is a limitation period: once it has run, the other party can raise it.",
+        ] });
+    notes.push(...(d.notes ?? []));
+    notes.push({ tone: "info", text: [
+      "الحساب يبدأ من اليوم الموالي لتاريخ البداية، والأشهر والسنوات تحسب حسب التقويم الميلادي. إذا صادف آخر يوم عطلة، تأكد من كتابة الضبط بالمحكمة من طريقة الاحتساب.",
+      "Le calcul part du lendemain de la date de départ ; mois et années sont comptés sur le calendrier grégorien. Si le dernier jour tombe un jour férié, vérifiez le mode de calcul auprès du greffe.",
+      "Counting starts the day after the start date; months and years follow the Gregorian calendar. If the last day falls on a holiday, check how it is counted with the court registry.",
+    ] });
+
+    return {
+      ok: true,
+      headline: { label: idda ? ["تاريخ انتهاء العدة", "Date de fin du délai de viduité", "End of the waiting period"] : ["آخر أجل تقديري", "Dernier jour estimé", "Estimated last day"], value: fmtDate(end) },
+      lines, notes, refs: d.refs,
+    };
+  },
+};
+
 export const SPECS: Record<string, Spec> = Object.fromEntries(
-  [salaire, licenciement, conges, heuresSup, primeAnciennete, loyer, notaire, autoEntrepreneur].map((s) => [s.slug, s])
+  [salaire, licenciement, conges, heuresSup, primeAnciennete, loyer, notaire, autoEntrepreneur, delais].map((s) => [s.slug, s])
 );
-export const SPEC_ORDER = ["salaire", "licenciement", "conges", "heures-supplementaires", "prime-anciennete", "loyer", "notaire", "auto-entrepreneur"];
+export const SPEC_ORDER = ["delais", "salaire", "licenciement", "conges", "heures-supplementaires", "prime-anciennete", "loyer", "notaire", "auto-entrepreneur"];

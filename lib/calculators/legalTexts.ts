@@ -1,26 +1,47 @@
 import { prisma } from "../prisma";
-import { refKey, type Ref } from "./sources";
+import { getV2Law } from "../lawV2";
+import { refKey, type Ref, type SourceCode } from "./sources";
 
 export type CitedText = { ar?: string; fr?: string };
 
-/** Article texts from the law library for the given references (Labour Code for now). */
+// The source wraps lines mid-sentence: keep breaks only before list items.
+const unwrap = (s: string) =>
+  s.replace(/\s*\n\s*(?![-–•]|\d+\s*[-–])/g, " ").replace(/\s+([.،:؛;])/g, "$1").trim();
+
+/** Codes read from the older article table (AR and FR text). */
+const LEGACY: SourceCode[] = ["labor_code", "obligations_contracts"];
+
+/** Article texts from the law library for the given references. */
 export async function getCitedTexts(refs: Ref[]): Promise<Record<string, CitedText>> {
   const out: Record<string, CitedText> = {};
-  const labor = refs.filter((r) => r.code === "labor_code" && r.n).map((r) => r.n!);
-  if (!labor.length) return out;
   try {
-    const rows = await prisma.lawArticle.findMany({
-      where: { code: "labor_code", articleNumber: { in: labor } },
-      orderBy: { version: "desc" },
-      select: { articleNumber: true, language: true, text: true },
-    });
-    for (const r of rows) {
-      const k = refKey({ code: "labor_code", n: r.articleNumber });
-      out[k] ??= {};
-      const lang = r.language as "ar" | "fr";
-      if (!out[k][lang]) out[k][lang] = r.text
-        // The source wraps lines mid-sentence: keep breaks only before list items.
-        .replace(/\s*\n\s*(?![-–•]|\d+\s*[-–])/g, " ").replace(/\s+([.،:؛;])/g, "$1").trim();
+    for (const code of LEGACY) {
+      const nums = refs.filter((r) => r.code === code && r.n).map((r) => r.n!);
+      if (!nums.length) continue;
+      const rows = await prisma.lawArticle.findMany({
+        where: { code, articleNumber: { in: nums } },
+        orderBy: { version: "desc" },
+        select: { articleNumber: true, language: true, text: true },
+      });
+      for (const r of rows) {
+        const k = refKey({ code, n: r.articleNumber });
+        out[k] ??= {};
+        const lang = r.language as "ar" | "fr";
+        if (!out[k][lang]) out[k][lang] = unwrap(r.text);
+      }
+    }
+
+    // The Family Code comes from the rebuilt (v2) database, Arabic only.
+    const fam = refs.filter((r) => r.code === "family_code" && r.n).map((r) => r.n!);
+    if (fam.length) {
+      const v2 = await getV2Law("family_code");
+      if (v2) {
+        const arts = await prisma.article.findMany({
+          where: { versionId: v2.version.id, number: { in: fam } },
+          include: { texts: { where: { language: "ar" } } },
+        });
+        for (const a of arts) if (a.texts[0]) out[refKey({ code: "family_code", n: a.number })] = { ar: a.texts[0].text };
+      }
     }
   } catch {
     // The page still works without the texts; references are listed without them.

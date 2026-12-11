@@ -78,6 +78,13 @@ eq("notary 800k high TTC", R.notaryFees(800000).highTtc, 13200);
 eq("notary 2M low", R.notaryFees(2000000).low, 24500);
 eq("notary 2M high", R.notaryFees(2000000).high, 25000);
 
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+eq("90 days from 1 Mar 2026", iso(R.addPeriod(R.parseDate("2026-03-01")!, { days: 90 })), "2026-05-30");
+eq("4 months 10 days from 31 Oct 2026", iso(R.addPeriod(R.parseDate("2026-10-31")!, { months: 4, days: 10 })), "2027-03-10");
+eq("3 months from 30 Nov 2026", iso(R.addPeriod(R.parseDate("2026-11-30")!, { months: 3 })), "2027-02-28");
+eq("1 year from 29 Feb 2028", iso(R.addPeriod(R.parseDate("2028-02-29")!, { years: 1 })), "2029-02-28");
+eq("invalid date", R.parseDate("2026-02-30"), null);
+
 const ae =R.autoEntrepreneur(150000, "services", 100000);
 eq("ae flat", ae.flat, 1300);
 eq("ae withholding", ae.withholding, 6000);

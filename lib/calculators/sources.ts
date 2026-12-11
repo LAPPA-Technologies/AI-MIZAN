@@ -5,12 +5,17 @@
 export type Tri = [ar: string, fr: string, en: string];
 export const tr = (t: Tri, lang: string) => (lang === "ar" ? t[0] : lang === "fr" ? t[1] : t[2]);
 
-export type SourceCode = "labor_code" | "law_07_03" | "cgi" | "decree_notice" | "decree_smig" | "land_registry" | "notary_fees";
+export type SourceCode = "labor_code" | "law_07_03" | "cgi" | "decree_notice" | "decree_smig" | "land_registry" | "notary_fees" | "obligations_contracts" | "family_code";
 export type Ref = { code: SourceCode; n?: string };
+/** Articles of the Obligations and Contracts Code are "fuṣūl" in Arabic. */
+export const articleWord = (code: SourceCode): Tri =>
+  code === "obligations_contracts" ? ["الفصل", "art.", "art."] : ["المادة", "art.", "art."];
 export const refKey = (r: Ref) => `${r.code}:${r.n ?? ""}`;
 
 export const SOURCE_NAMES: Record<SourceCode, Tri> = {
   labor_code: ["مدونة الشغل", "Code du travail", "Labour Code"],
+  obligations_contracts: ["قانون الالتزامات والعقود", "Dahir des obligations et contrats", "Obligations and Contracts Code"],
+  family_code: ["مدونة الأسرة", "Code de la famille", "Family Code"],
   law_07_03: ["القانون 07.03 المتعلق بمراجعة أثمان الكراء", "Loi 07-03 relative à la révision du loyer", "Law 07-03 on rent revision"],
   cgi: ["المدونة العامة للضرائب", "Code général des impôts", "General Tax Code"],
   decree_notice: ["المرسوم 2.04.469 بتحديد أجل الإخطار", "Décret n° 2-04-469 fixant le délai de préavis", "Decree 2-04-469 on notice periods"],

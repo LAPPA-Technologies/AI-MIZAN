@@ -17,6 +17,10 @@ const fromSpec = (slug: string, lawRef: Tri): Card => ({ slug, icon: SPECS[slug]
 
 const GROUPS: { title: Tri; cards: Card[] }[] = [
   {
+    title: ["الآجال القانونية", "Délais légaux", "Legal deadlines"],
+    cards: [fromSpec("delais", ["مدونة الشغل، مدونة الأسرة، ق.ل.ع", "Code du travail, Code de la famille, DOC", "Labour, Family and Obligations codes"])],
+  },
+  {
     title: ["الشغل والأجر", "Travail et salaire", "Work and pay"],
     cards: [
       fromSpec("salaire", ["المدونة العامة للضرائب، 2026", "CGI, taux 2026", "Tax Code, 2026 rates"]),

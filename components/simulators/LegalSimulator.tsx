@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { SPECS, type Output } from "../../lib/calculators/specs";
-import { OFFICIAL_URLS, SOURCE_NAMES, STATIC_TEXTS, refKey, tr, type Ref, type Tri } from "../../lib/calculators/sources";
+import { OFFICIAL_URLS, SOURCE_NAMES, STATIC_TEXTS, articleWord, refKey, tr, type Ref, type Tri } from "../../lib/calculators/sources";
 import type { CitedText } from "../../lib/calculators/legalTexts";
 import ShareButtons from "./ShareButtons";
 
@@ -36,7 +36,7 @@ export default function LegalSimulator({ slug, lang, dict, initial, texts }: Pro
     return d;
   }, [spec, initial]);
   const [values, setValues] = useState(defaults);
-  const hasInitial = spec.fields.some((f) => f.kind === "number" && initial[f.id]);
+  const hasInitial = spec.fields.some((f) => f.kind !== "select" && initial[f.id]);
   const [result, setResult] = useState<Output | null>(hasInitial ? spec.compute(defaults) : null);
 
   // After each estimate, put the inputs in the URL so a shared link reopens it
@@ -72,6 +72,12 @@ export default function LegalSimulator({ slug, lang, dict, initial, texts }: Pro
                 <select id={`f-${f.id}`} value={values[f.id]} onChange={(e) => set(f.id, e.target.value)} className="input-shell w-full">
                   {f.options!.map((o) => <option key={o.value} value={o.value}>{t(o.label)}</option>)}
                 </select>
+              ) : f.kind === "date" ? (
+                <input
+                  id={`f-${f.id}`} type="date" dir="ltr"
+                  value={values[f.id]} onChange={(e) => set(f.id, e.target.value)}
+                  className="input-shell w-full"
+                />
               ) : (
                 <input
                   id={`f-${f.id}`} type="number" inputMode="decimal" min="0" step="any"
@@ -134,7 +140,7 @@ export default function LegalSimulator({ slug, lang, dict, initial, texts }: Pro
 }
 
 function refLabel(r: Ref, t: (x: Tri) => string) {
-  const art = r.n && r.n !== "ae" ? `${t(["المادة", "art.", "art."])} ${r.n}` : "";
+  const art = r.n && r.n !== "ae" ? `${t(articleWord(r.code))} ${r.n}` : "";
   return [art, t(SOURCE_NAMES[r.code])].filter(Boolean).join(" ");
 }
 

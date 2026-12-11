@@ -172,6 +172,35 @@ export function purchaseCosts(price: number, kind: PropertyKind, untraceable = 0
   };
 }
 
+/* ---------------- Deadlines ---------------- */
+
+export type Period = { years?: number; months?: number; days?: number };
+
+/** Parse an ISO date (yyyy-mm-dd) as a calendar date in UTC; null if invalid. */
+export function parseDate(s: string | undefined): Date | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s ?? "");
+  if (!m) return null;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return d.getUTCMonth() === +m[2] - 1 ? d : null;
+}
+
+/**
+ * Add a period to a date: years and months on the calendar (31 Jan + 1 month = 28/29 Feb),
+ * then days. The starting day is not counted: 1 March + 10 days = 11 March.
+ */
+export function addPeriod(start: Date, p: Period): Date {
+  const y = start.getUTCFullYear() + (p.years ?? 0);
+  const mTotal = start.getUTCMonth() + (p.months ?? 0);
+  const year = y + Math.floor(mTotal / 12);
+  const month = ((mTotal % 12) + 12) % 12;
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const d = new Date(Date.UTC(year, month, Math.min(start.getUTCDate(), lastDay)));
+  d.setUTCDate(d.getUTCDate() + (p.days ?? 0));
+  return d;
+}
+
+export const daysBetween = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / 86400000);
+
 /**
  * Indicative notary fee range for a sale, from the scale of decree n° 2.17.481 (law 32-09,
  * art. 15) as approved by the Government Council on 13 Dec. 2018 and reported by the press.
