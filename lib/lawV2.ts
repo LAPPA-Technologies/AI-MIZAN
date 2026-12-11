@@ -50,9 +50,9 @@ export function paragraphs(text: string): string[] {
 
 export const V2_LABELS = {
   underReview: {
-    ar: "قيد التحقق: هذا النص مستخرج من الصيغة الرسمية المحينة ويخضع حاليا لمراجعة مزدوجة. يرجى الرجوع إلى النص الرسمي.",
-    fr: "En cours de vérification : ce texte est extrait de la version officielle consolidée et fait l'objet d'une double relecture. Référez-vous au texte officiel.",
-    en: "Under verification: this text is extracted from the official consolidated version and is being double-checked. Refer to the official text.",
+    ar: "قيد التحقق: جميع مواد هذا القانون منقولة من الصيغة الرسمية المحينة، ولم تكتمل بعد مراجعتها من طرف مراجعَين اثنين. للتأكد من أي مادة، اضغط على رابط «النص الرسمي» بجانبها لفتح صفحتها في الوثيقة الرسمية.",
+    fr: "En cours de vérification : tous les articles de ce texte sont repris de la version officielle consolidée, mais leur double relecture n'est pas terminée. Pour vérifier un article, ouvrez le lien « Texte officiel » à côté de celui-ci.",
+    en: "Under verification: every article of this law is taken from the official consolidated version, but its review by two people is not finished. To check an article, open the “Official text” link next to it.",
   },
   verified: {
     ar: "تمت مطابقة هذا النص مع الصيغة الرسمية من طرف مراجعين اثنين.",
