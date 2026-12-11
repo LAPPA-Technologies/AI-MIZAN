@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { fmt } from "../../lib/simulatorHelpers";
 import ShareButtons from "./ShareButtons";
-import CalculatorArticlesStrip from "./CalculatorArticlesStrip";
 import ArticleModal from "../laws/ArticleModal";
-import { CALCULATOR_ARTICLES, RELATED_CALCULATORS, type ArticleRef } from "../../lib/calculatorArticles";
+import type { ArticleRef } from "../../lib/calculatorArticles";
+import { SPECS } from "../../lib/calculators/specs";
+import { tr } from "../../lib/calculators/sources";
 import { distribute, fracStr, HEIR_LABELS, NO_HEIRS, type Frac, type Heirs } from "../../lib/inheritance";
 import type { CitedArticle } from "../../lib/lawV2";
 
@@ -623,28 +624,20 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
               </button>
             </div>
 
-            {/* Zone 4: Articles Strip */}
-            <CalculatorArticlesStrip
-              articles={CALCULATOR_ARTICLES.heritage}
-              lang={lang}
-              dict={dict}
-              onArticleClick={setModalArticle}
-            />
-
             {/* Zone 5: Related Calculators */}
             <div className="mt-6">
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
                 {dict.simRelatedCalcs || "Related Calculators"}
               </p>
               <div className="grid grid-cols-2 gap-3">
-                {RELATED_CALCULATORS.heritage.map((rel) => (
+                {["notaire", "loyer"].map((s) => ({ slug: s, icon: SPECS[s].icon, title: tr(SPECS[s].title, lang) })).map((rel) => (
                   <a
                     key={rel.slug}
                     href={`/simulateurs/${rel.slug}`}
                     className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 hover:border-green-300 hover:bg-green-50 hover:text-green-700 transition-colors shadow-sm"
                   >
                     <span>{rel.icon}</span>
-                    <span>{dict[rel.titleKey] || rel.titleKey}</span>
+                    <span>{rel.title}</span>
                   </a>
                 ))}
               </div>

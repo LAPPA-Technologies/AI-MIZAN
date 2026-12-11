@@ -67,6 +67,6 @@ export const RELATED_CALCULATORS: Record<string, { slug: string; titleKey: strin
   ],
   heritage: [
     { slug: "notaire", titleKey: "simNotaryTitle", icon: "🏡" },
-    { slug: "licenciement", titleKey: "simSeveranceTitle", icon: "📋" },
+    { slug: "loyer", titleKey: "simRentTitle", icon: "🏠" },
   ],
 };

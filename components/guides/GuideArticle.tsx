@@ -17,11 +17,8 @@ import ShareButton from "../ShareButton";
 const HeritageCalculator = lazy(
   () => import("../simulators/HeritageCalculator")
 );
-const LicenciementCalculator = lazy(
-  () => import("../simulators/LicenciementCalculator")
-);
-const LoyerCalculator = lazy(
-  () => import("../simulators/LoyerCalculator")
+const LegalSimulator = lazy(
+  () => import("../simulators/LegalSimulator")
 );
 
 type Props = {
@@ -336,8 +333,9 @@ export default function GuideArticle({ guide, lang, dict }: Props) {
             }
           >
             {guide.relatedCalculator === "heritage" && <HeritageCalculator dict={dict} lang={lang} />}
-            {guide.relatedCalculator === "licenciement" && <LicenciementCalculator dict={dict} lang={lang} />}
-            {guide.relatedCalculator === "loyer" && <LoyerCalculator dict={dict} lang={lang} />}
+            {(guide.relatedCalculator === "licenciement" || guide.relatedCalculator === "loyer") && (
+              <LegalSimulator slug={guide.relatedCalculator} dict={dict} lang={lang} initial={{}} />
+            )}
           </Suspense>
         </section>
       )}

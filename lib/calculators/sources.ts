@@ -1,0 +1,55 @@
+// Legal sources the simulators cite. Articles stored in the law library are fetched with
+// their text (lib/calculators/legalTexts.ts); the others are listed here with a short
+// description and, where we have it, the official text.
+
+export type Tri = [ar: string, fr: string, en: string];
+export const tr = (t: Tri, lang: string) => (lang === "ar" ? t[0] : lang === "fr" ? t[1] : t[2]);
+
+export type SourceCode = "labor_code" | "law_07_03" | "cgi" | "decree_notice" | "decree_smig" | "land_registry";
+export type Ref = { code: SourceCode; n?: string };
+export const refKey = (r: Ref) => `${r.code}:${r.n ?? ""}`;
+
+export const SOURCE_NAMES: Record<SourceCode, Tri> = {
+  labor_code: ["مدونة الشغل", "Code du travail", "Labour Code"],
+  law_07_03: ["القانون 07.03 المتعلق بمراجعة أثمان الكراء", "Loi 07-03 relative à la révision du loyer", "Law 07-03 on rent revision"],
+  cgi: ["المدونة العامة للضرائب", "Code général des impôts", "General Tax Code"],
+  decree_notice: ["المرسوم 2.04.469 بتحديد أجل الإخطار", "Décret n° 2-04-469 fixant le délai de préavis", "Decree 2-04-469 on notice periods"],
+  decree_smig: ["المرسوم 2.25.983 بتحديد الحد الأدنى للأجر", "Décret n° 2-25-983 fixant le SMIG", "Decree 2-25-983 on the minimum wage"],
+  land_registry: ["تعريفة المحافظة العقارية (المرسوم 2.16.375)", "Tarif de la conservation foncière (décret n° 2-16-375)", "Land registry tariff (decree 2-16-375)"],
+};
+
+export const OFFICIAL_URLS: Partial<Record<SourceCode, string>> = {
+  law_07_03: "https://adala.justice.gov.ma/api/uploads/2024/03/05/R%C3%A9vision%20du%20montant%20du%20loyer-1709645854228.pdf",
+};
+
+/** Sources not in the law library: what each cited provision says, in our words. */
+export const STATIC_TEXTS: Record<string, { summary: Tri; textFr?: string }> = {
+  "law_07_03:2": {
+    summary: ["لا يمكن الاتفاق على الزيادة قبل مرور ثلاث سنوات، ولا على زيادة تفوق النسب المحددة.", "Pas d'augmentation avant trois ans, ni au-delà des taux fixés.", "No increase within three years, nor above the set rates."],
+    textFr: "Il ne peut être convenu d'augmenter le montant du loyer pendant une période inférieure à trois ans courant à compter de la date de conclusion du contrat de bail ou de la date de la dernière révision judiciaire ou conventionnelle, ni de convenir d'une augmentation supérieure aux taux fixés dans la présente loi.",
+  },
+  "law_07_03:3": {
+    summary: ["عند عدم الاتفاق، يمكن مراجعة الكراء بعد كل ثلاث سنوات على الأقل.", "À défaut d'accord, révision possible après chaque période de trois ans au moins.", "Without agreement, revision after each period of at least three years."],
+    textFr: "Si aucun accord n'est intervenu entre les deux parties concernant les conditions de révision du montant du loyer et le taux de son augmentation, ce montant peut faire l'objet de révision après chaque période de trois ans au moins à compter de la date de l'accord sur le montant du loyer, de la date de sa révision d'un commun accord par les parties ou de la date de la dernière révision fixée par le tribunal, et ce conformément aux taux fixés dans la présente loi.",
+  },
+  "law_07_03:4": {
+    summary: ["نسبة الزيادة: 8% للمحلات المعدة للسكنى و10% لغيرها.", "Taux : 8 % pour l'habitation, 10 % pour les autres locaux.", "Rate: 8% for housing, 10% for other premises."],
+    textFr: "Le taux d'augmentation du montant du loyer est fixé ainsi qu'il suit : 8% pour les locaux à usage d'habitation ; 10% pour les autres locaux.",
+  },
+  "law_07_03:5": {
+    summary: ["إذا لم يتجاوز الكراء 400 درهم شهريا، تقدر المحكمة نسبة الزيادة دون أن تفوق 50%.", "Loyer ≤ 400 DH/mois : le tribunal fixe le taux, sans dépasser 50 %.", "Rent ≤ 400 DH/month: the court sets the rate, up to 50%."],
+    textFr: "Par dérogation aux deux taux indiqués à l'article 4 ci-dessus, il appartient au tribunal d'apprécier le taux d'augmentation du loyer si son montant n'excède pas quatre cent dirhams par mois sans que le taux d'augmentation fixé par le tribunal soit supérieur à 50%.",
+  },
+  "law_07_03:7": {
+    summary: ["يطبق الكراء الجديد من تاريخ رفع الدعوى، أو من تاريخ توصل المكتري بالإنذار إذا رفعت الدعوى داخل ثلاثة أشهر.", "Le nouveau loyer s'applique à la date de l'action en justice, ou de la mise en demeure si l'action suit dans les trois mois.", "The new rent applies from the court action, or from the formal notice if the action follows within three months."],
+    textFr: "Le montant nouveau du loyer est applicable à compter de la date à partir de laquelle l'action en justice a été introduite. Si le bailleur demande la révision du loyer par voie de mise en demeure adressée au locataire, le montant nouveau du loyer est applicable à compter de la date de réception par le locataire de cette mise en demeure, à condition que le bailleur introduise une action en justice dans les trois mois qui suivent la date de réception de ladite mise en demeure par le locataire.",
+  },
+  "cgi:59": { summary: ["الخصم الجزافي عن المصاريف المهنية: 35% إذا لم يتجاوز الدخل الإجمالي السنوي 78.000 درهم، و25% فوقه في حدود 35.000 درهم.", "Frais professionnels : 35 % si le revenu brut annuel ≤ 78 000 DH, sinon 25 % plafonné à 35 000 DH.", "Professional expenses: 35% if annual gross ≤ 78,000 DH, else 25% capped at 35,000 DH."] },
+  "cgi:73": { summary: ["جدول الضريبة على الدخل التصاعدي من 0% إلى 37% (قانون المالية 2025، دون تغيير في 2026).", "Barème progressif de l'IR de 0 % à 37 % (loi de finances 2025, inchangé en 2026).", "Progressive income-tax scale from 0% to 37% (2025 finance law, unchanged in 2026)."] },
+  "cgi:74": { summary: ["خصم 600 درهم سنويا عن كل شخص في الكفالة، في حدود 3.600 درهم (قانون المالية 2026).", "Réduction de 600 DH par an et par personne à charge, plafonnée à 3 600 DH (loi de finances 2026).", "Reduction of 600 DH a year per dependent, capped at 3,600 DH (2026 finance law)."] },
+  "cgi:133": { summary: ["رسوم التسجيل: 4% للعقارات المبنية، 5% للأراضي العارية، 3% لأول بيع للسكن الاجتماعي؛ حد أدنى 100 درهم.", "Droits d'enregistrement : 4 % bâti, 5 % terrain nu, 3 % première vente de logement social ; minimum 100 DH.", "Registration duty: 4% built, 5% bare land, 3% first sale of social housing; minimum 100 DH."] },
+  "cgi:ae": { summary: ["المقاول الذاتي: ضريبة نهائية 0,5% من رقم المعاملات (التجارة والصناعة والصناعة التقليدية) أو 1% (الخدمات)، في حدود 500.000 أو 200.000 درهم. ما يفوق 80.000 درهم سنويا من الخدمات لنفس الزبون يخضع لحجز في المنبع بنسبة 30% (المادة 73-II-G-8°).", "Auto-entrepreneur : IR libératoire de 0,5 % du CA (commerce, industrie, artisanat) ou 1 % (services), dans la limite de 500 000 ou 200 000 DH. Au-delà de 80 000 DH par an de services pour un même client : retenue à la source de 30 % (art. 73-II-G-8°).", "Auto-entrepreneur: final tax of 0.5% of turnover (trade, industry, crafts) or 1% (services), within 500,000 or 200,000 DH. Services above 80,000 DH a year to one client: 30% withholding (art. 73-II-G-8°)."] },
+  "decree_notice:": { summary: ["الأطر ومن في حكمهم: شهر (أقل من سنة)، شهران (من سنة إلى 5)، ثلاثة أشهر (أكثر من 5). المستخدمون والعمال: 8 أيام، شهر، شهران.", "Cadres et assimilés : 1 mois (< 1 an), 2 mois (1 à 5 ans), 3 mois (> 5 ans). Employés et ouvriers : 8 jours, 1 mois, 2 mois.", "Managers: 1 month (< 1 year), 2 months (1-5 years), 3 months (> 5 years). Employees and workers: 8 days, 1 month, 2 months."] },
+  "decree_smig:": { summary: ["الحد الأدنى للأجر في النشاطات غير الفلاحية: 17,92 درهم للساعة ابتداء من 1 يناير 2026.", "SMIG (activités non agricoles) : 17,92 DH de l'heure à compter du 1er janvier 2026.", "Minimum wage (non-agricultural): 17.92 DH an hour from 1 January 2026."] },
+  "land_registry:": { summary: ["رسم التقييد بالرسم العقاري: 1,5% من الثمن زائد 100 درهم رسم ثابت.", "Inscription à la conservation foncière : 1,5 % du prix plus 100 DH de droit fixe.", "Land registry entry: 1.5% of the price plus a 100 DH fixed fee."] },
+};
