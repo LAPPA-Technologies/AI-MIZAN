@@ -480,6 +480,21 @@ def learned_repair(doc: dict) -> int:
     return changed
 
 
+def ai_fix_text(client, text: str, model: str) -> tuple[str | None, str]:
+    """One guarded repair. Returns (fixed text or None, outcome)."""
+    resp = client.messages.create(
+        model=model, max_tokens=16000,
+        output_config={"effort": "low"},
+        messages=[{"role": "user", "content": AI_PROMPT + text}],
+    )
+    if resp.stop_reason != "end_turn":
+        return None, "not_finished"
+    fixed = "".join(b.text for b in resp.content if b.type == "text").strip()
+    if _guard_key(fixed) != _guard_key(text):
+        return None, "rejected"
+    return fixed, "ok"
+
+
 def ai_repair(doc: dict, limit: int | None = None, workers: int = 6) -> None:
     import concurrent.futures
     import threading
