@@ -45,6 +45,15 @@ const nextConfig = {
             ].join("; ")
           }
         ]
+      },
+      {
+        // The review tool shows official PDFs in a frame on the same site.
+        // Later rules override earlier ones for the same header key.
+        source: "/api/admin/extraction/pdf/:id",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "default-src 'none'; frame-ancestors 'self'" }
+        ]
       }
     ];
   }
