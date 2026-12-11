@@ -157,13 +157,6 @@ const HomePage = async () => {
                   </Link>
                 ))}
               </div>
-              <form action="/laws/search" className="flex gap-2 rounded-2xl bg-white/15 p-1.5 ring-1 ring-white/25 backdrop-blur max-w-2xl mx-auto">
-                <span className="flex items-center ps-2 text-white/80">{I.search}</span>
-                <input name="q" required placeholder={L.searchPlaceholder[lang]} aria-label={L.search[lang]}
-                  className="flex-1 min-w-0 bg-transparent px-1 py-2.5 text-base text-white placeholder-white/70 outline-none" />
-                <input type="hidden" name="lang" value={contentLang} />
-                <button type="submit" className="rounded-xl bg-white px-4 text-sm font-semibold text-green-800 hover:bg-green-50">{L.search[lang]}</button>
-              </form>
             </div>
           </section>
 
@@ -225,6 +218,13 @@ const HomePage = async () => {
               <h2 className="section-title">{L.libraryTitle[lang]}</h2>
               <Link href="/laws" className="text-sm font-semibold text-green-700 hover:text-green-800">{L.allLaws[lang]}</Link>
             </div>
+            <form action="/laws/search" className="flex gap-2 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+              <span className="flex items-center ps-2 text-slate-400">{I.search}</span>
+              <input name="q" required placeholder={L.searchPlaceholder[lang]} aria-label={L.search[lang]}
+                className="flex-1 min-w-0 bg-transparent px-1 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none" />
+              <input type="hidden" name="lang" value={contentLang} />
+              <button type="submit" className="rounded-lg bg-green-700 px-4 text-sm font-semibold text-white hover:bg-green-800">{L.search[lang]}</button>
+            </form>
             <div className="flex flex-wrap gap-2">
               {LIBRARY.map((code) => {
                 const meta = getLawMetadata(code);
@@ -244,10 +244,7 @@ const HomePage = async () => {
           </section>
 
           {/* Closing line */}
-          <section className="border-t border-slate-200 pt-6 text-center space-y-1">
-            <p className="text-sm text-slate-600">{L.disclaimer[lang]}</p>
-            <p className="text-sm text-slate-500">{L.access[lang]}</p>
-          </section>
+          <p className="text-center text-sm text-slate-500">{L.disclaimer[lang]} {L.access[lang]}</p>
         </div>
       </Container>
       <Footer labels={dict} />
