@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { fmt } from "../../lib/simulatorHelpers";
@@ -367,7 +367,7 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
               disabled={!estate || !hasAnyHeir}
               className="btn-primary w-full py-3 text-base"
             >
-              {t("احسب التركة", "Calculer la succession", "Calculate Inheritance")}
+              {t("تقدير الحصص", "Estimer les parts", "Estimate the shares")}
             </button>
           </>
         )}
@@ -387,7 +387,7 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
             <div className="rounded-2xl border-2 border-green-200 bg-green-50 p-6 space-y-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-green-700">
-                  {t("توزيع الميراث", "Répartition de la succession", "Inheritance Distribution")}
+                  {t("التوزيع التقديري", "Répartition estimée", "Estimated distribution")}
                 </p>
                 <p className="text-xs text-slate-400 mt-0.5">
                   {t(`إجمالي التركة: ${fmt(netEstate)} MAD`, `Succession nette : ${fmt(netEstate)} MAD`, `Net estate: ${fmt(netEstate)} MAD`)}
@@ -542,7 +542,7 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
                 <section className="rounded-xl border border-slate-200 bg-white">
                   <div className="px-4 pt-3 pb-2">
                     <h4 className="text-sm font-bold text-slate-800">
-                      {t("الأساس القانوني لهذا التوزيع", "Base légale de ce partage", "Legal basis for this distribution")}
+                      {t("المواد التي بني عليها هذا التقدير", "Articles sur lesquels repose cette estimation", "Articles this estimate is based on")}
                     </h4>
                     <p className="text-xs text-slate-500 mt-0.5">
                       {t(
@@ -601,15 +601,15 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
               {/* Heritage-specific strong disclaimer */}
               <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-900 leading-relaxed">
                 ⚠️ {t(
-                  "حساب الإرث من أعقد المسائل القانونية. هذه النتيجة تقديرية للتوجيه فقط. استشر عدلاً أو محامياً متخصصاً لتوثيق توزيع التركة رسمياً.",
-                  "Le calcul successoral est l'une des questions juridiques les plus complexes. Ce résultat est indicatif seulement. Consultez un notaire ou avocat spécialisé pour la documentation officielle.",
-                  "Inheritance calculation is among the most complex legal matters. This result is indicative only. Consult a specialist notary or lawyer for official estate distribution."
+                  "هذه النتيجة تقدير مبني على مواد مدونة الأسرة، وليست قسمة نهائية. القسمة الرسمية يحددها العدول أو المحكمة حسب وثائق كل حالة.",
+                  "Ce résultat est une estimation fondée sur les articles du Code de la famille, pas un partage définitif. Le partage officiel est établi par les adouls ou le tribunal, selon les pièces de chaque dossier.",
+                  "This result is an estimate based on the Family Code articles, not a final distribution. The official distribution is set by the adouls or the court, based on the documents of each case."
                 )}
               </div>
 
               {/* Share buttons */}
               <ShareButtons
-                title={t("حاسبة الميراث", "Calculateur de succession", "Inheritance Calculator")}
+                title={t("تقدير حصص الإرث", "Estimation des parts d'héritage", "Inheritance share estimate")}
                 slug="heritage"
                 dict={dict}
               />

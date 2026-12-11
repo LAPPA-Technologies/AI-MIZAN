@@ -64,8 +64,8 @@ const I = {
 
 const TOOLS: { icon: ReactNode; href: string; tint: string; title: T; desc: T }[] = [
   { icon: I.scale, href: "/simulateurs/heritage", tint: "from-emerald-500 to-green-700",
-    title: { ar: "حساب الإرث", fr: "Succession", en: "Inheritance" },
-    desc: { ar: "أنصبة الورثة وفق مدونة الأسرة", fr: "Parts des héritiers selon le Code de la famille", en: "Heirs' shares under the Family Code" } },
+    title: { ar: "تقدير الإرث", fr: "Succession", en: "Inheritance" },
+    desc: { ar: "تقدير أنصبة الورثة وفق مدونة الأسرة", fr: "Estimation des parts selon le Code de la famille", en: "Estimated heirs' shares under the Family Code" } },
   { icon: I.wallet, href: "/simulateurs/salaire", tint: "from-sky-500 to-blue-700",
     title: { ar: "الأجر الصافي", fr: "Salaire net", en: "Net salary" },
     desc: { ar: "الضمان الاجتماعي، التأمين عن المرض والضريبة", fr: "CNSS, AMO et impôt sur le revenu", en: "CNSS, AMO and income tax" } },

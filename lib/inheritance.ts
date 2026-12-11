@@ -245,14 +245,8 @@ export function distribute(input: Partial<Heirs>): Result {
   if (leftover.n > 0 && takenBy === null) {
     if (fard.size > 0) {
       const base = [...fard.values()].reduce((s, x) => add(s, x.share), ZERO);
+      // Art. 349-6 returns the remainder to the fixed-share heirs; it does not exclude spouses.
       for (const [k, v] of fard) radd.set(k, mul(leftover, div(v.share, base)));
-      if (fard.has("husband") || fard.has("wife")) {
-        notes.push({
-          ar: "طبقا للمادة 349، يرد الباقي على الوارث بالفرض ولو كان زوجا أو زوجة. هذه النقطة كانت محل خلاف في الفقه المالكي قبل المدونة، لذا يستحسن تأكيد التوزيع لدى عدل أو موثق.",
-          fr: "Selon l'article 349, le reliquat revient à l'héritier réservataire, même s'il s'agit du conjoint. Ce point était discuté dans la doctrine malikite avant le Code : faites confirmer le partage par un adoul ou un notaire.",
-          en: "Under article 349, the remainder goes back to the fixed-share heir, even a spouse. This was debated in Maliki doctrine before the Code, so have the distribution confirmed by an adoul or notary.",
-        });
-      }
     } else treasury = leftover;
   }
 
