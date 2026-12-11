@@ -24,7 +24,7 @@ const L = {
   },
   searchPlaceholder: { ar: "ابحث في القوانين: النفقة، الحضانة…", fr: "Rechercher dans les lois : pension, garde…", en: "Search the laws: alimony, custody…" },
   search: { ar: "بحث", fr: "Rechercher", en: "Search" },
-  situationsTitle: { ar: "ما هو وضعك؟", fr: "Quelle est votre situation ?", en: "What is your situation?" },
+  situationsTitle: { ar: "تصفح حسب المجال", fr: "Parcourir par domaine", en: "Browse by topic" },
   toolsTitle: { ar: "جميع الحاسبات", fr: "Tous les calculateurs", en: "All calculators" },
   allTools: { ar: "عرض الكل", fr: "Tout voir", en: "See all" },
   libraryTitle: { ar: "المكتبة القانونية", fr: "Bibliothèque juridique", en: "Legal library" },
