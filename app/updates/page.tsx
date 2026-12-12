@@ -3,11 +3,13 @@ import Container from "../../components/Container";
 import Footer from "../../components/Footer";
 import { prisma } from "../../lib/prisma";
 import { getDictionary, getLocale, localeDateMap } from "../../lib/i18n";
+import { keepSafe, notHiddenWhere } from "../../lib/lawSafety";
 
 const UpdatesPage = async () => {
   const locale = await getLocale();
   const dict = getDictionary(locale);
-  const updates = await prisma.lawArticle.findMany({
+  const updates = keepSafe(await prisma.lawArticle.findMany({
+    where: notHiddenWhere,
     orderBy: { updatedAt: "desc" },
     take: 30,
     select: {
@@ -20,7 +22,7 @@ const UpdatesPage = async () => {
       book: true,
       chapter: true,
     },
-  });
+  }));
 
   return (
     <>

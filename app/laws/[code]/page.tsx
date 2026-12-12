@@ -7,6 +7,8 @@ import LawsLanguageSelector from "./LawsLanguageSelector";
 import { NONE, sectionHref } from "../../../lib/lawSections";
 import { getV2Law, uiLang } from "../../../lib/lawV2";
 import V2Contents from "./V2Contents";
+import UncheckedLawNotice from "../../../components/UncheckedLawNotice";
+import { hiddenText, keepSafe } from "../../../lib/lawSafety";
 
 const LawChaptersPage = async ({
   params,
@@ -43,7 +45,7 @@ const LawChaptersPage = async ({
   });
 
   // Get hierarchical structure: books -> titles -> chapters
-  const hierarchy = await prisma.lawArticle.findMany({
+  const hierarchyRaw = hiddenText(code, selectedLang) ? [] : await prisma.lawArticle.findMany({
     where: { 
       code,
       language: selectedLang
@@ -62,6 +64,8 @@ const LawChaptersPage = async ({
       { articleNumber: "asc" }
     ]
   });
+
+  const hierarchy = keepSafe(hierarchyRaw, code);
 
   // Separate preliminary articles (no book) from regular books
   const preliminaryArticles = hierarchy.filter(article => !article.book);
@@ -121,6 +125,8 @@ const LawChaptersPage = async ({
           <LawsLanguageSelector code={code} selectedLang={selectedLang} languageCounts={languageCounts} />
         </div>
       </div>
+
+      <UncheckedLawNotice code={code} language={selectedLang} ui={uiLang(locale)} />
 
       <div className="space-y-6">
         {/* Preliminary Articles Section */}

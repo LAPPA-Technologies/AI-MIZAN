@@ -5,6 +5,10 @@ import { getLawShortName } from "../../../../../lib/lawMetadata";
 import { makeArticleLinksClickable } from "../../../../../lib/articleLinks";
 import ArticleLanguageSelector from "./ArticleLanguageSelector";
 import TranslateButton from "../../../../../components/TranslateButton";
+import { notFound } from "next/navigation";
+import UncheckedLawNotice from "../../../../../components/UncheckedLawNotice";
+import { isPlausibleArticle, keepSafe } from "../../../../../lib/lawSafety";
+import { V2_LABELS, getV2ArticleRange, uiLang } from "../../../../../lib/lawV2";
 
 /** Parse article number for numeric sorting (handles "1", "1-1", "1 bis", etc.) */
 function articleSortKey(num: string): number {
@@ -27,15 +31,26 @@ const ArticleDetailPage = async ({ params, searchParams }: Props) => {
   const isRTL = lang === "ar";
 
   // Fetch all language versions of this article
-  const articles = await prisma.lawArticle.findMany({
+  if (!isPlausibleArticle(code, article_number)) notFound();
+  const articles = keepSafe(await prisma.lawArticle.findMany({
     where: { code, articleNumber: article_number },
     orderBy: { language: "asc" },
-  });
+  }), code);
+
+  // A law rebuilt from the official PDF (v2) supplies the Arabic text instead of the
+  // legacy row, with its review state and official page.
+  const v2Range = lang === "ar" && /^\d+$/.test(article_number)
+    ? await getV2ArticleRange(code, Number(article_number), Number(article_number))
+    : null;
+  const v2Article = v2Range?.articles[article_number] ?? null;
+  const ui = uiLang(locale);
 
   const active = lang
     ? articles.find((a) => a.language === lang)
     : undefined;
   const activeArticle = active ?? articles[0];
+  if (!activeArticle && !v2Article) notFound();
+  const articleText = v2Article ? v2Article.text : activeArticle?.text ?? "";
 
   // ── Related articles: same chapter, numerically sorted ──
   const relatedWhere: Record<string, unknown> = {
@@ -46,11 +61,11 @@ const ArticleDetailPage = async ({ params, searchParams }: Props) => {
   if (activeArticle?.chapter) {
     relatedWhere.chapter = activeArticle.chapter;
   }
-  const relatedRaw = await prisma.lawArticle.findMany({
+  const relatedRaw = keepSafe(await prisma.lawArticle.findMany({
     where: relatedWhere,
     select: { id: true, articleNumber: true, chapter: true },
     distinct: ["articleNumber"],
-  });
+  }), code);
   // Numeric sort + take closest 5
   const currentNum = articleSortKey(article_number);
   const related = relatedRaw
@@ -62,11 +77,11 @@ const ArticleDetailPage = async ({ params, searchParams }: Props) => {
     .slice(0, 5);
 
   // ── Prev / Next article navigation ──
-  const allArticleNumbers = await prisma.lawArticle.findMany({
+  const allArticleNumbers = keepSafe(await prisma.lawArticle.findMany({
     where: { code, language: lang },
     select: { articleNumber: true },
     distinct: ["articleNumber"],
-  });
+  }), code);
   const sorted = [...new Set(allArticleNumbers.map((a) => a.articleNumber))]
     .sort((a, b) => articleSortKey(a) - articleSortKey(b));
   const currentIdx = sorted.indexOf(article_number);
@@ -111,6 +126,19 @@ const ArticleDetailPage = async ({ params, searchParams }: Props) => {
         />
       </div>
 
+      {v2Article ? (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900">
+          <p>{v2Range!.verified ? V2_LABELS.verified[ui] : V2_LABELS.underReview[ui]}</p>
+          {v2Range!.officialUrl && (
+            <a href={`${v2Range!.officialUrl}${v2Article.page ? `#page=${v2Article.page}` : ""}`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block font-semibold underline">
+              {V2_LABELS.officialText[ui]}{v2Article.page ? ` · ${V2_LABELS.page[ui]} ${v2Article.page}` : ""}
+            </a>
+          )}
+        </div>
+      ) : (
+        <UncheckedLawNotice code={code} language={activeArticle?.language ?? lang} ui={ui} />
+      )}
+
       {/* ── Main content grid ── */}
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
         <div className="space-y-8 min-w-0">
@@ -122,37 +150,37 @@ const ArticleDetailPage = async ({ params, searchParams }: Props) => {
             <h2 className="text-xs font-bold uppercase tracking-[0.25em] text-green-700 border-b border-slate-200 pb-3 mb-4">
               {dict.articleOfficial}
             </h2>
-            {activeArticle ? (
+            {activeArticle || v2Article ? (
               <>
                 <p className="text-sm text-slate-400 italic mb-4">
-                  {activeArticle.source}
+                  {activeArticle?.source}
                 </p>
 
                 {/* Hierarchy tags — wrap naturally, no truncation */}
                 <div className="flex flex-wrap gap-2 mb-5">
-                  {activeArticle.book && (
+                  {activeArticle?.book && (
                     <span className="inline-flex items-center rounded-md bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 leading-snug">
-                      {activeArticle.book}
+                      {activeArticle?.book}
                     </span>
                   )}
-                  {activeArticle.part && (
+                  {activeArticle?.part && (
                     <span className="inline-flex items-center rounded-md bg-violet-50 px-3 py-1.5 text-xs font-medium text-violet-700 leading-snug">
-                      {activeArticle.part}
+                      {activeArticle?.part}
                     </span>
                   )}
-                  {activeArticle.title && (
+                  {activeArticle?.title && (
                     <span className="inline-flex items-center rounded-md bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 leading-snug">
-                      {activeArticle.title}
+                      {activeArticle?.title}
                     </span>
                   )}
-                  {activeArticle.chapter && (
+                  {activeArticle?.chapter && (
                     <span className="inline-flex items-center rounded-md bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-800 leading-snug">
-                      {activeArticle.chapter}
+                      {activeArticle?.chapter}
                     </span>
                   )}
-                  {activeArticle.section && (
+                  {activeArticle?.section && (
                     <span className="inline-flex items-center rounded-md bg-green-50 px-3 py-1.5 text-xs font-medium text-green-800 leading-snug">
-                      {activeArticle.section}
+                      {activeArticle?.section}
                     </span>
                   )}
                 </div>
@@ -161,14 +189,14 @@ const ArticleDetailPage = async ({ params, searchParams }: Props) => {
                   {/* Text from own DB — dangerouslySetInnerHTML is safe here */}
                   <p
                     className="whitespace-pre-line text-base sm:text-lg leading-[1.9] text-slate-800"
-                    dangerouslySetInnerHTML={{ __html: makeArticleLinksClickable(activeArticle.text, code, lang) }}
+                    dangerouslySetInnerHTML={{ __html: makeArticleLinksClickable(articleText, code, lang) }}
                   />
                 </div>
 
                 {/* Translate to English button — only visible when UI language is English */}
                 {locale === "en" && (
                   <TranslateButton
-                    articleText={activeArticle.text}
+                    articleText={articleText}
                     sourceLang={lang}
                     translateLabel={dict.translateToEnglish}
                     translatingLabel={dict.translating}
@@ -183,7 +211,7 @@ const ArticleDetailPage = async ({ params, searchParams }: Props) => {
           </div>
 
           {/* Simplified explanation */}
-          {activeArticle?.text && (
+          {articleText && (
             <div className="surface border-l-4 border-green-200 bg-green-50/30 p-5 sm:p-6">
               <h2 className="text-xs font-bold uppercase tracking-[0.25em] text-green-700 mb-3">
                 {dict.articleSimplified}

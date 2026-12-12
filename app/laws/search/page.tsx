@@ -5,6 +5,7 @@ import { prisma } from "../../../lib/prisma";
 import { getDictionary, getLocale } from "../../../lib/i18n";
 import { getLawMetadata, getLawShortName, getLawName } from "../../../lib/lawMetadata";
 import { expandQueryForLanguage, isEnglishQuery } from "../../../lib/crossLangSearch";
+import { keepSafe, notHiddenWhere } from "../../../lib/lawSafety";
 
 const codeIcons: Record<string, string> = {
   family_code: "👨‍👩‍👧‍👦",
@@ -78,11 +79,11 @@ const SearchPage = async ({ searchParams }: Props) => {
   const whereClause = buildWhereClause();
 
   const rawArticles = query || articleNumber
-    ? await prisma.lawArticle.findMany({
-        where: whereClause,
+    ? keepSafe(await prisma.lawArticle.findMany({
+        where: { AND: [whereClause, notHiddenWhere] },
         orderBy: [{ code: "asc" }],
         take: 200,
-      })
+      }))
     : [];
 
   // Sort articles numerically within each code

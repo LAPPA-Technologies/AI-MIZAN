@@ -1,5 +1,6 @@
 ﻿// lib/search.ts
 import { prisma } from "./prisma";
+import { keepSafe, notHiddenWhere } from "./lawSafety";
 
 export type RetrievedArticle = {
   id: string;
@@ -135,15 +136,16 @@ export const keywordFallback = async (
 
   const terms = [...allKeywords].slice(0, 15);
 
-  const results = await prisma.lawArticle.findMany({
+  const results = keepSafe(await prisma.lawArticle.findMany({
     where: {
+      AND: [notHiddenWhere],
       OR: terms.map((t) => ({
         text: { contains: t, mode: "insensitive" as const },
       })),
     },
     orderBy: { articleNumber: "asc" },
     take: limit * 3,
-  });
+  }));
 
   // Dedupe by article ID, then trim to limit
   const seen = new Set<string>();
