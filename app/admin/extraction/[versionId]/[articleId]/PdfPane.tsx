@@ -86,7 +86,7 @@ export default function PdfPane({ src, pageStart, pageEnd, pageCount, officialUr
         {officialUrl && <a href={officialUrl} target="_blank" rel="noreferrer" className="text-green-700 underline">Source</a>}
       </div>
       <div ref={box} className="relative min-h-[60vh] flex-1 overflow-auto rounded-lg border border-slate-100 bg-slate-100">
-        <canvas ref={canvas} className="mx-auto block bg-white shadow" />
+        <canvas ref={canvas} dir="ltr" className="mx-auto block bg-white shadow" />
         {state === "loading" && <p className="absolute inset-x-0 top-4 text-center text-sm text-slate-500">Chargement du PDF…</p>}
         {state === "error" && <p className="absolute inset-x-0 top-4 text-center text-sm text-red-600">Le PDF n&apos;a pas pu être affiché. Utilisez « Ouvrir ».</p>}
       </div>
