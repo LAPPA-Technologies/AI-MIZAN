@@ -140,6 +140,8 @@ const CONTACTS: { name: T; number: string; icon: string }[] = [
 const S = {
   someCities: { ar: "من بينها:", fr: "Notamment :", en: "Including:" },
   deadlineTitle: { ar: "حساب الآجال القانونية", fr: "Calculer un délai légal", en: "Calculate a legal deadline" },
+  drivingTitle: { ar: "رخصة السياقة والمخالفات", fr: "Permis de conduire et amendes", en: "Driving licence and fines" },
+  drivingDesc: { ar: "النقط، الغرامات، وما تفعله بعد مخالفة أو حادثة، مع رقم كل مادة.", fr: "Points, amendes, démarches après une infraction ou un accident, avec chaque article.", en: "Points, fines, and what to do after a ticket or accident, with every article." },
   deadlineDesc: { ar: "آخر أجل للطعن في الفصل، مدة العدة، تقادم الديون والأجور، مع نص المادة.", fr: "Contester un licenciement, délai de viduité, prescription des dettes et salaires, avec le texte de l'article.", en: "Challenging a dismissal, waiting periods, time limits on debts and wages, with the article text." },
 } satisfies Record<string, T>;
 
@@ -171,6 +173,14 @@ const ServicesPage = async () => {
           <span className="min-w-0">
             <span className="block text-sm font-bold text-slate-900">{S.deadlineTitle[lang]}</span>
             <span className="block text-xs text-slate-600">{S.deadlineDesc[lang]}</span>
+          </span>
+        </Link>
+
+        <Link href="/conduite" className="flex items-center gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 hover:shadow-md transition-all">
+          <span className="text-3xl">🚗</span>
+          <span className="min-w-0">
+            <span className="block text-sm font-bold text-slate-900">{S.drivingTitle[lang]}</span>
+            <span className="block text-xs text-slate-600">{S.drivingDesc[lang]}</span>
           </span>
         </Link>
 

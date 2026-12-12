@@ -100,6 +100,9 @@ const SITUATIONS: { icon: ReactNode; href: string; tint: string; title: T }[] = 
 ];
 
 const SERVICES: { icon: ReactNode; href: string; tint: string; title: T; desc: T }[] = [
+  { icon: icon("M5 17h14M6 17l1.5-6h9L18 17M7 17v2M17 17v2M8 14h.01M16 14h.01"), href: "/conduite", tint: "text-amber-700 bg-amber-50",
+    title: { ar: "رخصة السياقة والمخالفات", fr: "Permis et amendes", en: "Driving licence and fines" },
+    desc: { ar: "النقط، الغرامات، وما تفعله بعد مخالفة أو حادثة", fr: "Points, amendes, démarches après une infraction ou un accident", en: "Points, fines, what to do after a ticket or accident" } },
   { icon: I.doc, href: "/services/documents", tint: "text-green-700 bg-green-50",
     title: { ar: "نماذج الوثائق", fr: "Modèles de documents", en: "Document templates" },
     desc: { ar: "عقود ونماذج جاهزة للتعبئة والتحميل", fr: "Contrats et formulaires à remplir et télécharger", en: "Contracts and forms to fill in and download" } },
@@ -219,10 +222,10 @@ const HomePage = async () => {
               <h2 className="section-title">{L.servicesTitle[lang]}</h2>
               <Link href="/services" className="text-sm font-semibold text-green-700 hover:text-green-800">{L.allTools[lang]}</Link>
             </div>
-            <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-              {SERVICES.map((s) => (
+            <div className="grid gap-3 grid-cols-2 lg:grid-cols-5">
+              {SERVICES.map((s, n) => (
                 <Link key={s.href} href={s.href}
-                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:shadow-md hover:border-green-200 transition-all">
+                  className={`${n === 0 ? "col-span-2 lg:col-span-1 " : ""}rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:shadow-md hover:border-green-200 transition-all`}>
                   <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${s.tint} [&_svg]:h-5 [&_svg]:w-5`}>{s.icon}</span>
                   <span className="mt-3 block text-sm font-semibold text-slate-900 leading-tight">{s.title[lang]}</span>
                   <span className="mt-1 block text-xs leading-snug text-slate-500">{s.desc[lang]}</span>
