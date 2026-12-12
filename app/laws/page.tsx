@@ -4,6 +4,7 @@ import Footer from "../../components/Footer";
 import { prisma } from "../../lib/prisma";
 import { getDictionary, getLocale } from "../../lib/i18n";
 import { getLawName, getLawShortName, getLawMetadata } from "../../lib/lawMetadata";
+import { catalogueLabels, officialPdfUrl, outdatedCodes, plannedLaws } from "../../lib/lawCatalogue";
 
 const codeIcons: Record<string, string> = {
   family_code: "👨‍👩‍👧‍👦",
@@ -21,6 +22,7 @@ const LawsPage = async () => {
   const dict = getDictionary(locale);
   // Content language: map 'en' → 'fr' since articles only exist in ar/fr
   const contentLang = locale === 'en' ? 'fr' : locale;
+  const L = (["fr", "ar", "en"].includes(locale) ? locale : "fr") as "fr" | "ar" | "en";
 
   // Get all codes with counts per language
   const codeStats = await prisma.lawArticle.groupBy({
@@ -114,6 +116,16 @@ const LawsPage = async () => {
                   </div>
                 )}
 
+                {outdatedCodes[code] && (
+                  <div className="text-xs bg-amber-50 text-amber-800 border border-amber-200 rounded-lg px-3 py-2">
+                    {outdatedCodes[code].note[L]}
+                    {" · "}
+                    <a href={officialPdfUrl(outdatedCodes[code].pdf)} target="_blank" rel="noopener noreferrer" className="underline font-semibold">
+                      {catalogueLabels.latestOfficial[L]}
+                    </a>
+                  </div>
+                )}
+
                 {/* Language badges */}
                 <div className="flex flex-wrap items-center gap-1.5">
                   {Object.entries(stats.langs)
@@ -140,6 +152,35 @@ const LawsPage = async () => {
               </div>
             );
           })}
+        </div>
+
+        {/* Laws announced but not yet extracted and reviewed */}
+        <div className="space-y-4 pt-4">
+          <div className="space-y-1">
+            <h2 className="text-2xl font-bold text-slate-900">{catalogueLabels.comingTitle[L]}</h2>
+            <p className="text-sm text-slate-600">{catalogueLabels.comingSubtitle[L]}</p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {plannedLaws.map((law) => (
+              <div key={law.slug} className="card flex flex-col gap-2 border-dashed">
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="text-sm font-bold text-slate-900 leading-snug">{law.name[L]}</h3>
+                  <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full shrink-0 font-semibold">
+                    {law.number}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500">{law.why[L]}</p>
+                <div className="flex flex-wrap gap-3 text-xs mt-auto pt-1">
+                  {law.pdfs.length === 0 && <span className="text-slate-400">{catalogueLabels.noPdfYet[L]}</span>}
+                  {law.pdfs.map((p) => (
+                    <a key={p.path} href={officialPdfUrl(p.path)} target="_blank" rel="noopener noreferrer" className="text-green-700 underline font-medium">
+                      {catalogueLabels.officialPdf[L]} · {p.lang.toUpperCase()}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </Container>

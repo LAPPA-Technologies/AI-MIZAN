@@ -6,6 +6,18 @@ import { courts, courtTypeLabels, courtTypeIcons, regions, getAllCities, getAllC
 import type { Court, CourtType } from "../../../data/courts";
 import { getClientDictionary } from "../../../lib/i18nClient";
 
+// Arabic and English names for the cities used in data/courts.ts.
+const CITY_NAMES: Record<string, { ar: string; en: string }> = {
+  Casablanca: { ar: "الدار البيضاء", en: "Casablanca" },
+  Rabat: { ar: "الرباط", en: "Rabat" },
+  "Fès": { ar: "فاس", en: "Fez" },
+  Marrakech: { ar: "مراكش", en: "Marrakesh" },
+  Tanger: { ar: "طنجة", en: "Tangier" },
+  Agadir: { ar: "أكادير", en: "Agadir" },
+  Oujda: { ar: "وجدة", en: "Oujda" },
+  "Meknès": { ar: "مكناس", en: "Meknes" },
+};
+
 const CourtsPage = () => {
   const dict = getClientDictionary();
   const locale = (dict.language as "fr" | "ar" | "en") || "fr";
@@ -23,7 +35,7 @@ const CourtsPage = () => {
       if (selectedRegion !== "all" && court.region !== selectedRegion) return false;
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
-        const matchCity = court.city.toLowerCase().includes(q);
+        const matchCity = court.city.toLowerCase().includes(q) || (CITY_NAMES[court.city]?.ar ?? "").includes(q);
         const matchName =
           court.name.fr.toLowerCase().includes(q) ||
           court.name.ar.includes(q) ||
@@ -198,9 +210,9 @@ const CourtsPage = () => {
             {[...groupedByCity.entries()].map(([city, cityCourts]) => (
               <section key={city} className="space-y-3">
                 <div className="flex items-center gap-3">
-                  <h2 className="text-xl font-bold text-slate-900">📍 {city}</h2>
+                  <h2 className="text-xl font-bold text-slate-900">📍 {locale === "fr" ? city : CITY_NAMES[city]?.[locale] ?? city}</h2>
                   <span className="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">
-                    {cityCourts.length} {cityCourts.length === 1 ? "tribunal" : "tribunaux"}
+                    {cityCourts.length} {locale === "ar" ? (cityCourts.length === 1 ? "محكمة" : cityCourts.length === 2 ? "محكمتان" : "محاكم") : locale === "en" ? (cityCourts.length === 1 ? "court" : "courts") : cityCourts.length === 1 ? "tribunal" : "tribunaux"}
                   </span>
                   <span className="text-xs text-slate-400">
                     {getRegionLabel(cityCourts[0]?.region || "")}
