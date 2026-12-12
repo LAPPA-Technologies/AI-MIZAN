@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  GOVERNMENT, GOVERNMENT_APPOINTED, LAST_CHECKED, PARTIES, SOURCES, SPEAKER, TOTAL_SEATS,
+  GOVERNMENT, GOVERNMENT_APPOINTED, LAST_CHECKED, PARTIES, PHOTOS, SOURCES, SPEAKER, TOTAL_SEATS,
   hemicycle, type Member, type T3,
 } from "../lib/institutions";
 
@@ -67,6 +67,11 @@ const AVATAR = ["bg-emerald-600", "bg-sky-600", "bg-amber-600", "bg-rose-600", "
 function Avatar({ member, size }: { member: Member; size: "sm" | "lg" }) {
   const i = member.id.split("").reduce((a, c) => a + c.charCodeAt(0), 0) % AVATAR.length;
   const cls = size === "lg" ? "h-20 w-20 text-2xl" : "h-12 w-12 text-base";
+  const photo = PHOTOS[member.id];
+  if (photo) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={photo.src} alt="" loading="lazy" className={`${cls} shrink-0 rounded-full object-cover object-top bg-slate-100`} />;
+  }
   return (
     <span className={`${cls} ${AVATAR[i]} inline-flex shrink-0 items-center justify-center rounded-full font-bold text-white`} dir="ltr" aria-hidden>
       {initials(member.name.en)}
@@ -190,7 +195,7 @@ export default function InstitutionsView({ lang }: { lang: Lang }) {
       {/* Government */}
       <section className="space-y-4">
         <div className="space-y-1">
-          <h2 className="text-2xl font-bold text-slate-900">🇲🇦 {L.govTitle[lang]}</h2>
+          <h2 className="text-2xl font-bold text-slate-900">🏢 {L.govTitle[lang]}</h2>
           <p className="text-sm text-slate-600">{L.govSub[lang]}</p>
         </div>
 
@@ -263,7 +268,14 @@ export default function InstitutionsView({ lang }: { lang: Lang }) {
                 </div>
                 <p className="rounded-xl bg-slate-50 p-3 text-sm font-medium text-slate-800">{person.role[lang]}</p>
                 <div className="text-sm text-slate-600">{L.appointed[lang]}: <span className="font-semibold">{fmtDate(GOVERNMENT_APPOINTED, lang)}</span></div>
-                <p className="text-xs text-slate-400">{L.noPhoto[lang]}</p>
+                {PHOTOS[person.id] ? (
+                  <p className="text-[11px] text-slate-400" dir="ltr">
+                    Photo: {PHOTOS[person.id].author} ·{" "}
+                    <a href={PHOTOS[person.id].page} target="_blank" rel="noopener noreferrer" className="underline">{PHOTOS[person.id].license}</a>, Wikimedia Commons
+                  </p>
+                ) : (
+                  <p className="text-xs text-slate-400">{L.noPhoto[lang]}</p>
+                )}
                 <div className="flex gap-3 text-xs">
                   <a href={SOURCES.governmentAr} target="_blank" rel="noopener noreferrer" className="text-green-700 underline">{L.source[lang]} (AR)</a>
                   <a href={SOURCES.governmentEn} target="_blank" rel="noopener noreferrer" className="text-green-700 underline">{L.source[lang]} (EN)</a>

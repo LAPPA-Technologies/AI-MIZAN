@@ -104,6 +104,28 @@ export const GOVERNMENT: Member[] = [
   m("errachidi", "delegate", "عبد الجبار الرشيدي", "Abdeljabbar Errachidi", "الوزير المنتدب لدى وزير السياحة والصناعة التقليدية والاقتصاد التضامني، المكلف بالصناعة التقليدية والاقتصاد التضامني", "Ministre délégué chargé de l'Artisanat et de l'Économie solidaire", "Minister Delegate for Handicrafts and Solidarity Economy"),
 ];
 
+// Freely licensed photos from Wikimedia Commons (checked 12 Dec 2026), copied to
+// public/people so pages don't depend on another site. Shown with
+// author and licence. Anyone without one shows initials. Remove an entry to fall
+// back to initials if a photo becomes a problem.
+export interface Photo { src: string; author: string; license: string; page: string }
+
+export const PHOTOS: Record<string, Photo> = {
+  mansouri: { src: "/people/mansouri.jpg", author: "Maxim Blinov/RIA Novosti", license: "CC BY-SA 3.0", page: "https://commons.wikimedia.org/wiki/File:Fatima_Ezzahra_El_Mansouri_Moscow_2026.jpg" },
+  laftit: { src: "/people/laftit.jpg", author: "Ministerie van Buitenlandse Zaken", license: "CC BY-SA 2.0", page: "https://commons.wikimedia.org/wiki/File:Abdelouafi_Laftit_2.jpg" },
+  bourita: { src: "/people/bourita.jpg", author: "U.S. Department of State from United States", license: "Public domain", page: "https://commons.wikimedia.org/wiki/File:Secretary_Blinken_Meets_with_Moroccan_Foreign_Minister_(54035926203)_(cropped).jpg" },
+  lekjaa: { src: "/people/lekjaa.jpg", author: "Amsttu", license: "CC BY-SA 4.0", page: "https://commons.wikimedia.org/wiki/File:Fouzi_Lekjaa_(cropped).jpg" },
+  baraka: { src: "/people/baraka.jpg", author: "World Economic Forum from Cologny, Switzerland", license: "CC BY-SA 2.0", page: "https://commons.wikimedia.org/wiki/File:Nizar_Baraka_-_World_Economic_Forum_on_the_Middle_East,_North_Africa_and_Eurasia_2012.jpg" },
+  mezzour: { src: "/people/mezzour.jpg", author: "World Trade Organization", license: "CC BY-SA 2.0", page: "https://commons.wikimedia.org/wiki/File:China_Round_Table-_Day_2,_Signing_of_MoU,_25_February_2024_Ryad_Mezzour_(cropped).jpg" },
+  bensaid: { src: "/people/bensaid.jpg", author: "U.S. Embassy Jerusalem", license: "CC BY 2.0", page: "https://commons.wikimedia.org/wiki/File:Mehdi_Bensa%C3%AFd_(cropped).jpg" },
+  kayouh: { src: "/people/kayouh.jpg", author: "Senado Federal", license: "CC BY 2.0", page: "https://commons.wikimedia.org/wiki/File:Abdessamad_Kayouh_2018_(cropped).jpg" },
+  hejira: { src: "/people/hejira.jpg", author: "Diario de Madrid", license: "CC BY 4.0", page: "https://commons.wikimedia.org/wiki/File:(Omar_Hejira)_Refugiados,_LGTBIfobia,_racismo_y_violencia_contra_la_infancia,_ejes_de_tercera_sesi%C3%B3n_del_Foro.jpg" },
+  saadi: { src: "/people/saadi.jpg", author: "Mohamed seffar andaloussi", license: "CC BY-SA 4.0", page: "https://commons.wikimedia.org/wiki/File:Fatima_saadi.jpg" },
+  benabdallah: { src: "/people/benabdallah.jpg", author: "Magharebia", license: "CC BY 2.0", page: "https://commons.wikimedia.org/wiki/File:Nabil_Benabdallah_2012_(cropped).jpg" },
+  afailal: { src: "/people/afailal.jpg", author: "Vice President's Secretariat", license: "GODL-India", page: "https://commons.wikimedia.org/wiki/File:Charafat_Afilal.jpg" },
+  loudyi: { src: "/people/loudyi.jpg", author: "Ministry of Defence", license: "GODL-India", page: "https://commons.wikimedia.org/wiki/File:Abdellatif_Loudiyi_2.JPG" },
+};
+
 // Seats on a half-circle: rows of seats around a centre, filled left to right.
 export function hemicycle(total: number, rows = 9, r0 = 120, r1 = 290) {
   const radii = Array.from({ length: rows }, (_, i) => r0 + ((r1 - r0) * i) / (rows - 1));
