@@ -88,10 +88,11 @@ export default function MobileNav({ labels }: MobileNavProps) {
       >
         {/* Drawer header */}
         <div className="flex items-center justify-between px-4 h-14 border-b border-slate-100 shrink-0">
-          <div className="flex items-center gap-2">
+          {/* The logo leads home, like the header logo */}
+          <Link href="/" onClick={() => setIsOpen(false)} className="flex items-center gap-2" dir="ltr">
             <img src="/ai-mizan-logo.png" alt="AI-Mizan" className="h-7 w-7 object-contain" />
             <span className="text-sm font-bold text-slate-900">AI-Mizan</span>
-          </div>
+          </Link>
           <div className="flex items-center gap-2">
             <LanguageDropdown />
             <button

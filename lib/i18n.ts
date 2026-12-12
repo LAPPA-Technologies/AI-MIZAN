@@ -1,4 +1,4 @@
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import {
   dictionaries,
   localeDateMap,
@@ -15,16 +15,9 @@ export const getLocale = async () => {
     return value as Locale;
   }
 
-  // Fallback to browser language detection
-  const headersList = await headers();
-  const acceptLanguage = headersList.get("accept-language");
-  if (acceptLanguage) {
-    const browserLang = acceptLanguage.split(",")[0].split("-")[0];
-    if (locales.includes(browserLang as Locale)) {
-      return browserLang as Locale;
-    }
-  }
-
+  // No saved choice: always start in Arabic, whatever the browser language
+  // (a French or English browser used to open the site in French or English).
+  // Visitors switch language with the language menu, which saves the cookie.
   return DEFAULT_LOCALE;
 };
 
