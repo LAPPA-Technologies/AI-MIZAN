@@ -205,7 +205,8 @@ export default function ReviewDesk(p: Props) {
 
           <textarea value={draft} onChange={(e) => setDrafts((d) => ({ ...d, [a.articleId]: e.target.value }))}
             readOnly={!canSave} dir={rtl ? "rtl" : "ltr"} spellCheck={false}
-            className={`min-h-0 flex-1 resize-none p-4 leading-9 outline-none ${rtl ? "font-arabic text-xl" : "text-base"} ${canSave ? "" : "bg-slate-50"}`} />
+            style={{ caretColor: "#dc2626" }}
+            className={`min-h-0 flex-1 cursor-text resize-none p-4 leading-9 outline-none focus:ring-2 focus:ring-inset focus:ring-blue-200 ${rtl ? "font-arabic text-xl" : "text-base"} ${canSave ? "" : "bg-slate-50"}`} />
 
           {panel !== "none" && (
             <div className="max-h-40 overflow-y-auto border-t border-slate-100 px-3 py-2 text-xs text-slate-600">
@@ -269,7 +270,7 @@ export default function ReviewDesk(p: Props) {
         {/* Official PDF */}
         <section className="min-h-0">
           {p.pdf
-            ? <PdfPane src={p.pdf.src} pageStart={a.pageStart ?? 1} pageEnd={a.pageEnd} pageCount={p.pdf.pageCount} officialUrl={p.pdf.officialUrl} />
+            ? <PdfPane src={p.pdf.src} pageStart={a.pageStart ?? 1} pageEnd={a.pageEnd} pageCount={p.pdf.pageCount} officialUrl={p.pdf.officialUrl} articleNumber={a.number} />
             : <p className="rounded-xl border border-slate-200 bg-white p-4 text-slate-500">Pas de PDF lié.</p>}
         </section>
       </div>

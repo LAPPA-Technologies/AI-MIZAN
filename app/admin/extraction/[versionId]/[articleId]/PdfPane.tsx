@@ -19,8 +19,35 @@ async function loadDoc(src: string) {
   return docs.get(src)!;
 }
 
-export default function PdfPane({ src, pageStart, pageEnd, pageCount, officialUrl }: {
+// Finds the line "المادة 7" / "الفصل 7" / "Article 7" on a page and returns
+// its top, in page units from the top. Lines are rebuilt from text pieces
+// that share a baseline; the number must match exactly (7 is not 17).
+type TextItem = { str: string; transform: number[]; height: number };
+function findHeading(items: TextItem[], number: string, pageHeight: number): { top: number; height: number } | null {
+  const lines = new Map<number, TextItem[]>();
+  for (const it of items) {
+    if (!it.str?.trim()) continue;
+    const y = Math.round(it.transform[5] / 3);
+    lines.set(y, [...(lines.get(y) ?? []), it]);
+  }
+  const word = /(المادة|الفصل|article|art\.)/i;
+  let best: { top: number; height: number } | null = null;
+  for (const its of lines.values()) {
+    const text = its.map((i) => i.str).join(" ");
+    if (text.replace(/\s+/g, "").length > 40 || !word.test(text)) continue;
+    const digits: string[] = text.match(/\d+(?:[.\-]\d+)?/g) ?? [];
+    if (!digits.includes(number)) continue;
+    const y = Math.max(...its.map((i) => i.transform[5]));
+    const h = Math.max(...its.map((i) => i.height || 12));
+    const top = pageHeight - y - h;
+    if (!best || top < best.top) best = { top, height: h * 1.6 };
+  }
+  return best;
+}
+
+export default function PdfPane({ src, pageStart, pageEnd, pageCount, officialUrl, articleNumber }: {
   src: string; pageStart: number; pageEnd: number | null; pageCount: number | null; officialUrl?: string | null;
+  articleNumber?: string;
 }) {
   const [page, setPage] = useState(pageStart);
   const [zoom, setZoom] = useState(1);
@@ -28,6 +55,7 @@ export default function PdfPane({ src, pageStart, pageEnd, pageCount, officialUr
   const [state, setState] = useState<"loading" | "ok" | "error">("loading");
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [mark, setMark] = useState<{ top: number; height: number } | null>(null);
   // The render in progress: a canvas takes one render at a time.
   const running = useRef<{ cancel: () => void; promise: Promise<void> } | null>(null);
 
@@ -56,13 +84,27 @@ export default function PdfPane({ src, pageStart, pageEnd, pageCount, officialUr
         running.current = t;
         await t.promise;
         if (running.current === t) running.current = null;
-        if (!cancelled) { setState("ok"); box.current?.scrollTo({ top: 0 }); }
+        if (cancelled) return;
+        setState("ok");
+        // On the article's first page, scroll to its heading and mark it.
+        let found: { top: number; height: number } | null = null;
+        if (articleNumber && page === pageStart) {
+          const content = await p.getTextContent();
+          const hit = findHeading(content.items as TextItem[], articleNumber, base.height);
+          if (hit) {
+            const k = vp.scale / ratio;
+            found = { top: c.offsetTop + hit.top * k - 4, height: hit.height * k + 8 };
+          }
+        }
+        if (cancelled) return;
+        setMark(found);
+        box.current?.scrollTo({ top: found ? Math.max(0, found.top - 24) : 0, behavior: "smooth" });
       } catch (e) {
         if (!cancelled && (e as Error)?.name !== "RenderingCancelledException") setState("error");
       }
     })();
     return () => { cancelled = true; };
-  }, [src, page, zoom]);
+  }, [src, page, zoom, articleNumber, pageStart]);
 
   const last = total || 9999;
   const go = (p: number) => setPage(Math.min(Math.max(1, p), last));
@@ -87,6 +129,9 @@ export default function PdfPane({ src, pageStart, pageEnd, pageCount, officialUr
       </div>
       <div ref={box} className="relative min-h-[60vh] flex-1 overflow-auto rounded-lg border border-slate-100 bg-slate-100">
         <canvas ref={canvas} dir="ltr" className="mx-auto block bg-white shadow" />
+        {mark && state === "ok" && (
+          <div className="pointer-events-none absolute inset-x-2 rounded border-2 border-amber-400 bg-amber-200/30" style={{ top: mark.top, height: mark.height }} />
+        )}
         {state === "loading" && <p className="absolute inset-x-0 top-4 text-center text-sm text-slate-500">Chargement du PDF…</p>}
         {state === "error" && <p className="absolute inset-x-0 top-4 text-center text-sm text-red-600">Le PDF n&apos;a pas pu être affiché. Utilisez « Ouvrir ».</p>}
       </div>
