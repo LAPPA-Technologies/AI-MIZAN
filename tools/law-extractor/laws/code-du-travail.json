@@ -1,0 +1,72 @@
+{
+  "slug": "code-du-travail",
+  "legacyCode": "labor_code",
+  "kind": "code",
+  "number": "65-99",
+  "titleAr": "مدونة الشغل",
+  "titleFr": "Code du travail",
+  "titleEn": "Labour Code",
+  "domain": "travail",
+  "dahirRef": "Dahir n° 1-03-194 du 14 rejeb 1424 (11 septembre 2003)",
+  "boRef": "BO n° 5210 du 6 mai 2004",
+  "version": {
+    "label": "consolide-2026-07-16",
+    "effectiveFrom": "2004-06-08",
+    "consolidatedTo": "2026-07-16",
+    "checkedLatestOn": "2026-12-12",
+    "amendedBy": "Dernière modification : loi n° 032.26 (dahir n° 1.26.27 du 3 juillet 2026), selon la page 2 du PDF officiel"
+  },
+  "expectedArticles": 589,
+  "sources": {
+    "ar": {
+      "file": "data/Moroccan_Laws_PDF/arabic/Labor_Code/labor_code_ar_consolide-2026-07-16.pdf",
+      "officialUrl": "https://adala.justice.gov.ma/api/uploads/2026/07/28/%D8%B8%D9%87%D9%8A%D8%B1%20%D8%B4%D8%B1%D9%8A%D9%81%20%D8%B1%D9%82%D9%85%201.03.194%20%D8%A8%D8%AA%D9%86%D9%81%D9%8A%D8%B0%20%D8%A7%D9%84%D9%82%D8%A7%D9%86%D9%88%D9%86%20%D8%B1%D9%82%D9%85%2065.99%20%D8%A7%D9%84%D9%85%D8%AA%D8%B9%D9%84%D9%82%20%D8%A8%D9%85%D8%AF%D9%88%D9%86%D8%A9%20%D8%A7%D9%84%D8%B4%D8%BA%D9%84%20-1785240385771.pdf",
+      "kind": "consolidated",
+      "title": "مدونة الشغل (صيغة محينة بتاريخ 16 يوليو 2026)",
+      "startPage": 9,
+      "articleWords": [
+        "المادة"
+      ],
+      "structure": [
+        [
+          "book",
+          [
+            "الكتاب",
+            "كتاب"
+          ]
+        ],
+        [
+          "part",
+          [
+            "القسم",
+            "قسم"
+          ]
+        ],
+        [
+          "title",
+          [
+            "الباب",
+            "باب"
+          ]
+        ],
+        [
+          "chapter",
+          [
+            "الفصل",
+            "فصل"
+          ]
+        ],
+        [
+          "section",
+          [
+            "الفرع",
+            "فرع"
+          ]
+        ]
+      ],
+      "note": "PyMuPDF returns this PDF's letters out of order; pypdf keeps them in reading order, so this law uses \"reader\": \"pypdf\".",
+      "reader": "pypdf",
+      "footnoteDigits": true
+    }
+  }
+}

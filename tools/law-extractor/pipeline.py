@@ -261,6 +261,34 @@ def read_pages(pdf_path: Path, lang: str) -> tuple[list[tuple[int, str]], dict]:
     return lines, meta
 
 
+def read_pages_pypdf(pdf_path: Path, lang: str) -> tuple[list[tuple[int, str]], dict]:
+    """Same output as read_pages, but reads the text layer with pypdf. Some
+    PDFs (labour code 2026) give PyMuPDF their glyphs in a scrambled order
+    while pypdf keeps letters in reading order. Chosen per law with
+    "reader": "pypdf" in its config."""
+    from pypdf import PdfReader  # optional: only laws that ask for it need pypdf
+
+    data = pdf_path.read_bytes()
+    reader = PdfReader(pdf_path)
+    norm = normalize_ar if lang == "ar" else normalize_fr
+    lines: list[tuple[int, str]] = []
+    text_pages = 0
+    for i, page in enumerate(reader.pages):
+        raw = page.extract_text() or ""
+        page_lines = [norm(re.sub(r"\s+", " ", l).strip()) for l in raw.splitlines()]
+        page_lines = [l for l in page_lines if l]
+        if sum(len(l) for l in page_lines) > 80:
+            text_pages += 1
+        lines.extend((i + 1, l) for l in page_lines)
+    meta = {
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "pageCount": len(reader.pages),
+        "textPages": text_pages,
+        "isScanned": text_pages < len(reader.pages) * 0.8,
+    }
+    return lines, meta
+
+
 def drop_running_lines(lines: list[tuple[int, str]], page_count: int) -> list[tuple[int, str]]:
     """Remove running headers/footers: short lines repeated on many pages."""
     per_page = Counter()
@@ -292,7 +320,7 @@ def extract(slug: str, lang: str) -> dict:
     cfg = json.loads((LAWS_DIR / f"{slug}.json").read_text(encoding="utf-8"))
     src = cfg["sources"][lang]
     pdf_path = ROOT / src["file"]
-    lines, meta = read_pages(pdf_path, lang)
+    lines, meta = (read_pages_pypdf if src.get("reader") == "pypdf" else read_pages)(pdf_path, lang)
     lines = heal_split_headers(lines, src["articleWords"], lang)
     lines = drop_running_lines(lines, meta["pageCount"])
     lines = [(p, s) for p, s in lines if p >= src.get("startPage", 1)]
@@ -318,6 +346,14 @@ def extract(slug: str, lang: str) -> dict:
         m = hdr.match(s)
         if m:
             number, nsort, ssort = parse_header(m, lang)
+            # Footnote numbers glued to the article number: "المادة 19314" is
+            # article 193 with footnote 14. Only when the config asks for it,
+            # and only when the glued number starts with the expected next one.
+            prev = articles[-1] if articles else None  # cur is None right after a heading
+            if src.get("footnoteDigits") and prev is not None and ssort == 0:
+                nxt = str(prev["numberSort"] + 1)
+                if nsort != prev["numberSort"] + 1 and str(nsort).startswith(nxt) and 0 < len(str(nsort)) - len(nxt) <= 2:
+                    number, nsort = nxt, int(nxt)
             # "... مع مراعاة أحكام" / "المادة 317" / "بعده." : a reference that
             # happens to start a line. The sentence before it is unfinished
             # and the number is not the next one, so it stays in the body.
@@ -645,6 +681,7 @@ def main() -> None:
     ex.add_argument("--lang", required=True, choices=["ar", "fr"])
     ex.add_argument("--ai", action="store_true", help="Arabic only: guarded AI repair of letter order and spaces")
     ex.add_argument("--ai-limit", type=int, help="repair only the first N articles (for testing)")
+    ex.add_argument("--force", action="store_true", help="overwrite an existing draft (it may hold paid AI repairs)")
     rp = sub.add_parser("repair", help="continue the letter repair on an existing Arabic draft")
     rp.add_argument("draft", type=Path)
     rp.add_argument("--ai", action="store_true", help="also send articles the AI has not seen yet")
@@ -679,6 +716,10 @@ def main() -> None:
                 ai_repair(result, limit=args.ai_limit, model=args.model, budget=args.budget)
             learned_repair(result)
         out = OUT_DIR / args.slug / result["version"]["label"] / f"{args.lang}.json"
+        if out.exists() and not args.force:
+            # A draft may hold paid AI repairs: never replace it silently.
+            out = out.with_name(f"{args.lang}.new.json")
+            print(f"A draft already exists: writing {out.name} instead (use --force to overwrite).")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
 

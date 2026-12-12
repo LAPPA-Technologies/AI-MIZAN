@@ -1,0 +1,66 @@
+{
+  "slug": "code-penal",
+  "legacyCode": "penal_code",
+  "kind": "code",
+  "number": "Dahir 1-59-413",
+  "titleAr": "مجموعة القانون الجنائي",
+  "titleFr": "Code pénal",
+  "titleEn": "Penal Code",
+  "domain": "penal",
+  "dahirRef": null,
+  "boRef": null,
+  "version": {
+    "label": "consolide-2024-08-22",
+    "effectiveFrom": null,
+    "consolidatedTo": "2024-08-22",
+    "checkedLatestOn": "2026-12-12",
+    "amendedBy": "To fill in from the official PDF's notes before review"
+  },
+  "expectedArticles": 612,
+  "sources": {
+    "ar": {
+      "file": "data/Moroccan_Laws_PDF/arabic/Penal_Code/penal_ar_2025-03.pdf",
+      "officialUrl": "https://adala.justice.gov.ma/api/uploads/2025/03/14/%D8%B8%D9%80%D9%87%D9%8A%D8%B1%20%D8%B4%D9%80%D8%B1%D9%8A%D9%81%20%D8%B1%D9%82%D9%85%201.59.413%20%D8%A8%D8%A7%D9%84%D9%85%D8%B5%D8%A7%D8%AF%D9%82%D8%A9%20%D8%B9%D9%84%D9%89%20%D9%85%D8%AC%D9%85%D9%88%D8%B9%D8%A9%20%D8%A7%D9%84%D9%82%D8%A7%D9%86%D9%88%D9%86%20%D8%A7%D9%84%D8%AC%D9%86%D8%A7%D8%A6%D9%8A-1741952873602.pdf",
+      "kind": "consolidated",
+      "title": "مجموعة القانون الجنائي (صيغة محينة بتاريخ 22 غشت 2024)",
+      "startPage": 7,
+      "articleWords": [
+        "الفصل"
+      ],
+      "structure": [
+        [
+          "book",
+          [
+            "الكتاب",
+            "كتاب"
+          ]
+        ],
+        [
+          "part",
+          [
+            "القسم",
+            "قسم",
+            "الجزء",
+            "جزء"
+          ]
+        ],
+        [
+          "title",
+          [
+            "الباب",
+            "باب"
+          ]
+        ],
+        [
+          "section",
+          [
+            "الفرع",
+            "فرع"
+          ]
+        ]
+      ],
+      "reader": "pypdf",
+      "footnoteDigits": true
+    }
+  }
+}
