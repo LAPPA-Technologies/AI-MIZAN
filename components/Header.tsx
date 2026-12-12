@@ -25,6 +25,7 @@ const Header = ({ labels }: HeaderProps) => {
     { href: "/laws", label: labels.navLaws },
     { href: "/guides", label: labels.navGuides },
     { href: "/services", label: labels.navServices || "Services" },
+    { href: "/parlement", label: labels.navInstitutions || "Parliament" },
     { href: "/updates", label: labels.navUpdates },
     { href: "/about", label: labels.navAbout },
   ];

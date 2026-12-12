@@ -278,6 +278,7 @@ export const dictionaries: Record<Locale, Record<string, string>> = {
     guidesComingSoon: "Interactive step-by-step guides are coming in a future update. Browse the law library for now.",
     // Services & new sections
     navServices: "Services",
+    navInstitutions: "Parliament",
     servicesTitle: "Legal Services",
     servicesHeading: "Legal Services",
     servicesSubtitle: "Courts, lawyers, legal resources, and essential contacts for navigating Moroccan law.",
@@ -679,6 +680,7 @@ export const dictionaries: Record<Locale, Record<string, string>> = {
     sourceLabel: "Source",
     guidesComingSoon: "Les guides interactifs arrivent bientôt. Consultez la bibliothèque des lois en attendant.",
     navServices: "Services",
+    navInstitutions: "Parlement",
     servicesTitle: "Services Juridiques",
     servicesHeading: "Services Juridiques",
     servicesSubtitle: "Tribunaux, avocats, ressources juridiques et contacts essentiels pour le droit marocain.",
@@ -1076,6 +1078,7 @@ export const dictionaries: Record<Locale, Record<string, string>> = {
     sourceLabel: "المصدر",
     guidesComingSoon: "الأدلة التفاعلية قادمة قريبا. تصفح مكتبة القوانين حاليا.",
     navServices: "الخدمات",
+    navInstitutions: "البرلمان",
     servicesTitle: "الخدمات القانونية",
     servicesHeading: "الخدمات القانونية",
     servicesSubtitle: "المحاكم والمحامون والموارد القانونية وجهات الاتصال الأساسية للتنقل في القانون المغربي.",
