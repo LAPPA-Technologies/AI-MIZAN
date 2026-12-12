@@ -1,0 +1,71 @@
+{
+  "slug": "code-de-commerce",
+  "legacyCode": "commerce_code",
+  "kind": "code",
+  "number": "15-95",
+  "titleAr": "مدونة التجارة",
+  "titleFr": "Code de commerce",
+  "titleEn": "Commercial Code",
+  "domain": "commerce",
+  "dahirRef": null,
+  "boRef": null,
+  "version": {
+    "label": "consolide-2026-01-29",
+    "effectiveFrom": null,
+    "consolidatedTo": "2026-01-29",
+    "checkedLatestOn": "2026-12-12",
+    "amendedBy": "To fill in from the official PDF's notes before review"
+  },
+  "expectedArticles": 734,
+  "sources": {
+    "ar": {
+      "file": "data/Moroccan_Laws_PDF/arabic/Commerce_Code/commerce_ar_2026-05.pdf",
+      "officialUrl": "https://adala.justice.gov.ma/api/uploads/2026/05/25/%D8%B8%D9%80%D9%80%D9%87%D9%80%D9%80%D9%8A%D9%80%D9%80%D8%B1%20%D8%B4%D9%80%D9%80%D8%B1%D9%8A%D9%80%D9%80%D9%81%20%D8%B1%D9%82%D9%80%D9%80%D9%85%201.96.83%20%D8%A8%D8%AA%D9%86%D9%81%D9%8A%D8%B0%20%D8%A7%D9%84%D9%82%D8%A7%D9%86%D9%88%D9%86%20%D8%B1%D9%82%D9%85%2015.95-1779718527894.pdf",
+      "kind": "consolidated",
+      "title": "مدونة التجارة (صيغة محينة بتاريخ 29 يناير 2026)",
+      "startPage": 5,
+      "articleWords": [
+        "المادة"
+      ],
+      "structure": [
+        [
+          "book",
+          [
+            "الكتاب",
+            "كتاب"
+          ]
+        ],
+        [
+          "part",
+          [
+            "القسم",
+            "قسم"
+          ]
+        ],
+        [
+          "title",
+          [
+            "الباب",
+            "باب"
+          ]
+        ],
+        [
+          "chapter",
+          [
+            "الفصل",
+            "فصل"
+          ]
+        ],
+        [
+          "section",
+          [
+            "الفرع",
+            "فرع"
+          ]
+        ]
+      ],
+      "reader": "pypdf",
+      "footnoteDigits": true
+    }
+  }
+}
