@@ -38,6 +38,18 @@ const S: Record<string, T> = {
   navSerious: ["الجنح الخطيرة", "Délits graves", "Serious offences"],
   navTicket: ["بعد مخالفة", "Après une amende", "After a ticket"],
   navAccident: ["بعد حادثة", "Après un accident", "After an accident"],
+  navSchools: ["مدارس تعليم السياقة", "Auto-écoles", "Driving schools"],
+  schoolsSoon: ["قريبا", "Bientôt", "Coming soon"],
+  schoolsBody: [
+    "دليل لمدارس تعليم السياقة حسب المدينة: العنوان، الهاتف، وأنواع الرخص. نعمل عليه حاليا.",
+    "Un annuaire des auto-écoles par ville : adresse, téléphone et catégories de permis. Il est en préparation.",
+    "A directory of driving schools by city: address, phone and licence categories. We are working on it.",
+  ],
+  schoolsTip: [
+    "في انتظار ذلك: اطلب من المدرسة أن تريك رخصة الاستغلال الخاصة بها، واتفق كتابيا على الثمن وعدد الحصص قبل الأداء.",
+    "En attendant : demandez à l'auto-école son autorisation d'exploitation, et mettez le prix et le nombre de séances par écrit avant de payer.",
+    "Meanwhile: ask the school to show its operating licence, and get the price and number of lessons in writing before paying.",
+  ],
   notInLaw: ["ليس في مدونة السير", "Hors Code de la route", "Not in the Road Code"],
   source: ["المصدر", "Source", "Source"],
 };
@@ -321,6 +333,7 @@ export default async function DrivingPage() {
     ["delits", S.navSerious],
     ["apres-amende", S.navTicket],
     ["accident", S.navAccident],
+    ["auto-ecoles", S.navSchools],
   ];
 
   return (
@@ -513,6 +526,16 @@ export default async function DrivingPage() {
             <Link href="/services#contacts" className="inline-flex text-sm font-semibold text-green-700 hover:underline">
               {["كل أرقام الطوارئ ←", "Tous les numéros d'urgence →", "All emergency numbers →"][i]}
             </Link>
+          </section>
+
+          {/* Driving schools: placeholder for the coming directory */}
+          <section className="space-y-4">
+            <SectionTitle id="auto-ecoles" icon="🏫">{S.navSchools[i]}</SectionTitle>
+            <div className="rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50 p-5 space-y-2">
+              <span className="inline-flex rounded-full bg-amber-200 px-2.5 py-0.5 text-xs font-bold text-amber-800">{S.schoolsSoon[i]}</span>
+              <p className="text-sm leading-relaxed text-slate-700">{S.schoolsBody[i]}</p>
+              <p className="text-xs leading-relaxed text-slate-600">💡 {S.schoolsTip[i]}</p>
+            </div>
           </section>
 
           {/* Source and disclaimer */}
