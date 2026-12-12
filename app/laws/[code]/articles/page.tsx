@@ -5,6 +5,9 @@ import { getDictionary, getLocale } from "../../../../lib/i18n";
 import { getLawMetadata } from "../../../../lib/lawMetadata";
 import ArticlesLanguageSelector from "./ArticlesLanguageSelector";
 import { NONE, compareArticleNumbers, sectionFilter } from "../../../../lib/lawSections";
+import UncheckedLawNotice from "../../../../components/UncheckedLawNotice";
+import { hiddenText, keepSafe } from "../../../../lib/lawSafety";
+import { uiLang } from "../../../../lib/lawV2";
 
 type Props = {
   params: Promise<{ code: string }>;
@@ -51,7 +54,8 @@ const ArticlesPage = async ({ params, searchParams }: Props) => {
     ...(articleNumber ? { articleNumber } : {}),
     ...(query ? { text: { contains: query, mode: "insensitive" as const } } : {}),
   };
-  const articles = (await prisma.lawArticle.findMany({ where, take: inSection || query ? 500 : 2000 }))
+  const hidden = hiddenText(code, selectedLang);
+  const articles = keepSafe(hidden ? [] : await prisma.lawArticle.findMany({ where, take: inSection || query ? 500 : 2000 }), code)
     .sort((a, b) => compareArticleNumbers(a.articleNumber, b.articleNumber))
     .slice(0, inSection ? 500 : 50);
   const chapterLabel = chapter === NONE ? dict.generalProvisions : chapter;
@@ -94,6 +98,8 @@ const ArticlesPage = async ({ params, searchParams }: Props) => {
             </div>
           </div>
         </div>
+
+        <UncheckedLawNotice code={code} language={selectedLang} ui={uiLang(locale)} />
 
         {/* Search / Filter Form */}
         <form className="surface">

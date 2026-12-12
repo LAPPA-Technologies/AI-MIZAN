@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "../../../lib/prisma";
+import { keepSafe } from "../../../lib/lawSafety";
 
 const FALLBACK_LANG_ORDER = ["fr", "ar"] as const;
 export const runtime = "nodejs";
@@ -46,13 +47,13 @@ export async function POST(request: Request) {
 
     const results = await Promise.all(
       Array.from(unique.values()).map(async ({ code, articleNumber }) => {
-        const articles = await prisma.lawArticle.findMany({
+        const articles = keepSafe(await prisma.lawArticle.findMany({
           where: {
             code,
             articleNumber,
             language: { in: priority }
           }
-        });
+        }), code);
 
         if (!articles.length) {
           return {

@@ -8,6 +8,8 @@ import { outdatedCodes, officialPdfUrl, catalogueLabels } from "../../../../lib/
 import { NONE, compareArticleNumbers, sectionFilter, sectionHref } from "../../../../lib/lawSections";
 import { getV2Law } from "../../../../lib/lawV2";
 import V2Section from "./V2Section";
+import UncheckedLawNotice from "../../../../components/UncheckedLawNotice";
+import { hiddenText, keepSafe } from "../../../../lib/lawSafety";
 
 // Reading view: one section of a law (book / title / chapter), every article in
 // full and in order, with links to the previous and next section.
@@ -44,10 +46,11 @@ const SectionPage = async ({ params, searchParams }: Props) => {
   }
 
   // All sections of this law, ordered by their first article.
-  const rows: Row[] = await prisma.lawArticle.findMany({
+  if (hiddenText(code, lang)) notFound();
+  const rows: Row[] = keepSafe(await prisma.lawArticle.findMany({
     where: { code, language: lang },
     select: { book: true, title: true, chapter: true, articleNumber: true },
-  });
+  }), code);
   if (rows.length === 0) notFound();
   rows.sort((a, b) => compareArticleNumbers(a.articleNumber, b.articleNumber));
   const order: Row[] = [];
@@ -63,7 +66,7 @@ const SectionPage = async ({ params, searchParams }: Props) => {
     ...(sectionFilter(sp.title) !== undefined ? { title: sectionFilter(sp.title) } : {}),
     ...(sectionFilter(sp.chapter) !== undefined ? { chapter: sectionFilter(sp.chapter) } : {}),
   };
-  const articles = (await prisma.lawArticle.findMany({ where }))
+  const articles = keepSafe(await prisma.lawArticle.findMany({ where }), code)
     .sort((a, b) => compareArticleNumbers(a.articleNumber, b.articleNumber));
   if (articles.length === 0) notFound();
 
@@ -94,6 +97,8 @@ const SectionPage = async ({ params, searchParams }: Props) => {
           <h1 className="text-2xl font-bold text-slate-900">{first.chapter ?? dict.generalProvisions}</h1>
           <p className="text-xs text-slate-500">{articles.length} {L10N.articlesCount[ui]}</p>
         </header>
+
+        <UncheckedLawNotice code={code} language={lang} ui={ui} />
 
         {outdated && (
           <div className="text-sm bg-amber-50 text-amber-800 border border-amber-200 rounded-lg px-3 py-2">

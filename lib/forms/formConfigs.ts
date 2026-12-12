@@ -884,16 +884,22 @@ export const documentFormConfigs: DocumentFormConfig[] = [
 ];
 
 /** Look up a config by slug */
+// Withdrawn templates. sale-contract is a real-estate sale: under art. 4 of law 39-08
+// (real rights code) such an act must be drawn up by a notary, adouls or a lawyer
+// admitted to the Court of Cassation, so a self-made contract would be void.
+const WITHDRAWN = new Set(["sale-contract"]);
+const available = () => documentFormConfigs.filter((c) => !WITHDRAWN.has(c.slug));
+
 export function getDocumentFormConfig(slug: string): DocumentFormConfig | undefined {
-  return documentFormConfigs.find((c) => c.slug === slug);
+  return available().find((c) => c.slug === slug);
 }
 
 /** Get only fillable forms (Category A) */
 export function getFormConfigs(): DocumentFormConfig[] {
-  return documentFormConfigs.filter((c) => c.serviceType === "form");
+  return available().filter((c) => c.serviceType === "form");
 }
 
 /** Get only procedure guides (Category B) */
 export function getGuideConfigs(): DocumentFormConfig[] {
-  return documentFormConfigs.filter((c) => c.serviceType === "guide");
+  return available().filter((c) => c.serviceType === "guide");
 }
