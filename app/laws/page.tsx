@@ -4,7 +4,9 @@ import Footer from "../../components/Footer";
 import { prisma } from "../../lib/prisma";
 import { getDictionary, getLocale } from "../../lib/i18n";
 import { getLawName, getLawShortName, getLawMetadata } from "../../lib/lawMetadata";
-import { catalogueLabels, officialPdfUrl, outdatedCodes, plannedLaws } from "../../lib/lawCatalogue";
+import { catalogueLabels, officialPdfUrl, outdatedCodes, plannedLaws, type Domain } from "../../lib/lawCatalogue";
+
+const DOMAIN_ORDER: Domain[] = ["personal", "work", "property", "daily", "social", "justice", "rights", "business"];
 
 const codeIcons: Record<string, string> = {
   family_code: "👨‍👩‍👧‍👦",
@@ -160,27 +162,32 @@ const LawsPage = async () => {
             <h2 className="text-2xl font-bold text-slate-900">{catalogueLabels.comingTitle[L]}</h2>
             <p className="text-sm text-slate-600">{catalogueLabels.comingSubtitle[L]}</p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {plannedLaws.map((law) => (
-              <div key={law.slug} className="card flex flex-col gap-2 border-dashed">
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-sm font-bold text-slate-900 leading-snug">{law.name[L]}</h3>
-                  <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full shrink-0 font-semibold">
-                    {law.number}
-                  </span>
-                </div>
-                <p className="text-xs text-slate-500">{law.why[L]}</p>
-                <div className="flex flex-wrap gap-3 text-xs mt-auto pt-1">
-                  {law.pdfs.length === 0 && <span className="text-slate-400">{catalogueLabels.noPdfYet[L]}</span>}
-                  {law.pdfs.map((p) => (
-                    <a key={p.path} href={officialPdfUrl(p.path)} target="_blank" rel="noopener noreferrer" className="text-green-700 underline font-medium">
-                      {catalogueLabels.officialPdf[L]} · {p.lang.toUpperCase()}
-                    </a>
-                  ))}
-                </div>
+          {DOMAIN_ORDER.filter((domain) => plannedLaws.some((law) => law.domain === domain)).map((domain) => (
+            <section key={domain} className="space-y-2">
+              <h3 className="text-base font-bold text-slate-800">{catalogueLabels.domains[domain][L]}</h3>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {plannedLaws.filter((law) => law.domain === domain).map((law) => (
+                  <div key={law.slug} className="card flex flex-col gap-2 border-dashed">
+                    <div className="flex items-start justify-between gap-2">
+                      <h4 className="text-sm font-bold text-slate-900 leading-snug">{law.name[L]}</h4>
+                      <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full shrink-0 font-semibold">
+                        {law.number}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-500">{law.why[L]}</p>
+                    <div className="flex flex-wrap gap-3 text-xs mt-auto pt-1">
+                      {law.pdfs.length === 0 && <span className="text-slate-400">{catalogueLabels.noPdfYet[L]}</span>}
+                      {law.pdfs.map((p) => (
+                        <a key={p.path} href={officialPdfUrl(p.path)} target="_blank" rel="noopener noreferrer" className="text-green-700 underline font-medium">
+                          {catalogueLabels.officialPdf[L]} · {p.lang.toUpperCase()}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </section>
+          ))}
         </div>
       </div>
     </Container>
