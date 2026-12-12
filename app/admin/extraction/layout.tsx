@@ -8,7 +8,7 @@ export const metadata = {
 export default function ExtractionLayout({ children }: { children: ReactNode }) {
   return (
     <div dir="ltr" lang="fr" className="font-sans bg-slate-50 min-h-full">
-      <div className="mx-auto max-w-7xl px-4 py-6">{children}</div>
+      <div className="mx-auto max-w-[1700px] px-4 py-6">{children}</div>
     </div>
   );
 }

@@ -4,6 +4,8 @@ import { prisma } from "../../../../../lib/prisma";
 import { can, getReviewUser } from "../../../../../lib/reviewAuth";
 import { addComment, approveText, checkText, saveText, sendBack } from "../../actions";
 import { FLAG_LABEL, StatusBadge, TopBar } from "../../ui";
+import ArticleList, { type ListItem } from "./ArticleList";
+import PdfPane from "./PdfPane";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +42,18 @@ export default async function ArticleReviewPage({
     prisma.article.findFirst({ where: { versionId, position: { lt: article.position } }, orderBy: { position: "desc" } }),
     prisma.article.findFirst({ where: { versionId, position: { gt: article.position } }, orderBy: { position: "asc" } }),
   ]);
+  // Every article of the version, for the list on the left.
+  const all = await prisma.article.findMany({
+    where: { versionId }, orderBy: { position: "asc" },
+    select: { id: true, number: true, texts: { where: { language: t.language }, select: { status: true, flags: true, pageStart: true } } },
+  });
+  const items: ListItem[] = all.map((a) => {
+    const x = a.texts[0];
+    const fl = x?.flags as Flags;
+    return { id: a.id, number: a.number, status: x?.status ?? "EXTRACTED", page: x?.pageStart ?? null,
+      flagged: (fl?.checks?.length ?? 0) > 0 || (fl?.aiChanges?.length ?? 0) > 0 };
+  });
+
   const hrefOf = (id: string) => `/admin/extraction/${versionId}/${id}?lang=${t.language}`;
   // After an action, go to the next article that is waiting for this person.
   const waiting = can.approve(user.role) && !can.check(user.role)
@@ -54,7 +68,7 @@ export default async function ArticleReviewPage({
   const f = t.flags as Flags;
   const locked = article.version.status !== "DRAFT" && article.version.status !== "IN_REVIEW";
   const rtl = t.language === "ar";
-  const pdfSrc = t.sourceDocumentId ? `/api/admin/extraction/pdf/${t.sourceDocumentId}#page=${t.pageStart ?? 1}&view=FitH&navpanes=0` : null;
+  const pdfSrc = t.sourceDocumentId ? `/api/admin/extraction/pdf/${t.sourceDocumentId}` : null;
   const sameChecker = t.checkedById === user.id;
 
   return (
@@ -77,19 +91,14 @@ export default async function ArticleReviewPage({
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        {/* Official PDF */}
-        <div className="rounded-xl border border-slate-200 bg-white p-2">
-          <div className="mb-2 flex items-center justify-between px-2 text-sm text-slate-600">
-            <span>PDF officiel · page {t.pageStart}{t.pageEnd && t.pageEnd !== t.pageStart ? ` à ${t.pageEnd}` : ""}</span>
-            {t.sourceDocument?.officialUrl && <a className="text-green-700 underline" href={t.sourceDocument.officialUrl} target="_blank" rel="noreferrer">Ouvrir la source</a>}
-          </div>
-          {pdfSrc ? <iframe key={pdfSrc} src={pdfSrc} className="h-[75vh] w-full rounded-lg border border-slate-100" title="PDF officiel" />
-            : <p className="p-4 text-slate-500">Pas de PDF lié.</p>}
-        </div>
+      <div className="grid gap-4 lg:grid-cols-[170px_minmax(0,1fr)_minmax(0,1fr)]">
+        {/* Article list */}
+        <aside className="hidden lg:block lg:sticky lg:top-4 lg:h-[calc(100vh-2rem)]">
+          <ArticleList items={items} currentId={article.id} hrefBase={`/admin/extraction/${versionId}`} query={`?lang=${t.language}`} />
+        </aside>
 
         {/* Text and actions */}
-        <div className="space-y-4">
+        <div className="space-y-4 lg:order-none">
           {article.node && (
             <p className="text-sm text-slate-600" dir={rtl ? "rtl" : "ltr"}>{rtl ? article.node.headingAr : article.node.headingFr}</p>
           )}
@@ -116,7 +125,7 @@ export default async function ArticleReviewPage({
 
           <form action={saveText} className="space-y-2">
             <input type="hidden" name="id" value={t.id} />
-            <textarea name="text" defaultValue={t.text} dir={rtl ? "rtl" : "ltr"} rows={14}
+            <textarea name="text" defaultValue={t.text} dir={rtl ? "rtl" : "ltr"} rows={12}
               readOnly={locked || !can.edit(user.role) || t.status === "APPROVED"}
               className={`w-full rounded-lg border border-slate-300 bg-white p-3 leading-8 ${rtl ? "font-arabic text-lg" : "text-base"}`} />
             {!locked && can.edit(user.role) && t.status !== "APPROVED" && (
@@ -183,6 +192,14 @@ export default async function ArticleReviewPage({
             <summary className="cursor-pointer text-slate-700">Texte brut de l&apos;extraction</summary>
             <p className="mt-2 whitespace-pre-wrap text-slate-600" dir={rtl ? "rtl" : "ltr"}>{t.rawText}</p>
           </details>
+        </div>
+
+        {/* Official PDF, opened on the article's page */}
+        <div className="lg:sticky lg:top-4 lg:h-[calc(100vh-2rem)]">
+          {pdfSrc ? (
+            <PdfPane src={pdfSrc} pageStart={t.pageStart ?? 1} pageEnd={t.pageEnd} pageCount={t.sourceDocument?.pageCount ?? null}
+              officialUrl={t.sourceDocument?.officialUrl} />
+          ) : <p className="rounded-xl border border-slate-200 bg-white p-4 text-slate-500">Pas de PDF lié.</p>}
         </div>
       </div>
     </>
