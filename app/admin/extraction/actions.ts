@@ -307,3 +307,101 @@ export async function publish(form: FormData) {
   revalidatePath(`/laws/${code}`);
   redirect(`${BASE}/${versionId}?published=${written}&leftovers=${leftovers}`);
 }
+
+// ── Review desk (one-screen tool) ────────────────────────────────────────────
+// Same rules as the form actions above, but they return the updated text
+// instead of reloading the page, so the desk stays instant.
+
+export type DeskText = {
+  id: string; text: string; status: "EXTRACTED" | "CHECKED" | "APPROVED" | "SENT_BACK";
+  checkedById: string | null; checkedBy: string | null; approvedBy: string | null;
+  comments: { id: string; author: string; body: string; at: string; open: boolean }[];
+};
+export type DeskResult = { ok: true; text: DeskText } | { ok: false; error: string };
+
+async function deskText(id: string): Promise<DeskText> {
+  const t = await prisma.articleText.findUniqueOrThrow({
+    where: { id },
+    include: { checkedBy: true, approvedBy: true, comments: { include: { author: true }, orderBy: { createdAt: "asc" } } },
+  });
+  return {
+    id: t.id, text: t.text, status: t.status, checkedById: t.checkedById,
+    checkedBy: t.checkedBy?.name ?? null, approvedBy: t.approvedBy?.name ?? null,
+    comments: t.comments.map((c) => ({ id: c.id, author: c.author.name, body: c.body, at: c.createdAt.toISOString(), open: !c.resolvedAt })),
+  };
+}
+
+async function desk(run: () => Promise<string>): Promise<DeskResult> {
+  try {
+    const id = await run();
+    return { ok: true, text: await deskText(id) };
+  } catch (e) {
+    // A signed-out user is sent to the login page, as with the form actions.
+    if (String((e as { digest?: string })?.digest ?? "").startsWith("NEXT_REDIRECT")) throw e;
+    return { ok: false, error: e instanceof Error ? e.message : "Erreur" };
+  }
+}
+
+/** Save the text; with andCheck, also mark it verified (step 1). */
+export async function deskSave(id: string, text: string, andCheck: boolean) {
+  return desk(async () => {
+    const user = await requireUser();
+    if (!can.edit(user.role)) throw new Error("Action réservée à l'éditeur");
+    const t = await loadText(id);
+    if (t.status === "APPROVED") throw new Error("Texte déjà approuvé : le relecteur doit d'abord le renvoyer");
+    const clean = text.replace(/\r\n/g, "\n").trim();
+    if (!clean) throw new Error("Le texte est vide");
+    if (clean !== t.text) {
+      await prisma.articleText.update({
+        where: { id }, data: { text: clean, status: "EXTRACTED", checkedById: null, checkedAt: null },
+      });
+      await audit(user.id, "edit_text", "ArticleText", id, { text: t.text }, { text: clean });
+    }
+    if (andCheck) {
+      if (!can.check(user.role)) throw new Error("Action réservée à l'éditeur");
+      await doCheck(user.id, id);
+    }
+    return id;
+  });
+}
+
+/** Step 2: a different person approves the verified text. */
+export async function deskApprove(id: string) {
+  return desk(async () => {
+    const user = await requireUser();
+    if (!can.approve(user.role)) throw new Error("Action réservée au relecteur");
+    const t = await loadText(id);
+    if (t.status !== "CHECKED") throw new Error("Le texte doit d'abord être vérifié par l'éditeur");
+    if (t.checkedById === user.id) throw new Error("La même personne ne peut pas vérifier et approuver");
+    await prisma.articleText.update({
+      where: { id }, data: { status: "APPROVED", approvedById: user.id, approvedAt: new Date() },
+    });
+    await audit(user.id, "approve", "ArticleText", id, { status: t.status }, { status: "APPROVED" });
+    return id;
+  });
+}
+
+/** The reviewer found a problem: back to the editor, with a comment. */
+export async function deskSendBack(id: string, comment: string) {
+  return desk(async () => {
+    const user = await requireUser();
+    if (!can.approve(user.role)) throw new Error("Action réservée au relecteur");
+    const t = await loadText(id);
+    const body = comment.trim();
+    if (!body) throw new Error("Expliquez ce qui ne va pas");
+    await prisma.reviewComment.create({ data: { articleTextId: id, authorId: user.id, body } });
+    await prisma.articleText.update({ where: { id }, data: { status: "SENT_BACK", approvedById: null, approvedAt: null } });
+    await audit(user.id, "send_back", "ArticleText", id, { status: t.status }, { status: "SENT_BACK", comment: body });
+    return id;
+  });
+}
+
+export async function deskComment(id: string, comment: string) {
+  return desk(async () => {
+    const user = await requireUser();
+    await loadText(id);
+    const body = comment.trim();
+    if (body) await prisma.reviewComment.create({ data: { articleTextId: id, authorId: user.id, body } });
+    return id;
+  });
+}
