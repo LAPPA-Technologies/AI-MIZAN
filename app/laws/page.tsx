@@ -157,7 +157,7 @@ const LawsPage = async () => {
         </div>
 
         {/* Laws announced but not yet extracted and reviewed */}
-        <div className="space-y-4 pt-4">
+        <div id="bientot" className="space-y-4 pt-4 scroll-mt-24">
           <div className="space-y-1">
             <h2 className="text-2xl font-bold text-slate-900">{catalogueLabels.comingTitle[L]}</h2>
             <p className="text-sm text-slate-600">{catalogueLabels.comingSubtitle[L]}</p>
