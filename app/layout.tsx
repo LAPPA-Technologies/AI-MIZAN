@@ -3,6 +3,7 @@ import "./globals.css";
 import Header from "../components/Header";
 import { getDictionary, getLocale, getLocaleMeta } from "../lib/i18n";
 import { Analytics } from "@vercel/analytics/next";
+import AppInstall from "../components/AppInstall";
 
 export const metadata = {
   title: "AI-Mizan | Moroccan Law Engine",
@@ -15,6 +16,20 @@ export const metadata = {
     locale: "ar_MA",
     alternateLocale: ["fr_MA", "en_US"],
   },
+  applicationName: "AI-Mizan",
+  icons: {
+    icon: [
+      { url: "/icons/favicon-48.png", sizes: "48x48", type: "image/png" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
+  },
+  appleWebApp: {
+    capable: true,
+    title: "AI-Mizan",
+    statusBarStyle: "default",
+  },
+  formatDetection: { telephone: false },
 };
 
 const RootLayout = async ({ children }: { children: ReactNode }) => {
@@ -26,7 +41,7 @@ const RootLayout = async ({ children }: { children: ReactNode }) => {
     <html lang={lang} dir={dir}>
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#16a34a" />
+        <meta name="theme-color" content="#ffffff" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
@@ -40,6 +55,7 @@ const RootLayout = async ({ children }: { children: ReactNode }) => {
           {children}
         </main>
         <Analytics />
+        <AppInstall />
       </body>
     </html>
   );
