@@ -81,7 +81,7 @@ export default function LegalSimulator({ slug, lang, dict, initial, texts }: Pro
               ) : (
                 <input
                   id={`f-${f.id}`} type="number" inputMode="decimal" min="0" step="any"
-                  value={values[f.id]} placeholder={f.placeholder}
+                  value={values[f.id]} placeholder={f.placeholder && `${t(["مثال:", "ex. :", "e.g."])} ${f.placeholder}`}
                   onChange={(e) => set(f.id, e.target.value)}
                   className="input-shell w-full"
                 />
