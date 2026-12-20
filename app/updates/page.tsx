@@ -2,13 +2,12 @@ import Link from "next/link";
 import Container from "../../components/Container";
 import Footer from "../../components/Footer";
 import { prisma } from "../../lib/prisma";
+import { cachedRead } from "../../lib/cachedRead";
 import { getDictionary, getLocale, localeDateMap } from "../../lib/i18n";
 import { keepSafe, notHiddenWhere } from "../../lib/lawSafety";
 
-const UpdatesPage = async () => {
-  const locale = await getLocale();
-  const dict = getDictionary(locale);
-  const updates = keepSafe(await prisma.lawArticle.findMany({
+const getLatest = cachedRead("latest-updates", async () => {
+  const rows = await prisma.lawArticle.findMany({
     where: notHiddenWhere,
     orderBy: { updatedAt: "desc" },
     take: 30,
@@ -22,7 +21,14 @@ const UpdatesPage = async () => {
       book: true,
       chapter: true,
     },
-  }));
+  });
+  return rows.map((r) => ({ ...r, updatedAt: r.updatedAt.toISOString() }));
+});
+
+const UpdatesPage = async () => {
+  const locale = await getLocale();
+  const dict = getDictionary(locale);
+  const updates = keepSafe(await getLatest());
 
   return (
     <>
@@ -49,7 +55,7 @@ const UpdatesPage = async () => {
                 </h2>
               </div>
               <span className="text-xs text-slate-500">
-                {dict.updatedLabel} {article.updatedAt.toLocaleDateString(localeDateMap[locale])}
+                {dict.updatedLabel} {new Date(article.updatedAt).toLocaleDateString(localeDateMap[locale])}
               </span>
             </div>
             {article.book && (

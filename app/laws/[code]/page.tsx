@@ -1,6 +1,6 @@
 ﻿import Link from "next/link";
 import Container from "../../../components/Container";
-import { prisma } from "../../../lib/prisma";
+import { getHierarchy, getLanguageCounts } from "../../../lib/lawReads";
 import { getDictionary, getLocale } from "../../../lib/i18n";
 import { getLawMetadata } from "../../../lib/lawMetadata";
 import LawsLanguageSelector from "./LawsLanguageSelector";
@@ -37,33 +37,11 @@ const LawChaptersPage = async ({
     );
   }
 
-  // Get language counts for this code
-  const languageCounts = await prisma.lawArticle.groupBy({
-    by: ['language'],
-    where: { code },
-    _count: { id: true }
-  });
-
-  // Get hierarchical structure: books -> titles -> chapters
-  const hierarchyRaw = hiddenText(code, selectedLang) ? [] : await prisma.lawArticle.findMany({
-    where: { 
-      code,
-      language: selectedLang
-    },
-    select: { 
-      book: true, 
-      bookOrder: true,
-      title: true, 
-      chapter: true,
-      articleNumber: true
-    },
-    orderBy: [
-      { bookOrder: "asc" },
-      { title: "asc" }, 
-      { chapter: "asc" },
-      { articleNumber: "asc" }
-    ]
-  });
+  // Languages of this code, and its structure: books -> titles -> chapters
+  const [languageCounts, hierarchyRaw] = await Promise.all([
+    getLanguageCounts(code),
+    hiddenText(code, selectedLang) ? [] : getHierarchy(code, selectedLang),
+  ]);
 
   const hierarchy = keepSafe(hierarchyRaw, code);
 

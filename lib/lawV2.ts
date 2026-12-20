@@ -2,32 +2,39 @@
 // articles / article_texts). A law that has a v2 version is shown from it:
 // clean text and structure taken from the official PDF, with its review state.
 import { prisma } from "./prisma";
+import { cachedRead } from "./cachedRead";
 
 export type V2Node = {
   id: string; parentId: string | null; level: string; heading: string; position: number;
   page: number | null; articleCount: number; firstArticle: string | null; lastArticle: string | null;
 };
 
-export async function getV2Law(code: string) {
-  const law = await prisma.law.findFirst({ where: { legacyCode: code } });
+export const getV2Law = cachedRead("v2-law", async (code: string) => {
+  const law = await prisma.law.findFirst({ where: { legacyCode: code }, select: { id: true, titleAr: true } });
   if (!law) return null;
   // The published version if there is one, else the newest version being reviewed.
+  const select = { id: true, status: true };
   const version =
-    (await prisma.lawVersion.findFirst({ where: { lawId: law.id, status: "PUBLISHED" } })) ??
+    (await prisma.lawVersion.findFirst({ where: { lawId: law.id, status: "PUBLISHED" }, select })) ??
     (await prisma.lawVersion.findFirst({
       where: { lawId: law.id, status: { in: ["DRAFT", "IN_REVIEW", "SIGNED_OFF"] } },
       orderBy: { createdAt: "desc" },
+      select,
     }));
   if (!version) return null;
-  const source = await prisma.sourceDocument.findFirst({ where: { versionId: version.id, language: "ar" } });
-  return { law, version, source, verified: version.status === "PUBLISHED" };
-}
-
-export async function getV2Tree(versionId: string): Promise<V2Node[]> {
-  const nodes = await prisma.structureNode.findMany({ where: { versionId }, orderBy: { position: "asc" } });
-  const arts = await prisma.article.findMany({
-    where: { versionId }, select: { nodeId: true, number: true, position: true }, orderBy: { position: "asc" },
+  const source = await prisma.sourceDocument.findFirst({
+    where: { versionId: version.id, language: "ar" }, select: { id: true, title: true, officialUrl: true },
   });
+  return { law, version, source, verified: version.status === "PUBLISHED" };
+});
+
+export const getV2Tree = cachedRead("v2-tree", async (versionId: string): Promise<V2Node[]> => {
+  const [nodes, arts] = await Promise.all([
+    prisma.structureNode.findMany({ where: { versionId }, orderBy: { position: "asc" } }),
+    prisma.article.findMany({
+      where: { versionId }, select: { nodeId: true, number: true, position: true }, orderBy: { position: "asc" },
+    }),
+  ]);
   const byNode = new Map<string, string[]>();
   for (const a of arts) if (a.nodeId) byNode.set(a.nodeId, [...(byNode.get(a.nodeId) ?? []), a.number]);
   return nodes.map((n) => {
@@ -37,12 +44,20 @@ export async function getV2Tree(versionId: string): Promise<V2Node[]> {
       page: n.page, articleCount: list.length, firstArticle: list[0] ?? null, lastArticle: list[list.length - 1] ?? null,
     };
   });
-}
+});
+
+/** Articles directly under one heading, with their Arabic text. */
+export const getV2NodeArticles = cachedRead("v2-node-articles", (versionId: string, nodeId: string) =>
+  prisma.article.findMany({
+    where: { versionId, nodeId },
+    orderBy: { position: "asc" },
+    select: { id: true, number: true, texts: { where: { language: "ar" }, select: { text: true, pageStart: true } } },
+  }));
 
 export type CitedArticle = { number: string; text: string; page: number | null };
 
 /** Arabic text of a range of articles, for showing the exact article a tool relied on. */
-export async function getV2ArticleRange(code: string, from: number, to: number) {
+export const getV2ArticleRange = cachedRead("v2-range", async (code: string, from: number, to: number) => {
   const v2 = await getV2Law(code);
   if (!v2) return null;
   const arts = await prisma.article.findMany({
@@ -56,7 +71,7 @@ export async function getV2ArticleRange(code: string, from: number, to: number) 
     if (t) articles[a.number] = { number: a.number, text: t.text, page: t.pageStart };
   }
   return { articles, officialUrl: v2.source?.officialUrl ?? null, verified: v2.verified };
-}
+});
 
 /** Show paragraph breaks: the extractor stores each article as one line. */
 export function paragraphs(text: string): string[] {
