@@ -54,7 +54,9 @@ export default async function HeritagePage() {
           <p className="text-xs text-slate-500 mt-0.5">
             {locale === "ar"
               ? "جدول الفرائض، أمثلة عملية، الأسئلة الشائعة"
-              : "Tableau des Farâ'id, exemples pratiques, FAQ"}
+              : locale === "fr"
+                ? "Tableau des Farâ'id, exemples pratiques, FAQ"
+                : "Table of shares, worked examples, FAQ"}
           </p>
         </div>
         <svg
