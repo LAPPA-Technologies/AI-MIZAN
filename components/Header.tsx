@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "./HoverLink";
 import { useEffect, useState } from "react";
 import LanguageDropdown from "./LanguageDropdown";
 import MobileNav from "./MobileNav";
@@ -41,7 +41,7 @@ const Header = ({ labels }: HeaderProps) => {
             dir="ltr"
           >
             <img
-              src="/ai-mizan-logo.png"
+              src="/logo-112.png"
               alt="Al-Mizan logo"
               className="h-9 w-9 object-contain"
             />
