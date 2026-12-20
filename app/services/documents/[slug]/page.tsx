@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { getClientDictionary } from "../../../../lib/i18nClient";
+import { useClientDictionary } from "../../../../lib/i18nClient";
 import { getDocumentFormConfig } from "../../../../lib/forms/formConfigs";
 import { categoryLabels, t as tr } from "../../../../lib/forms/translations";
 import { generateRefNumber } from "../../../../lib/forms/documentTemplates";
@@ -26,7 +26,7 @@ export default function DocumentFormPage() {
   const params = useParams();
   const slug = typeof params.slug === "string" ? params.slug : "";
 
-  const dict = getClientDictionary();
+  const dict = useClientDictionary();
   const locale = (dict.language as Locale) || "ar";
   const isRTL = locale === "ar";
 

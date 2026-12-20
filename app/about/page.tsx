@@ -1,6 +1,9 @@
 import { getDictionary, getLocale } from "../../lib/i18n";
 import Container from "../../components/Container";
 import Footer from "../../components/Footer";
+import { pageMetadata } from "../../lib/seo";
+
+export const generateMetadata = () => pageMetadata("/about");
 
 const AboutPage = async () => {
   const dict = getDictionary(await getLocale());

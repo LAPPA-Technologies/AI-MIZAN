@@ -5,6 +5,9 @@ import { prisma } from "../../lib/prisma";
 import { getDictionary, getLocale } from "../../lib/i18n";
 import { getLawName, getLawShortName, getLawMetadata } from "../../lib/lawMetadata";
 import { catalogueLabels, officialPdfUrl, outdatedCodes, plannedLaws, type Domain } from "../../lib/lawCatalogue";
+import { pageMetadata } from "../../lib/seo";
+
+export const generateMetadata = () => pageMetadata("/laws");
 
 const DOMAIN_ORDER: Domain[] = ["personal", "work", "property", "daily", "social", "justice", "rights", "business"];
 

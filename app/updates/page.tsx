@@ -1,9 +1,16 @@
 import Link from "next/link";
+import { buildMetadata } from "../../lib/seo";
 import Container from "../../components/Container";
 import Footer from "../../components/Footer";
 import { prisma } from "../../lib/prisma";
 import { getDictionary, getLocale, localeDateMap } from "../../lib/i18n";
 import { keepSafe, notHiddenWhere } from "../../lib/lawSafety";
+
+// Lists database edits, not legal news: kept out of search.
+export async function generateMetadata() {
+  const dict = getDictionary(await getLocale());
+  return buildMetadata({ path: "/updates", title: dict.updatesTitle, description: dict.updatesSubtitle, index: false });
+}
 
 const UpdatesPage = async () => {
   const locale = await getLocale();
