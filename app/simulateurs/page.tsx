@@ -23,7 +23,7 @@ const GROUPS: { title: Tri; cards: Card[] }[] = [
   {
     title: ["الشغل والأجر", "Travail et salaire", "Work and pay"],
     cards: [
-      fromSpec("salaire", ["المدونة العامة للضرائب، 2026", "CGI, taux 2026", "Tax Code, 2026 rates"]),
+      fromSpec("salaire", ["المدونة العامة للضرائب، 2026 و2027", "CGI, règles 2026 et 2027", "Tax Code, 2026 and 2027 rules"]),
       fromSpec("licenciement", ["مدونة الشغل، المواد 41–61", "Code du travail, art. 41–61", "Labour Code, arts. 41–61"]),
       fromSpec("conges", ["مدونة الشغل، المواد 231–242", "Code du travail, art. 231–242", "Labour Code, arts. 231–242"]),
       fromSpec("heures-supplementaires", ["مدونة الشغل، المواد 196–202", "Code du travail, art. 196–202", "Labour Code, arts. 196–202"]),
