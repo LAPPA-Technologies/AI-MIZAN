@@ -1,6 +1,7 @@
 // What each simulator asks, computes and cites. The page and the form are generic
 // (components/simulators/LegalSimulator.tsx); the rules live in ./rules.ts.
 import * as R from "./rules";
+import { moneyMark as dh, percentMark as pct } from "../units";
 import type { Ref, Tri } from "./sources";
 
 export type Field = {
@@ -32,9 +33,6 @@ export type Spec = {
   compute: (v: Record<string, string>) => Output;
 };
 
-export const dh = (n: number) =>
-  `${n.toLocaleString("fr-MA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DH`;
-const pct = (r: number) => `${(r * 100).toLocaleString("fr-MA", { maximumFractionDigits: 2 })}%`;
 const num = (v: string | undefined) => {
   const n = parseFloat((v ?? "").replace(",", "."));
   return Number.isFinite(n) ? n : NaN;
@@ -117,7 +115,7 @@ const salaire: Spec = {
         `This is below the full-time non-agricultural minimum wage (about ${dh(s.smigMonthly)} a month).`,
       ] });
     notes.push({ tone: "info", text: [
-      "تقدير لأجير في القطاع الخاص دون منح أو تعويضات معفاة أو تقاعد تكميلي (CIMR). الضريبة تحسب سنويا ثم تقسم على 12.",
+      "تقدير لأجير في القطاع الخاص دون منح أو تعويضات معفاة أو تقاعد تكميلي. الضريبة تحسب سنويا ثم تقسم على 12.",
       "Estimation pour un salarié du privé, sans primes, indemnités exonérées ni retraite complémentaire (CIMR). L'IR est calculé sur l'année puis divisé par 12.",
       "Estimate for a private-sector employee, without bonuses, exempt allowances or supplementary pension (CIMR). Tax is computed on the year, then divided by 12.",
     ] });

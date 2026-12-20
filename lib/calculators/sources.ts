@@ -2,8 +2,10 @@
 // their text (lib/calculators/legalTexts.ts); the others are listed here with a short
 // description and, where we have it, the official text.
 
+import { fillUnits } from "../units";
+
 export type Tri = [ar: string, fr: string, en: string];
-export const tr = (t: Tri, lang: string) => (lang === "ar" ? t[0] : lang === "fr" ? t[1] : t[2]);
+export const tr = (t: Tri, lang: string) => fillUnits(lang === "ar" ? t[0] : lang === "fr" ? t[1] : t[2], lang);
 
 export type SourceCode = "labor_code" | "law_07_03" | "cgi" | "lf_2027" | "decree_notice" | "decree_smig" | "land_registry" | "notary_fees" | "obligations_contracts" | "family_code";
 export type Ref = { code: SourceCode; n?: string };
@@ -66,7 +68,7 @@ export const STATIC_TEXTS: Record<string, { summary: Tri; textFr?: string }> = {
     "Loi de finances n° 50-25 (2026) : droit d'enregistrement supplémentaire de 2 % sur la part du prix non réglée par un moyen prévu à l'article 11-II (virement, chèque barré non endossable, effet de commerce, paiement électronique), lorsque le prix d'un immeuble dépasse 300 000 DH, pour les actes établis à compter du 1er juillet 2026. L'acte doit mentionner le mode et les références du paiement.",
     "Finance law n° 50-25 (2026): an extra 2% registration duty on the part of the price not paid by a means listed in art. 11-II (bank transfer, crossed non-endorsable cheque, bill of exchange, electronic payment), when the property price exceeds 300,000 DH, for deeds drawn up from 1 July 2026. The deed must state the payment method and references.",
   ] },
-  "cgi:ae": { summary: ["المقاول الذاتي: ضريبة نهائية 0,5% من رقم المعاملات (التجارة والصناعة والصناعة التقليدية) أو 1% (الخدمات)، في حدود 500.000 أو 200.000 درهم. في 2026، ما يفوق 80.000 درهم سنويا من الخدمات لنفس الزبون يخضع لحجز في المنبع بنسبة 30% (المادة 73-II-G-8°).", "Auto-entrepreneur : IR libératoire de 0,5 % du CA (commerce, industrie, artisanat) ou 1 % (services), dans la limite de 500 000 ou 200 000 DH. En 2026, au-delà de 80 000 DH par an de services pour un même client : retenue à la source de 30 % (art. 73-II-G-8°).", "Auto-entrepreneur: final tax of 0.5% of turnover (trade, industry, crafts) or 1% (services), within 500,000 or 200,000 DH. In 2026, services above 80,000 DH a year to one client: 30% withholding (art. 73-II-G-8°)."] },
+  "cgi:ae": { summary: ["المقاول الذاتي: ضريبة نهائية 0,5% من رقم المعاملات (التجارة والصناعة والصناعة التقليدية) أو 1% (الخدمات)، في حدود 500.000 أو 200.000 درهم. في 2026، ما يفوق 80.000 درهم سنويا من الخدمات لنفس الزبون يخضع لحجز في المنبع بنسبة 30% (المادة 73).", "Auto-entrepreneur : IR libératoire de 0,5 % du CA (commerce, industrie, artisanat) ou 1 % (services), dans la limite de 500 000 ou 200 000 DH. En 2026, au-delà de 80 000 DH par an de services pour un même client : retenue à la source de 30 % (art. 73-II-G-8°).", "Auto-entrepreneur: final tax of 0.5% of turnover (trade, industry, crafts) or 1% (services), within 500,000 or 200,000 DH. In 2026, services above 80,000 DH a year to one client: 30% withholding (art. 73-II-G-8°)."] },
   "decree_notice:": { summary: ["الأطر ومن في حكمهم: شهر (أقل من سنة)، شهران (من سنة إلى 5)، ثلاثة أشهر (أكثر من 5). المستخدمون والعمال: 8 أيام، شهر، شهران.", "Cadres et assimilés : 1 mois (< 1 an), 2 mois (1 à 5 ans), 3 mois (> 5 ans). Employés et ouvriers : 8 jours, 1 mois, 2 mois.", "Managers: 1 month (< 1 year), 2 months (1-5 years), 3 months (> 5 years). Employees and workers: 8 days, 1 month, 2 months."] },
   "decree_smig:": { summary: ["الحد الأدنى للأجر في النشاطات غير الفلاحية: 17,92 درهم للساعة ابتداء من 1 يناير 2026.", "SMIG (activités non agricoles) : 17,92 DH de l'heure à compter du 1er janvier 2026.", "Minimum wage (non-agricultural): 17.92 DH an hour from 1 January 2026."] },
   "notary_fees:": { summary: [

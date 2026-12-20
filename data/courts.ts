@@ -145,3 +145,15 @@ export function getCourtTypesMap() {
 }
 
 export default courts;
+
+// Arabic and English names for the cities above.
+export const CITY_NAMES: Record<string, { ar: string; en: string }> = {
+  Casablanca: { ar: "الدار البيضاء", en: "Casablanca" },
+  Rabat: { ar: "الرباط", en: "Rabat" },
+  "Fès": { ar: "فاس", en: "Fez" },
+  Marrakech: { ar: "مراكش", en: "Marrakesh" },
+  Tanger: { ar: "طنجة", en: "Tangier" },
+  Agadir: { ar: "أكادير", en: "Agadir" },
+  Oujda: { ar: "وجدة", en: "Oujda" },
+  "Meknès": { ar: "مكناس", en: "Meknes" },
+};

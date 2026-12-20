@@ -17,6 +17,7 @@ function formatDate(dateStr: string, locale: Locale): string {
   if (!dateStr) return "___________";
   try {
     const d = new Date(dateStr);
+    if (Number.isNaN(d.getTime())) return "___________"; // not filled in yet
     return d.toLocaleDateString(locale === "ar" ? "ar-MA" : locale === "fr" ? "fr-FR" : "en-US", {
       year: "numeric", month: "long", day: "numeric",
     });

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "../../../../../lib/prisma";
 import { getDictionary, getLocale } from "../../../../../lib/i18n";
+import { articleSourceLabel } from "../../../../../lib/lawLabels";
 import { getLawShortName } from "../../../../../lib/lawMetadata";
 import { makeArticleLinksClickable } from "../../../../../lib/articleLinks";
 import ArticleLanguageSelector from "./ArticleLanguageSelector";
@@ -94,7 +95,7 @@ const ArticleDetailPage = async ({ params, searchParams }: Props) => {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-8 md:py-10 space-y-8">
       {/* ── Breadcrumb ── */}
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
+      <nav aria-label={dict.breadcrumbLabel} className="flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
         <Link href="/laws" className="hover:text-green-700 transition-colors">
           {dict.navLaws || "Laws"}
         </Link>
@@ -153,7 +154,7 @@ const ArticleDetailPage = async ({ params, searchParams }: Props) => {
             {activeArticle || v2Article ? (
               <>
                 <p className="text-sm text-slate-400 italic mb-4">
-                  {activeArticle?.source}
+                  {articleSourceLabel(activeArticle?.source, locale)}
                 </p>
 
                 {/* Hierarchy tags — wrap naturally, no truncation */}

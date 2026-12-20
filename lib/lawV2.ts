@@ -68,6 +68,11 @@ export function paragraphs(text: string): string[] {
 }
 
 export const V2_LABELS = {
+  linkedPages: {
+    ar: "كل مادة مرتبطة بصفحتها في النص الرسمي.",
+    fr: "Chaque article renvoie à sa page dans le texte officiel (en arabe).",
+    en: "Each article links to its page in the official text (in Arabic).",
+  },
   underReview: {
     ar: "قيد التحقق: جميع مواد هذا القانون منقولة من الصيغة الرسمية المحينة، ولم تكتمل بعد مراجعتها. للتأكد من أي مادة، اضغط على رابط «النص الرسمي» بجانبها لفتح صفحتها في الوثيقة الرسمية.",
     fr: "En cours de vérification : tous les articles de ce texte sont repris de la version officielle consolidée, mais leur vérification n'est pas terminée. Pour vérifier un article, ouvrez le lien « Texte officiel » à côté de celui-ci.",
