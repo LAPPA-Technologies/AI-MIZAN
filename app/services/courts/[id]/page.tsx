@@ -10,12 +10,12 @@ import {
   courtTypeIcons,
   regions,
 } from "../../../../data/courts";
-import { getClientDictionary } from "../../../../lib/i18nClient";
+import { useClientDictionary } from "../../../../lib/i18nClient";
 
 const CourtDetailPage = () => {
   const params = useParams();
   const id = typeof params.id === "string" ? params.id : "";
-  const dict = getClientDictionary();
+  const dict = useClientDictionary();
   const locale = (dict.language as "fr" | "ar" | "en") || "fr";
   const isRTL = locale === "ar";
 

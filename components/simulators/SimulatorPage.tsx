@@ -4,11 +4,12 @@ import { SPECS } from "../../lib/calculators/specs";
 import { getCitedTexts } from "../../lib/calculators/legalTexts";
 import { tr } from "../../lib/calculators/sources";
 import LegalSimulator from "./LegalSimulator";
+import { buildMetadata } from "../../lib/seo";
 
 export async function simulatorMetadata(slug: string) {
   const locale = await getLocale();
   const spec = SPECS[slug];
-  return { title: `${tr(spec.title, locale)} — AI-Mizan`, description: tr(spec.description, locale) };
+  return buildMetadata({ path: `/simulateurs/${slug}`, title: tr(spec.title, locale), description: tr(spec.description, locale) });
 }
 
 /** Server shell shared by every simulator: header, the form, the cited texts, related tools. */

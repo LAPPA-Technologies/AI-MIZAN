@@ -6,6 +6,9 @@ import { prisma } from "../lib/prisma";
 import { getDictionary, getLocale } from "../lib/i18n";
 import { getLawMetadata } from "../lib/lawMetadata";
 import { outdatedCodes } from "../lib/lawCatalogue";
+import { jsonLd, pageMetadata, SITE_URL } from "../lib/seo";
+
+export const generateMetadata = () => pageMetadata("/");
 
 // Home page, tools first: the header leads to the calculators, then entry
 // points by situation, all tools, legal news, and the library last.
@@ -155,6 +158,16 @@ const HomePage = async () => {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd({
+          "@context": "https://schema.org",
+          "@graph": [
+            { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: "AI-Mizan", url: SITE_URL, logo: `${SITE_URL}/ai-mizan-logo.png` },
+            { "@type": "WebSite", "@id": `${SITE_URL}/#site`, name: "AI-Mizan", url: SITE_URL, inLanguage: ["ar", "fr", "en"], publisher: { "@id": `${SITE_URL}/#org` } },
+          ],
+        })}
+      />
       <Container>
         <div className="section space-y-10">
           {/* Header: the calculators come first */}

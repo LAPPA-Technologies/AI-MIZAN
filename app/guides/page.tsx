@@ -4,6 +4,9 @@ import { makeArticleLinksClickable } from "../../lib/articleLinks";
 import { GUIDES } from "../../lib/guidesData";
 import Container from "../../components/Container";
 import Footer from "../../components/Footer";
+import { pageMetadata } from "../../lib/seo";
+
+export const generateMetadata = () => pageMetadata("/guides");
 
 const GuidesPage = async () => {
   const locale = await getLocale();

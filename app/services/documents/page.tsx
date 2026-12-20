@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { getClientDictionary } from "../../../lib/i18nClient";
+import { useClientDictionary } from "../../../lib/i18nClient";
 import { getFormConfigs, getGuideConfigs } from "../../../lib/forms/formConfigs";
 import { categoryLabels, t as tr } from "../../../lib/forms/translations";
 import type { DocumentCategory, Locale } from "../../../lib/forms/types";
@@ -40,7 +40,7 @@ function localizeBasis(basis: string, locale: Locale): string {
 }
 
 const DocumentsPage = () => {
-  const dict = getClientDictionary();
+  const dict = useClientDictionary();
   const locale = (dict.language as Locale) || "ar";
   const isRTL = locale === "ar";
 

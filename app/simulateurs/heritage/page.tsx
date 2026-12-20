@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { getDictionary, getLocale } from "../../../lib/i18n";
+import { buildMetadata } from "../../../lib/seo";
 import HeritageCalculator from "../../../components/simulators/HeritageCalculator";
 import { getV2ArticleRange } from "../../../lib/lawV2";
 
 export async function generateMetadata() {
   const locale = await getLocale();
   const dict = getDictionary(locale);
-  return {
-    title: `${dict.simInheritanceTitle} — AI-Mizan`,
+  return buildMetadata({
+    path: "/simulateurs/heritage",
+    title: dict.simInheritanceTitle,
     description: dict.simInheritanceDescription,
-  };
+  });
 }
 
 export default async function HeritagePage() {

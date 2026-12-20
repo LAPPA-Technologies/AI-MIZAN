@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-
-type Locale = "ar" | "fr" | "en";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
+import { useRouter } from "next/navigation";
+import { useLocale } from "../lib/i18nClient";
+import type { Locale } from "../lib/i18nData";
 
 const OPTIONS: { value: Locale; label: string; flagCode: string }[] = [
   { value: "ar", label: "العربية", flagCode: "ma" },
@@ -12,13 +14,10 @@ const OPTIONS: { value: Locale; label: string; flagCode: string }[] = [
 
 export default function LanguageDropdown() {
   const [open, setOpen] = useState(false);
-  const [locale, setLocale] = useState<Locale>("ar");
+  const locale = useLocale();
+  const router = useRouter();
+  const [switching, startSwitch] = useTransition();
   const ref = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const match = document.cookie.match(/(?:^|; )locale=([^;]+)/);
-    if (match?.[1]) setLocale(decodeURIComponent(match[1]) as Locale);
-  }, []);
 
   useEffect(() => {
     const onDoc = (e: MouseEvent) => {
@@ -29,19 +28,30 @@ export default function LanguageDropdown() {
     return () => document.removeEventListener("click", onDoc);
   }, []);
 
-  const setCookieAndReload = (value: Locale) => {
-    document.cookie = `locale=${value}; path=/; max-age=31536000; SameSite=Lax`;
-    setLocale(value);
-    document.documentElement.lang = value;
-    document.documentElement.dir = value === "ar" ? "rtl" : "ltr";
+  const switchTo = (value: Locale) => {
     setOpen(false);
-    setTimeout(() => window.location.reload(), 120);
+    document.cookie = `locale=${value}; path=/; max-age=31536000; SameSite=Lax`;
+    // /fr/... and /en/... fix the language, so go back to the plain address.
+    const { pathname, search, hash } = window.location;
+    const plain = pathname.replace(/^\/(fr|en)(?=\/|$)/, "") || "/";
+    startSwitch(() => {
+      if (plain !== pathname) window.location.assign(plain + search + hash);
+      // Text, direction and menus all change together when the new page is ready.
+      else router.refresh();
+    });
   };
 
   const currentOption = OPTIONS.find((o) => o.value === locale);
 
   return (
     <div ref={ref} className="relative">
+      {/* Hide the old language while the new one loads */}
+      {switching && createPortal(
+        <div role="status" aria-live="polite" className="fixed inset-0 z-[100] flex items-center justify-center bg-white/95">
+          <span className="h-8 w-8 animate-spin rounded-full border-4 border-green-100 border-t-green-700" />
+        </div>,
+        document.body
+      )}
       <button
         type="button"
         onClick={() => setOpen((s) => !s)}
@@ -69,7 +79,7 @@ export default function LanguageDropdown() {
             <button
               key={opt.value}
               type="button"
-              onClick={() => setCookieAndReload(opt.value)}
+              onClick={() => switchTo(opt.value)}
               className={`w-full text-left px-3 py-2 text-sm flex items-center gap-3 hover:bg-slate-50 transition ${locale === opt.value ? "bg-slate-50 font-semibold" : "text-slate-700"}`}
             >
               <img
