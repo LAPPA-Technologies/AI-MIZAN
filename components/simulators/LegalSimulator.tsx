@@ -6,6 +6,7 @@ import { SPECS, type Output } from "../../lib/calculators/specs";
 import { OFFICIAL_URLS, SOURCE_NAMES, STATIC_TEXTS, articleWord, refKey, tr, type Ref, type Tri } from "../../lib/calculators/sources";
 import type { CitedText } from "../../lib/calculators/legalTexts";
 import ShareButtons from "./ShareButtons";
+import SubmitProgress from "../ui/SubmitProgress";
 
 type Props = {
   slug: string;
@@ -91,7 +92,7 @@ export default function LegalSimulator({ slug, lang, dict, initial, texts }: Pro
           ))}
         </div>
         {result && !result.ok && <p className="text-red-600 text-sm">{t(result.error)}</p>}
-        <button type="submit" className="btn-primary w-full py-2.5">{t(spec.button)}</button>
+        <SubmitProgress mode="instant" success={!!result?.ok} className="btn-primary w-full py-2.5">{t(spec.button)}</SubmitProgress>
       </form>
 
       {result?.ok && (

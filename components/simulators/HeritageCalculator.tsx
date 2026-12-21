@@ -1,5 +1,7 @@
 "use client";
 
+import SquashToggle from "../ui/SquashToggle";
+import SubmitProgress from "../ui/SubmitProgress";
 import { useState } from "react";
 import { fmt } from "../../lib/simulatorHelpers";
 import ShareButtons from "./ShareButtons";
@@ -309,17 +311,14 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
                   <span className="text-xs font-medium text-slate-500">
                     {t("هل تركت زوجاً؟", "A-t-elle laissé un mari ?", "Did she leave a husband?")}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => { setInp(prev => ({ ...prev, husband: prev.husband > 0 ? 0 : 1 })); setCalcResult(null); }}
-                    className={`rounded-full px-4 py-1.5 text-sm font-semibold border-2 transition-colors ${
-                      inp.husband > 0
-                        ? "border-green-500 bg-green-50 text-green-800"
-                        : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
-                    }`}
-                  >
+                  <SquashToggle
+                    checked={inp.husband > 0}
+                    label={t("هل تركت زوجاً؟", "A-t-elle laissé un mari ?", "Did she leave a husband?")}
+                    onChange={(on) => { setInp(prev => ({ ...prev, husband: on ? 1 : 0 })); setCalcResult(null); }}
+                  />
+                  <span aria-hidden className="text-sm font-semibold text-slate-700">
                     {inp.husband > 0 ? t("نعم", "Oui", "Yes") : t("لا", "Non", "No")}
-                  </button>
+                  </span>
                 </div>
               )}
             </div>
@@ -363,13 +362,14 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
               </div>
             </div>
 
-            <button
-              type="submit"
+            <SubmitProgress
+              mode="instant"
               disabled={!estate || !hasAnyHeir}
+              success={!!calcResult && calcResult.results.length > 0}
               className="btn-primary w-full py-3 text-base"
             >
               {t("تقدير الحصص", "Estimer les parts", "Estimate the shares")}
-            </button>
+            </SubmitProgress>
           </>
         )}
       </form>
