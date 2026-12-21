@@ -3,6 +3,7 @@ import Container from "../../../../components/Container";
 import { prisma } from "../../../../lib/prisma";
 import { getChapters, getLanguageCounts } from "../../../../lib/lawReads";
 import { getDictionary, getLocale } from "../../../../lib/i18n";
+import { articleSourceLabel } from "../../../../lib/lawLabels";
 import { getLawMetadata } from "../../../../lib/lawMetadata";
 import ArticlesLanguageSelector from "./ArticlesLanguageSelector";
 import { NONE, compareArticleNumbers, sectionFilter } from "../../../../lib/lawSections";
@@ -155,7 +156,9 @@ const ArticlesPage = async ({ params, searchParams }: Props) => {
                     </div>
                   </div>
                   <p className="text-sm text-slate-600 leading-relaxed line-clamp-3">{article.text.slice(0, 250)}...</p>
-                  <div className="mt-2 text-xs text-slate-400">{dict.sourceLabel}: {article.source}</div>
+                  {articleSourceLabel(article.source, locale) && (
+                    <div className="mt-2 text-xs text-slate-400">{dict.sourceLabel}: {articleSourceLabel(article.source, locale)}</div>
+                  )}
                 </Link>
               ))}
             </div>

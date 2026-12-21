@@ -47,12 +47,16 @@ export default async function HeritagePage() {
           <p className="text-sm font-bold text-slate-800 group-hover:text-green-800 transition-colors leading-snug">
             {locale === "ar"
               ? "اقرأ دليلنا الشامل: كيف يُحسب الإرث في المغرب؟"
-              : "Lire notre guide complet: Comment calculer l'héritage au Maroc ?"}
+              : locale === "fr"
+                ? "Lire notre guide complet : comment calculer l'héritage au Maroc ?"
+                : "Read our full guide: how is inheritance calculated in Morocco?"}
           </p>
           <p className="text-xs text-slate-500 mt-0.5">
             {locale === "ar"
               ? "جدول الفرائض، أمثلة عملية، الأسئلة الشائعة"
-              : "Tableau des Farâ'id, exemples pratiques, FAQ"}
+              : locale === "fr"
+                ? "Tableau des Farâ'id, exemples pratiques, FAQ"
+                : "Table of shares, worked examples, FAQ"}
           </p>
         </div>
         <svg

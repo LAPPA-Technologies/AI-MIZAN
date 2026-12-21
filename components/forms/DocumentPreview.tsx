@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import type { DocumentFormConfig, Locale } from "../../lib/forms/types";
 import { renderDocumentText, generateRefNumber } from "../../lib/forms/documentTemplates";
 import { t as tr } from "../../lib/forms/translations";
+import { useClientDictionary } from "../../lib/i18nClient";
 
 /* ─── Props ─────────────────────────────────────────────────── */
 interface DocumentPreviewProps {
@@ -24,6 +25,7 @@ export default function DocumentPreview({
   previewLang,
   onChangeLang,
 }: DocumentPreviewProps) {
+  const dict = useClientDictionary();
   const isRTL = locale === "ar";
   const isPreviewRTL = previewLang === "ar";
 
@@ -108,7 +110,7 @@ export default function DocumentPreview({
                   : "bg-slate-100 text-slate-500 hover:bg-slate-200"
               }`}
             >
-              {lang === "ar" ? "عربي" : lang === "fr" ? "FR" : "EN"}
+              {lang === "ar" ? dict.languageArabic : lang === "fr" ? dict.languageFrench : dict.languageEnglish}
             </button>
           ))}
         </div>

@@ -3,6 +3,8 @@ import Container from "../../../components/Container";
 import { getHierarchy, getLanguageCounts } from "../../../lib/lawReads";
 import { getDictionary, getLocale } from "../../../lib/i18n";
 import { getLawMetadata } from "../../../lib/lawMetadata";
+import { gazetteLabel } from "../../../lib/lawLabels";
+import { localeDateMap } from "../../../lib/i18nData";
 import LawsLanguageSelector from "./LawsLanguageSelector";
 import { NONE, sectionHref } from "../../../lib/lawSections";
 import { getV2Law, uiLang } from "../../../lib/lawV2";
@@ -89,9 +91,9 @@ const LawChaptersPage = async ({
                   <p>{lawMetadata.description[locale as keyof typeof lawMetadata.description] || lawMetadata.description.fr}</p>
                 )}
                 <p>
-                  {dict.effectiveDate}: {new Date(lawMetadata.effectiveDate).toLocaleDateString(locale)} •
+                  {dict.effectiveDate}: {new Date(lawMetadata.effectiveDate).toLocaleDateString(localeDateMap[locale])} •
                   {dict.version}: {lawMetadata.version} •
-                  {dict.source}: {lawMetadata.source}
+                  {dict.source}: {gazetteLabel(lawMetadata.source, locale)}
                 </p>
               </div>
             )}

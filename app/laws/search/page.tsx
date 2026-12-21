@@ -4,6 +4,7 @@ import Container from "../../../components/Container";
 import Footer from "../../../components/Footer";
 import { prisma } from "../../../lib/prisma";
 import { getDictionary, getLocale } from "../../../lib/i18n";
+import { articleSourceLabel } from "../../../lib/lawLabels";
 import { getLawMetadata, getLawShortName, getLawName } from "../../../lib/lawMetadata";
 import { expandQueryForLanguage, isEnglishQuery } from "../../../lib/crossLangSearch";
 import { keepSafe, notHiddenWhere } from "../../../lib/lawSafety";
@@ -254,9 +255,9 @@ const SearchPage = async ({ searchParams }: Props) => {
                           <p className="text-sm text-slate-600 leading-relaxed line-clamp-3">
                             {article.text.slice(0, 250)}...
                           </p>
-                          <div className="mt-2 text-xs text-slate-400">
-                            {dict.sourceLabel || "Source"}: {article.source}
-                          </div>
+                          {articleSourceLabel(article.source, locale) && (
+                            <div className="mt-2 text-xs text-slate-400">{dict.sourceLabel}: {articleSourceLabel(article.source, locale)}</div>
+                          )}
                         </Link>
                       ))}
                       {codeArticles.length > 20 && (
