@@ -10,6 +10,8 @@ const nextConfig = {
     "/api/admin/extraction/pdf/[sourceId]": ["./data/sources/**/*.pdf"]
   },
   experimental: {
+    // Seconds a visited page is kept in the browser, so going back to it is instant.
+    staleTimes: { dynamic: 60, static: 300 },
     serverActions: {
       bodySizeLimit: "2mb"
     }

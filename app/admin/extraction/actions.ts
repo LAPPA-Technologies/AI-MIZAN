@@ -2,10 +2,11 @@
 // Server actions for the law review tool. Every action re-checks the
 // signed-in user's role and writes an audit log entry.
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag, updateTag } from "next/cache";
 import { cookies } from "next/headers";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../../lib/prisma";
+import { LAWS_TAG } from "../../../lib/cachedRead";
 import { checkRateLimit } from "../../../lib/rateLimit";
 import {
   REVIEW_COOKIE, can, createSessionToken, getReviewUser, verifyPassword,
@@ -22,6 +23,9 @@ async function requireUser() {
 async function audit(userId: string, action: string, entity: string, entityId: string,
   before?: Prisma.InputJsonValue, after?: Prisma.InputJsonValue) {
   await prisma.auditLog.create({ data: { userId, action, entity, entityId, before, after } });
+  // Every change is audited after it is written: refresh the public pages' remembered
+  // reads in the background, without reloading the review desk.
+  if (entity !== "User") revalidateTag(LAWS_TAG, "max");
 }
 
 // ── Login ────────────────────────────────────────────────────────────────────
@@ -305,6 +309,7 @@ export async function publish(form: FormData) {
   await audit(user.id, "publish", "LawVersion", versionId, { status: "SIGNED_OFF" },
     { status: "PUBLISHED", written, leftoverOldRows: leftovers });
   revalidatePath(`/laws/${code}`);
+  updateTag(LAWS_TAG); // a publication shows at once
   redirect(`${BASE}/${versionId}?published=${written}&leftovers=${leftovers}`);
 }
 

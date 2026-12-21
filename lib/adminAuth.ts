@@ -5,33 +5,46 @@
 const ADMIN_COOKIE_NAME = "admin_token";
 const ADMIN_FLAG_COOKIE = "admin_logged_in";
 
+/** Admin sessions last one day, both in the browser and on the server. */
+export const ADMIN_SESSION_SECONDS = 24 * 3600;
+
+async function signAdminExpiry(expiresAt: string, adminSecret: string): Promise<string> {
+  const { createHmac } = await import("crypto");
+  return createHmac("sha256", adminSecret)
+    .update(`ai-mizan-admin-session-v2:${expiresAt}`)
+    .digest("hex");
+}
+
 /**
- * Server-side: Check if the current request has valid admin session.
- * Verifies the HMAC-signed token from the httpOnly cookie.
- * This approach is safe on Vercel serverless (no in-memory state required).
+ * Server-side: create a signed session token ("<expiry>.<hmac>").
+ * The expiry is part of the signature, so a copied cookie stops working
+ * after one day. No in-memory state, so it is safe on Vercel serverless.
  */
+export async function createAdminSessionToken(adminSecret: string): Promise<string> {
+  const expiresAt = String(Math.floor(Date.now() / 1000) + ADMIN_SESSION_SECONDS);
+  return `${expiresAt}.${await signAdminExpiry(expiresAt, adminSecret)}`;
+}
+
+/** Server-side: is this token correctly signed and not expired? */
+export async function verifyAdminSessionToken(
+  token: string | undefined,
+  adminSecret: string
+): Promise<boolean> {
+  const match = /^(\d{1,12})\.([0-9a-f]{64})$/.exec(token ?? "");
+  if (!match) return false;
+  const [, expiresAt, mac] = match;
+  const { timingSafeEqual } = await import("crypto");
+  const expected = await signAdminExpiry(expiresAt, adminSecret);
+  if (!timingSafeEqual(Buffer.from(mac), Buffer.from(expected))) return false;
+  return Number(expiresAt) * 1000 > Date.now();
+}
+
+/** Server-side: does the current request carry a valid admin session? */
 export async function isAdminAuthenticated(): Promise<boolean> {
   const adminSecret = process.env.ADMIN_SECRET;
   if (!adminSecret) return false;
-
-  try {
-    const { cookies } = await import("next/headers");
-    const cookieStore = await cookies();
-    const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
-    if (!token) return false;
-
-    // Verify the HMAC-derived session token (constant-time comparison)
-    const crypto = await import("crypto");
-    const expected = crypto
-      .createHmac("sha256", adminSecret)
-      .update("ai-mizan-admin-session-v1")
-      .digest("hex");
-
-    if (token.length !== expected.length) return false;
-    return crypto.timingSafeEqual(Buffer.from(token), Buffer.from(expected));
-  } catch {
-    return false;
-  }
+  const { cookies } = await import("next/headers");
+  return verifyAdminSessionToken((await cookies()).get(ADMIN_COOKIE_NAME)?.value, adminSecret);
 }
 
 /**
