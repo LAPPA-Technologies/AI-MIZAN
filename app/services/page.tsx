@@ -71,9 +71,9 @@ const RESOURCES: { title: T; description: T; icon: string; link: string; linkLab
   {
     title: { ar: "هيئات المحامين بالمغرب", fr: "Barreaux du Maroc", en: "Moroccan bar associations" },
     description: {
-      ar: "للعثور على محام مسجل عبر هيئة المحامين في جهتك. كل محام ممارس مسجل في جدول هيئة.",
-      fr: "Trouvez un avocat inscrit auprès du barreau de votre région. Tout avocat en exercice y est inscrit.",
-      en: "Find a registered lawyer through your regional bar. Every practising lawyer is registered with one.",
+      ar: "موقع هيئات المحامين. كل محام ممارس مسجل في جدول إحدى الهيئات.",
+      fr: "Site des barreaux. Tout avocat en exercice est inscrit au tableau d'un barreau.",
+      en: "Website of the bar associations. Every practising lawyer is registered with one.",
     },
     icon: "👨‍⚖️", link: "https://www.barreaumaroc.ma", linkLabel: "barreaumaroc.ma",
   },

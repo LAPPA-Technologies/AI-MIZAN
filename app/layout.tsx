@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import "./globals.css";
 import Header from "../components/Header";
+import ReportError from "../components/ReportError";
 import { getDictionary, getLocale, getLocaleMeta } from "../lib/i18n";
 import { Analytics } from "@vercel/analytics/next";
 
@@ -39,6 +40,13 @@ const RootLayout = async ({ children }: { children: ReactNode }) => {
         <main className="flex-1 overflow-auto">
           {children}
         </main>
+        <ReportError
+          question={dict.reportQuestion}
+          action={dict.reportAction}
+          subject={dict.reportSubject}
+          pageLabel={dict.reportPage}
+          prompt={dict.reportPrompt}
+        />
         <Analytics />
       </body>
     </html>

@@ -100,7 +100,7 @@ ${city}، في ${today}
 
 ---
 ${refNumber}
-هذه الوثيقة نموذجية فقط، يرجى استشارة محامٍ مرخص — Al-Mizan`;
+هذه الوثيقة نموذج عام وليست استشارة قانونية — AI-Mizan`;
 
       if (locale === "fr") return `ROYAUME DU MAROC
 MINISTÈRE DE LA JUSTICE
@@ -141,7 +141,7 @@ Signature: ____________________
 
 ---
 ${refNumber}
-Ce document est un modèle uniquement. Consultez un avocat agréé — Al-Mizan`;
+Ce document est un modèle général, pas un conseil juridique — AI-Mizan`;
 
       return `KINGDOM OF MOROCCO
 MINISTRY OF JUSTICE
@@ -182,7 +182,7 @@ Signature: ____________________
 
 ---
 ${refNumber}
-This document is a template only. Consult a licensed lawyer — Al-Mizan`;
+This document is a general template, not legal advice — AI-Mizan`;
     }
 
     // ═════════════════════════════════════════════════════════════
@@ -247,7 +247,7 @@ ${data.propertyDescription ? "الوصف: " + val(data.propertyDescription) : ""
 
 ---
 ${refNumber}
-هذه الوثيقة نموذجية فقط، يرجى استشارة محامٍ مرخص — Al-Mizan`;
+هذه الوثيقة نموذج عام وليست استشارة قانونية — AI-Mizan`;
 
     if (locale === "fr") return `ROYAUME DU MAROC
 
@@ -302,7 +302,7 @@ Signature du bailleur: ____________________     Signature du locataire: ________
 
 ---
 ${refNumber}
-Ce document est un modèle uniquement. Consultez un avocat agréé — Al-Mizan`;
+Ce document est un modèle général, pas un conseil juridique — AI-Mizan`;
 
       return `KINGDOM OF MOROCCO
 
@@ -357,7 +357,7 @@ Landlord's Signature: ____________________     Tenant's Signature: _____________
 
 ---
 ${refNumber}
-This document is a template only. Consult a licensed lawyer — Al-Mizan`;
+This document is a general template, not legal advice — AI-Mizan`;
     }
 
     // ═════════════════════════════════════════════════════════════
@@ -398,7 +398,7 @@ ${arr(data.specificPowers).map((p, i) => `${i + 1}. ${p}`).join("\n") || "جمي
 
 ---
 ${refNumber}
-هذه الوثيقة نموذجية فقط، يرجى استشارة محامٍ مرخص — Al-Mizan`;
+هذه الوثيقة نموذج عام وليست استشارة قانونية — AI-Mizan`;
 
       if (locale === "fr") return `ROYAUME DU MAROC
 
@@ -432,7 +432,7 @@ Signature du mandant: ____________________
 
 ---
 ${refNumber}
-Ce document est un modèle uniquement. Consultez un avocat agréé — Al-Mizan`;
+Ce document est un modèle général, pas un conseil juridique — AI-Mizan`;
 
       return `KINGDOM OF MOROCCO
 
@@ -466,7 +466,7 @@ Mandator's Signature: ____________________
 
 ---
 ${refNumber}
-This document is a template only. Consult a licensed lawyer — Al-Mizan`;
+This document is a general template, not legal advice — AI-Mizan`;
     }
 
     // ═════════════════════════════════════════════════════════════
@@ -524,7 +524,7 @@ ${city}، في ${today}
 
 ---
 ${refNumber}
-هذه الوثيقة نموذجية فقط — Al-Mizan`;
+هذه الوثيقة نموذجية فقط — AI-Mizan`;
 
       if (locale === "fr") return `ROYAUME DU MAROC
 MINISTÈRE DE LA JUSTICE
@@ -564,7 +564,7 @@ Signature: ____________________
 
 ---
 ${refNumber}
-Ce document est un modèle uniquement — Al-Mizan`;
+Ce document est un modèle uniquement — AI-Mizan`;
 
       return `KINGDOM OF MOROCCO
 MINISTRY OF JUSTICE
@@ -604,7 +604,7 @@ Signature: ____________________
 
 ---
 ${refNumber}
-This document is a template only — Al-Mizan`;
+This document is a template only — AI-Mizan`;
     }
 
     // ═════════════════════════════════════════════════════════════
@@ -627,10 +627,10 @@ This document is a template only — Al-Mizan`;
         .join("\n");
 
       const footer = locale === "ar"
-        ? `\n\nالتوقيع: ____________________\n\n---\n${refNumber}\nهذه الوثيقة نموذجية فقط — Al-Mizan`
+        ? `\n\nالتوقيع: ____________________\n\n---\n${refNumber}\nهذه الوثيقة نموذجية فقط — AI-Mizan`
         : locale === "fr"
-        ? `\n\nSignature: ____________________\n\n---\n${refNumber}\nCe document est un modèle uniquement — Al-Mizan`
-        : `\n\nSignature: ____________________\n\n---\n${refNumber}\nThis document is a template only — Al-Mizan`;
+        ? `\n\nSignature: ____________________\n\n---\n${refNumber}\nCe document est un modèle uniquement — AI-Mizan`
+        : `\n\nSignature: ____________________\n\n---\n${refNumber}\nThis document is a template only — AI-Mizan`;
 
       return `${header}\n\n${entries}${footer}`;
     }

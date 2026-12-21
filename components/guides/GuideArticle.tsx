@@ -392,30 +392,10 @@ export default function GuideArticle({ guide, lang, dict }: Props) {
         </section>
       )}
 
-      {/* ── ZONE 6: Lawyer CTA ── */}
-      <section className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-green-50/30 p-6 text-center space-y-4">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-700">
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
-          </svg>
-        </div>
-        <div className="space-y-1.5">
-          <h2 className="text-xl font-bold text-slate-900">
-            {dict.guideLawyerCtaTitle}
-          </h2>
-          <p className="text-sm text-slate-600 max-w-sm mx-auto leading-6">
-            {dict.guideLawyerCtaBody}
-          </p>
-        </div>
-        <Link
-          href="/services"
-          className="inline-flex items-center gap-2 rounded-xl bg-green-600 px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-green-700 transition-colors"
-        >
-          {dict.guideLawyerCtaButton}
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 ltr:rotate-0 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-          </svg>
-        </Link>
+      {/* ── ZONE 6: General information notice ── */}
+      <section className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center space-y-1.5">
+        <h2 className="text-base font-bold text-slate-900">{dict.guideNoticeTitle}</h2>
+        <p className="mx-auto max-w-xl text-sm leading-6 text-slate-600">{dict.guideNoticeBody}</p>
       </section>
 
       {/* ── ZONE 7: Related guides ── */}

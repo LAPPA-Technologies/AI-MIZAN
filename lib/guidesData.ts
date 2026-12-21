@@ -331,8 +331,7 @@ Note: If the sum of shares exceeds one, the principle of awl (proportional reduc
 
 **التكاليف التقريبية:**
 - رسم الإراثة: 500 إلى 2,000 درهم (حسب العدل وتعقيد الملف)
-- رسوم التسجيل العقاري: تتفاوت حسب قيمة العقار
-- أتعاب المحامي (اختياري): 2,000 إلى 10,000 درهم`,
+- رسوم التسجيل العقاري: تتفاوت حسب قيمة العقار`,
         contentFr: `Après le calcul des parts, la documentation officielle est indispensable avant tout transfert de propriété. Documents généralement requis:
 
 **1. Acte d'hérédité (Rasm al-Ira'tha)** — document officiel établi par les adouls, attestant la qualité d'héritier et sa part. Le transfert de propriété immobilière est impossible sans ce document. Pour l'obtenir: certificat de décès + CNI des héritiers + deux adouls témoins.
@@ -345,8 +344,7 @@ Note: If the sum of shares exceeds one, the principle of awl (proportional reduc
 
 **Coûts approximatifs:**
 - Acte d'hérédité: 500 à 2 000 MAD (selon l'adoul et la complexité du dossier)
-- Frais d'enregistrement foncier: variables selon la valeur du bien
-- Honoraires d'avocat (optionnel): 2 000 à 10 000 MAD`,
+- Frais d'enregistrement foncier: variables selon la valeur du bien`,
         contentEn: `After calculating the shares, official documentation is required before any property transfer can take place. Documents generally needed:
 
 **1. Certificate of Heirship (Rasm al-Ira'tha)** — an official document drawn up by adouls, certifying each heir's status and share. Property transfers are impossible without this document. To obtain it: death certificate + national ID cards of all heirs + two adoul witnesses.
@@ -359,8 +357,7 @@ Note: If the sum of shares exceeds one, the principle of awl (proportional reduc
 
 **Approximate costs:**
 - Certificate of heirship: 500 to 2,000 MAD (depending on the adoul and file complexity)
-- Land registration fees: vary by property value
-- Lawyer fees (optional): 2,000 to 10,000 MAD`,
+- Land registration fees: vary by property value`,
       },
     ],
     faqs: [
@@ -670,63 +667,6 @@ If the judgment is unfavorable: appeal within 30 days.`,
           { number: "532", code: "labor_code", labelAr: "الشكوى لدى مفتش الشغل", labelFr: "Plainte auprès de l'Inspecteur", labelEn: "Labor Inspector complaint" },
           { number: "533", code: "labor_code", labelAr: "مسطرة الصلح", labelFr: "Procédure de conciliation", labelEn: "Conciliation procedure" },
         ],
-      },
-      {
-        id: "lawyer",
-        titleAr: "متى تحتاج محامياً؟",
-        titleFr: "Quand avez-vous besoin d'un avocat?",
-        titleEn: "When Do You Need a Lawyer?",
-        contentAr: `ليس كل قضية فصل تعسفي تحتاج محامياً. إليك الدليل العملي:
-
-**يمكنك التصرف بنفسك إذا:**
-- الفصل واضح وموثق (لا خلاف على الوقائع)
-- التعويض المطلوب في حدود معقولة
-- صاحب العمل مستعد للتفاوض
-- القضية أمام مفتش الشغل فقط
-
-**تحتاج محامياً إذا:**
-- الوقائع متنازع عليها وصاحب العمل ينكر الفصل
-- مبلغ التعويض كبير (أكثر من 50,000 درهم)
-- يتعلق الأمر بفصل جماعي أو إعادة هيكلة
-- ادعاءات تمييز (جنس، دين، نقابة)
-- تأخرت في رفع الشكوى وتحتاج طعناً في التقادم
-
-**تكلفة المحامي في قضايا الشغل بالمغرب:**
-- استشارة أولى: 300-800 درهم
-- تمثيل أمام المفتش والمحكمة: 3,000-10,000 درهم حسب تعقيد القضية
-- بعض المحامين يقبلون الدفع بعد كسب القضية (نسبة من التعويض)`,
-        contentFr: `Toutes les affaires de licenciement abusif ne nécessitent pas un avocat:
-
-**Vous pouvez agir seul si:**
-- Les faits sont clairs et documentés
-- L'indemnité demandée est raisonnable
-- L'employeur est prêt à négocier
-
-**Vous avez besoin d'un avocat si:**
-- Les faits sont contestés
-- Le montant est important (plus de 50 000 MAD)
-- Licenciement collectif ou restructuration
-- Discrimination alléguée
-
-**Honoraires en droit du travail au Maroc:**
-- Consultation: 300-800 MAD
-- Représentation complète: 3 000-10 000 MAD`,
-        contentEn: `Not every unfair dismissal case requires a lawyer:
-
-**You can act alone if:**
-- The dismissal is clear and documented
-- The compensation sought is reasonable
-- The employer is willing to negotiate
-
-**You need a lawyer if:**
-- Facts are disputed by the employer
-- Large amounts involved (over 50,000 MAD)
-- Collective dismissal or restructuring
-- Discrimination claims
-
-**Lawyer fees for labor cases in Morocco:**
-- Initial consultation: 300-800 MAD
-- Full representation: 3,000-10,000 MAD`,
       },
     ],
     faqs: [
