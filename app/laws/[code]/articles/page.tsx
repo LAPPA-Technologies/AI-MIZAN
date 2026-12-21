@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SubmitProgress from "../../../../components/ui/SubmitProgress";
 import Container from "../../../../components/Container";
 import { prisma } from "../../../../lib/prisma";
 import { getDictionary, getLocale } from "../../../../lib/i18n";
@@ -65,7 +66,7 @@ const ArticlesPage = async ({ params, searchParams }: Props) => {
 
   return (
     <Container>
-      <div className="section space-y-6">
+      <div className="handoff section space-y-6">
         {/* Header */}
         <div className="space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -129,7 +130,7 @@ const ArticlesPage = async ({ params, searchParams }: Props) => {
                 <option value="fr">{dict.languageFrench}</option>
               </select>
             </div>
-            <button className="btn-primary w-full sm:w-auto shrink-0">{dict.searchButton}</button>
+            <SubmitProgress mode="navigate" className="btn-primary w-full sm:w-auto shrink-0">{dict.searchButton}</SubmitProgress>
           </div>
         </form>
 

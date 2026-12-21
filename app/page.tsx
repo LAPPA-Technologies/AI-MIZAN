@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SubmitProgress from "../components/ui/SubmitProgress";
 import type { ReactNode } from "react";
 import Container from "../components/Container";
 import Footer from "../components/Footer";
@@ -263,7 +264,7 @@ const HomePage = async () => {
               <input name="q" required placeholder={L.searchPlaceholder[lang]} aria-label={L.search[lang]}
                 className="flex-1 min-w-0 bg-transparent px-1 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none" />
               <input type="hidden" name="lang" value={contentLang} />
-              <button type="submit" className="rounded-lg bg-green-700 px-4 text-sm font-semibold text-white hover:bg-green-800">{L.search[lang]}</button>
+              <SubmitProgress mode="navigate" className="rounded-lg bg-green-700 px-4 text-sm font-semibold text-white hover:bg-green-800">{L.search[lang]}</SubmitProgress>
             </form>
             <div className="flex flex-wrap gap-2">
               {LIBRARY.map((code) => {

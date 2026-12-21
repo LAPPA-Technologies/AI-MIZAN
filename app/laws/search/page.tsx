@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SubmitProgress from "../../../components/ui/SubmitProgress";
 import Container from "../../../components/Container";
 import Footer from "../../../components/Footer";
 import { prisma } from "../../../lib/prisma";
@@ -106,7 +107,7 @@ const SearchPage = async ({ searchParams }: Props) => {
   return (
     <>
       <Container>
-        <div className="section space-y-6">
+        <div className="handoff section space-y-6">
           {/* Header */}
           <div className="space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -167,7 +168,7 @@ const SearchPage = async ({ searchParams }: Props) => {
                 </select>
               </div>
             </div>
-            <button className="btn-primary w-full sm:w-auto">{dict.searchButton || "Search"}</button>
+            <SubmitProgress mode="navigate" className="btn-primary w-full sm:w-auto">{dict.searchButton || "Search"}</SubmitProgress>
           </form>
 
           {/* Results grouped by code */}
