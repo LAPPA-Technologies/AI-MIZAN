@@ -7,7 +7,9 @@ const nextConfig = {
   // Official PDFs shown to reviewers in /admin/extraction (copied there by
   // scripts/laws/import-draft.ts) must ship with the route that serves them.
   outputFileTracingIncludes: {
-    "/api/admin/extraction/pdf/[sourceId]": ["./data/sources/**/*.pdf"]
+    "/api/admin/extraction/pdf/[sourceId]": ["./data/sources/**/*.pdf"],
+    // Fonts and logo drawn into shared result pictures.
+    "/api/share-card/[slug]": ["./lib/og/**/*"]
   },
   experimental: {
     serverActions: {

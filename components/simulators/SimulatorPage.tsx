@@ -4,12 +4,12 @@ import { SPECS } from "../../lib/calculators/specs";
 import { getCitedTexts } from "../../lib/calculators/legalTexts";
 import { tr } from "../../lib/calculators/sources";
 import LegalSimulator from "./LegalSimulator";
-import { buildMetadata } from "../../lib/seo";
+import { calculatorMetadata } from "../../lib/share/metadata";
 
-export async function simulatorMetadata(slug: string) {
+export async function simulatorMetadata(slug: string, searchParams?: Promise<Record<string, string | string[] | undefined>>) {
   const locale = await getLocale();
   const spec = SPECS[slug];
-  return buildMetadata({ path: `/simulateurs/${slug}`, title: tr(spec.title, locale), description: tr(spec.description, locale) });
+  return calculatorMetadata(slug, { title: tr(spec.title, locale), description: tr(spec.description, locale) }, searchParams);
 }
 
 /** Server shell shared by every simulator: header, the form, the cited texts, related tools. */
