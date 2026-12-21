@@ -20,7 +20,8 @@ type TranslationKey =
   | "addItem" | "removeItem" | "remove"
   | "reviewConfirmTitle" | "reviewConfirmDesc"
   | "pdfPage" | "pdfSignature"
-  | "today" | "livePreview" | "documentGenerated" | "startForm" | "serviceCta" | "serviceCtaBody" | "paymentDayInvalid";
+  | "today" | "livePreview" | "documentGenerated" | "startForm" | "serviceCta" | "serviceCtaBody" | "paymentDayInvalid"
+  | "viewPdf" | "pagePreviewNote";
 
 export const formTranslations: Record<TranslationKey, I18nString> = {
   pageTitle:           { ar: "مولّد الوثائق القانونية", fr: "Générateur de Documents Juridiques", en: "Legal Document Generator" },
@@ -95,6 +96,8 @@ export const formTranslations: Record<TranslationKey, I18nString> = {
   startForm:           { ar: "ابدأ الإنشاء", fr: "Commencer", en: "Start" },
   serviceCta:          { ar: "تحتاج استشارة قانونية؟", fr: "Besoin d'aide juridique ?", en: "Need legal guidance?" },
   serviceCtaBody:      { ar: "اسأل الميزان عن وضعيتك القانونية واحصل على أجوبة مسندة بالمواد.", fr: "Posez vos questions juridiques et obtenez des réponses fondées sur les articles de loi.", en: "Ask AI-Mizan about your legal situation and get article-backed answers." },
+  viewPdf:             { ar: "عرض PDF", fr: "Voir le PDF", en: "View PDF" },
+  pagePreviewNote:     { ar: "الصفحات كما ستظهر في ملف PDF", fr: "Les pages telles qu'elles figureront dans le PDF", en: "The pages exactly as they will appear in the PDF" },
   paymentDayInvalid:   { ar: "يرجى إدخال يوم صالح (1-31).", fr: "Veuillez entrer un jour valide (1-31).", en: "Please enter a valid day (1-31)." },
 };
 
