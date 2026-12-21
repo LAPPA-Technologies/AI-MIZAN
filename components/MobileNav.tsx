@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
+import Link from "./HoverLink";
 import LanguageDropdown from "./LanguageDropdown";
 
 type MobileNavProps = {
@@ -90,7 +90,7 @@ export default function MobileNav({ labels }: MobileNavProps) {
         <div className="flex items-center justify-between px-4 h-14 border-b border-slate-100 shrink-0">
           {/* The logo leads home, like the header logo */}
           <Link href="/" onClick={() => setIsOpen(false)} className="flex items-center gap-2" dir="ltr">
-            <img src="/ai-mizan-logo.png" alt="AI-Mizan" className="h-7 w-7 object-contain" />
+            <img src="/logo-112.png" alt="AI-Mizan" className="h-7 w-7 object-contain" />
             <span className="text-sm font-bold text-slate-900">AI-Mizan</span>
           </Link>
           <div className="flex items-center gap-2">
@@ -100,7 +100,7 @@ export default function MobileNav({ labels }: MobileNavProps) {
               type="button"
               onClick={() => setIsOpen(false)}
               className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 transition-colors"
-              aria-label="Close navigation"
+              aria-label={labels.closeLabel}
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -144,7 +144,7 @@ export default function MobileNav({ labels }: MobileNavProps) {
         type="button"
         onClick={() => setIsOpen(true)}
         className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 transition-colors"
-        aria-label="Open navigation"
+        aria-label={labels.openMenu}
         aria-expanded={isOpen}
       >
         <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

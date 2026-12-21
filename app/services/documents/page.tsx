@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { getClientDictionary } from "../../../lib/i18nClient";
+import { useClientDictionary } from "../../../lib/i18nClient";
+import { localizeBasis } from "../../../lib/forms/legalBasis";
 import { getFormConfigs, getGuideConfigs } from "../../../lib/forms/formConfigs";
 import { categoryLabels, t as tr } from "../../../lib/forms/translations";
 import type { DocumentCategory, Locale } from "../../../lib/forms/types";
@@ -15,32 +16,9 @@ const categoryIcons: Record<string, string> = {
   administrative: "🏛️",
 };
 
-// legalBasis is stored in French in lib/forms/formConfigs.ts; render it in the page language.
-const BASIS: Record<string, { ar: string; en: string }> = {
-  "Moudawana Art. 163-186": { ar: "مدونة الأسرة، المواد 163-186", en: "Family Code, arts. 163-186" },
-  "Moudawana Art. 78-93": { ar: "مدونة الأسرة، المواد 78-93", en: "Family Code, arts. 78-93" },
-  "Moudawana Art. 187-205": { ar: "مدونة الأسرة، المواد 187-205", en: "Family Code, arts. 187-205" },
-  "Moudawana Art. 16": { ar: "مدونة الأسرة، المادة 16", en: "Family Code, art. 16" },
-  "Loi 67.12": { ar: "القانون 67.12", en: "Law 67.12" },
-  "Loi 67.12 Art. 8": { ar: "القانون 67.12، المادة 8", en: "Law 67.12, art. 8" },
-  "Loi 41-90": { ar: "القانون 41.90", en: "Law 41-90" },
-  "DOC Art. 879-943": { ar: "قانون الالتزامات والعقود، الفصول 879-943", en: "Obligations and Contracts Code, arts. 879-943" },
-  "DOC Art. 478-618": { ar: "قانون الالتزامات والعقود، الفصول 478-618", en: "Obligations and Contracts Code, arts. 478-618" },
-  "DOC Art. 254-255": { ar: "قانون الالتزامات والعقود، الفصلان 254-255", en: "Obligations and Contracts Code, arts. 254-255" },
-  "DOC Art. 856-878": { ar: "قانون الالتزامات والعقود، الفصول 856-878", en: "Obligations and Contracts Code, arts. 856-878" },
-  "DOC Art. 443": { ar: "قانون الالتزامات والعقود، الفصل 443", en: "Obligations and Contracts Code, art. 443" },
-  "DOC Art. 723-780": { ar: "قانون الالتزامات والعقود، الفصول 723-780", en: "Obligations and Contracts Code, arts. 723-780" },
-  "Code du Travail Art. 72": { ar: "مدونة الشغل، المادة 72", en: "Labour Code, art. 72" },
-  "Code Pénal / CPC Art. 40": { ar: "القانون الجنائي / المسطرة الجنائية، المادة 40", en: "Penal Code / Criminal Procedure, art. 40" },
-  "Dahir du 29/02/1956": { ar: "ظهير 29 فبراير 1956", en: "Dahir of 29 February 1956" },
-};
-function localizeBasis(basis: string, locale: Locale): string {
-  if (locale === "fr") return basis;
-  return BASIS[basis]?.[locale] ?? basis;
-}
 
 const DocumentsPage = () => {
-  const dict = getClientDictionary();
+  const dict = useClientDictionary();
   const locale = (dict.language as Locale) || "ar";
   const isRTL = locale === "ar";
 
@@ -223,9 +201,9 @@ const DocumentsPage = () => {
                   {doc.steps.length} {tr("step", locale)}{locale !== "ar" ? "s" : ""}
                   <span className="mx-1">·</span>
                   <span className="flex gap-1">
-                    <span className="bg-blue-50 text-blue-600 px-1 py-0.5 rounded font-medium">FR</span>
-                    <span className="bg-green-50 text-green-700 px-1 py-0.5 rounded font-medium">AR</span>
-                    <span className="bg-purple-50 text-purple-600 px-1 py-0.5 rounded font-medium">EN</span>
+                    <span className="bg-blue-50 text-blue-600 px-1 py-0.5 rounded font-medium">{dict.languageFrench}</span>
+                    <span className="bg-green-50 text-green-700 px-1 py-0.5 rounded font-medium">{dict.languageArabic}</span>
+                    <span className="bg-purple-50 text-purple-600 px-1 py-0.5 rounded font-medium">{dict.languageEnglish}</span>
                   </span>
                 </div>
               )}

@@ -2,6 +2,9 @@ import Link from "next/link";
 import Container from "../../components/Container";
 import Footer from "../../components/Footer";
 import { getDictionary, getLocale } from "../../lib/i18n";
+import { pageMetadata } from "../../lib/seo";
+
+export const generateMetadata = () => pageMetadata("/services");
 
 // All page content carries its own AR/FR/EN strings so an Arabic page never
 // falls back to French or English text.
@@ -67,7 +70,7 @@ const COURTS: { name: T; description: T; icon: string; cities: string[]; some?: 
   },
 ];
 
-const RESOURCES: { title: T; description: T; icon: string; link: string; linkLabel: string }[] = [
+const RESOURCES: { title: T; description: T; icon: string; link: string }[] = [
   {
     title: { ar: "هيئات المحامين بالمغرب", fr: "Barreaux du Maroc", en: "Moroccan bar associations" },
     description: {
@@ -75,7 +78,7 @@ const RESOURCES: { title: T; description: T; icon: string; link: string; linkLab
       fr: "Trouvez un avocat inscrit auprès du barreau de votre région. Tout avocat en exercice y est inscrit.",
       en: "Find a registered lawyer through your regional bar. Every practising lawyer is registered with one.",
     },
-    icon: "👨‍⚖️", link: "https://www.barreaumaroc.ma", linkLabel: "barreaumaroc.ma",
+    icon: "👨‍⚖️", link: "https://www.barreaumaroc.ma",
   },
   {
     title: { ar: "الجريدة الرسمية", fr: "Bulletin officiel", en: "Official Bulletin" },
@@ -84,7 +87,7 @@ const RESOURCES: { title: T; description: T; icon: string; link: string; linkLab
       fr: "Journal officiel où sont publiés les lois, décrets et arrêtés marocains.",
       en: "Official gazette where Moroccan laws, decrees and orders are published.",
     },
-    icon: "📰", link: "http://www.sgg.gov.ma/BulletinOfficiel.aspx", linkLabel: "sgg.gov.ma",
+    icon: "📰", link: "http://www.sgg.gov.ma/BulletinOfficiel.aspx",
   },
   {
     title: { ar: "وزارة العدل", fr: "Ministère de la Justice", en: "Ministry of Justice" },
@@ -93,7 +96,7 @@ const RESOURCES: { title: T; description: T; icon: string; link: string; linkLab
       fr: "Portail officiel des services de la justice, des juridictions et de l'assistance judiciaire.",
       en: "Official portal for justice services, court information and legal aid.",
     },
-    icon: "🏛️", link: "https://www.justice.gov.ma", linkLabel: "justice.gov.ma",
+    icon: "🏛️", link: "https://www.justice.gov.ma",
   },
   {
     title: { ar: "بوابة عدالة", fr: "Portail Adala", en: "Adala portal" },
@@ -102,7 +105,7 @@ const RESOURCES: { title: T; description: T; icon: string; link: string; linkLab
       fr: "Plateforme d'accès à la législation marocaine et à la jurisprudence.",
       en: "Online access to Moroccan legislation and case law.",
     },
-    icon: "📚", link: "http://adala.justice.gov.ma", linkLabel: "adala.justice.gov.ma",
+    icon: "📚", link: "http://adala.justice.gov.ma",
   },
   {
     title: { ar: "المجلس الوطني لحقوق الإنسان", fr: "CNDH", en: "CNDH (human rights council)" },
@@ -111,7 +114,7 @@ const RESOURCES: { title: T; description: T; icon: string; link: string; linkLab
       fr: "Conseil national des droits de l'Homme : protège et promeut les droits humains, reçoit les plaintes.",
       en: "National Human Rights Council: protects and promotes human rights and receives complaints.",
     },
-    icon: "🤝", link: "https://www.cndh.ma", linkLabel: "cndh.ma",
+    icon: "🤝", link: "https://www.cndh.ma",
   },
   {
     title: { ar: "مؤسسة الوسيط", fr: "Médiateur du Royaume", en: "Ombudsman of the Kingdom" },
@@ -120,7 +123,7 @@ const RESOURCES: { title: T; description: T; icon: string; link: string; linkLab
       fr: "Institution indépendante qui traite les plaintes contre l'administration.",
       en: "Independent institution handling complaints against public administration.",
     },
-    icon: "🕊️", link: "https://www.mediateur.ma", linkLabel: "mediateur.ma",
+    icon: "🕊️", link: "https://www.mediateur.ma",
   },
 ];
 
@@ -138,6 +141,7 @@ const CONTACTS: { name: T; number: string; icon: string }[] = [
 ];
 
 const S = {
+  officialSite: { ar: "الموقع الرسمي", fr: "Site officiel", en: "Official site" },
   someCities: { ar: "من بينها:", fr: "Notamment :", en: "Including:" },
   deadlineTitle: { ar: "حساب الآجال القانونية", fr: "Calculer un délai légal", en: "Calculate a legal deadline" },
   drivingTitle: { ar: "رخصة السياقة والمخالفات", fr: "Permis de conduire et amendes", en: "Driving licence and fines" },
@@ -290,7 +294,7 @@ const ServicesPage = async () => {
                   <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m9.86-2.556a4.5 4.5 0 00-1.242-7.244l-4.5-4.5a4.5 4.5 0 00-6.364 6.364L4.25 8.707" />
                   </svg>
-                  {r.linkLabel}
+                  {S.officialSite[lang]}
                 </div>
               </a>
             ))}

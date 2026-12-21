@@ -1,7 +1,9 @@
 import Link from "next/link";
 import Container from "../../../../components/Container";
 import { prisma } from "../../../../lib/prisma";
+import { getChapters, getLanguageCounts } from "../../../../lib/lawReads";
 import { getDictionary, getLocale } from "../../../../lib/i18n";
+import { articleSourceLabel } from "../../../../lib/lawLabels";
 import { getLawMetadata } from "../../../../lib/lawMetadata";
 import ArticlesLanguageSelector from "./ArticlesLanguageSelector";
 import { NONE, compareArticleNumbers, sectionFilter } from "../../../../lib/lawSections";
@@ -25,21 +27,6 @@ const ArticlesPage = async ({ params, searchParams }: Props) => {
   const rawLang = sp.lang || locale;
   const selectedLang = rawLang === 'en' ? 'fr' : rawLang;
 
-  const languageCounts = await prisma.lawArticle.groupBy({
-    by: ["language"],
-    where: { code },
-    _count: { id: true },
-  });
-
-  // Always fetch ALL chapters for this code+language so the dropdown is never stale
-  const allChapters = await prisma.lawArticle.findMany({
-    where: { code, language: selectedLang },
-    select: { chapter: true },
-    distinct: ["chapter"],
-    orderBy: { chapter: "asc" },
-  });
-  const chapterList = allChapters.map((c) => c.chapter).filter(Boolean) as string[];
-
   // Fetch filtered articles. A section (book/title/chapter) is shown whole and in
   // article order; an unfiltered list is capped.
   const book = sp.book?.trim();
@@ -55,7 +42,14 @@ const ArticlesPage = async ({ params, searchParams }: Props) => {
     ...(query ? { text: { contains: query, mode: "insensitive" as const } } : {}),
   };
   const hidden = hiddenText(code, selectedLang);
-  const articles = keepSafe(hidden ? [] : await prisma.lawArticle.findMany({ where, take: inSection || query ? 500 : 2000 }), code)
+  const [languageCounts, allChapters, rows] = await Promise.all([
+    getLanguageCounts(code),
+    // Always ALL chapters of this code+language, so the dropdown is complete
+    getChapters(code, selectedLang),
+    hidden ? [] : prisma.lawArticle.findMany({ where, take: inSection || query ? 500 : 2000 }),
+  ]);
+  const chapterList = allChapters.map((c) => c.chapter).filter(Boolean) as string[];
+  const articles = keepSafe(rows, code)
     .sort((a, b) => compareArticleNumbers(a.articleNumber, b.articleNumber))
     .slice(0, inSection ? 500 : 50);
   const chapterLabel = chapter === NONE ? dict.generalProvisions : chapter;
@@ -162,7 +156,9 @@ const ArticlesPage = async ({ params, searchParams }: Props) => {
                     </div>
                   </div>
                   <p className="text-sm text-slate-600 leading-relaxed line-clamp-3">{article.text.slice(0, 250)}...</p>
-                  <div className="mt-2 text-xs text-slate-400">{dict.sourceLabel}: {article.source}</div>
+                  {articleSourceLabel(article.source, locale) && (
+                    <div className="mt-2 text-xs text-slate-400">{dict.sourceLabel}: {articleSourceLabel(article.source, locale)}</div>
+                  )}
                 </Link>
               ))}
             </div>

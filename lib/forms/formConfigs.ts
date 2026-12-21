@@ -159,8 +159,8 @@ export const documentFormConfigs: DocumentFormConfig[] = [
     category: "civil",
     serviceType: "form",
     icon: "📝",
-    title: { ar: "توكيل رسمي", fr: "Procuration Notariée", en: "Power of Attorney" },
-    description: { ar: "توكيل شخص للتصرف نيابة عنك أمام الجهات الرسمية", fr: "Autorisation officielle d'agir pour le compte d'autrui", en: "Official authorization to act on someone's behalf" },
+    title: { ar: "توكيل", fr: "Procuration", en: "Power of Attorney" },
+    description: { ar: "توكيل شخص للتصرف نيابة عنك أمام الجهات الرسمية", fr: "Autorisation d'agir pour le compte d'autrui", en: "Authorization to act on someone's behalf" },
     legalBasis: "DOC Art. 879-943",
     steps: [
       {

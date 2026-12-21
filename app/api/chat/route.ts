@@ -15,6 +15,7 @@ import { keywordFallback, getTopicKeywords, retrieveRelevantArticles } from "../
 import { streamDeepSeek, DeepSeekMessage } from "../../../lib/deepseek";
 import { prisma } from "../../../lib/prisma";
 import { checkRateLimit } from "../../../lib/rateLimit";
+import { isAdminAuthenticated } from "../../../lib/adminAuth";
 import { fastRoute } from "../../../lib/fastRouter";
 import { detectLanguage, SupportedLanguage } from "../../../lib/language";
 
@@ -209,6 +210,11 @@ const jsonResponse = (body: Record<string, unknown>, status = 200) =>
 /* ------------------------------------------------------------------ */
 
 export const POST = async (request: Request) => {
+  // Same rule as ChatAccessGate, enforced on the server: each answer is a
+  // paid API call, so hiding the page is not enough.
+  if (process.env.NEXT_PUBLIC_CHAT_PUBLIC !== "true" && !(await isAdminAuthenticated()))
+    return jsonResponse({ error: "Admin access required" }, 401);
+
   const body = await request.json().catch(() => null);
   const parsed = chatRequestSchema.safeParse(body);
   if (!parsed.success)

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Container from "../../components/Container";
 import Footer from "../../components/Footer";
-import { getClientDictionary } from "../../lib/i18nClient";
+import { useClientDictionary } from "../../lib/i18nClient";
 import { fmt, rnd } from "../../lib/simulatorHelpers";
 import { Row } from "../../components/simulators/Row";
 
@@ -124,7 +124,7 @@ const SIM_CARDS: { id: SimId; icon: string; titleKey: string; descKey: string; r
 // Page Component
 // ═══════════════════════════════════════════════════════
 export default function SimulatorsPage() {
-  const dict = getClientDictionary();
+  const dict = useClientDictionary();
   const d = dict as Record<string, string>;
   const [active, setActive] = useState<SimId | null>(null);
 

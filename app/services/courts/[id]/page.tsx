@@ -9,13 +9,14 @@ import {
   courtTypeLabels,
   courtTypeIcons,
   regions,
+  CITY_NAMES,
 } from "../../../../data/courts";
-import { getClientDictionary } from "../../../../lib/i18nClient";
+import { useClientDictionary } from "../../../../lib/i18nClient";
 
 const CourtDetailPage = () => {
   const params = useParams();
   const id = typeof params.id === "string" ? params.id : "";
-  const dict = getClientDictionary();
+  const dict = useClientDictionary();
   const locale = (dict.language as "fr" | "ar" | "en") || "fr";
   const isRTL = locale === "ar";
 
@@ -46,11 +47,13 @@ const CourtDetailPage = () => {
   const regionObj = regions.find((r) => r.id === court.region);
   const regionLabel = regionObj ? regionObj[locale] || regionObj.fr : court.region;
 
+  const cityLabel = (city: string) => (locale === "fr" ? city : CITY_NAMES[city]?.[locale] ?? city);
+
   return (
     <div className="min-h-screen bg-slate-50" dir={isRTL ? "rtl" : "ltr"}>
       <div className="container mx-auto px-4 py-8 max-w-5xl space-y-8">
         {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-slate-500 flex-wrap">
+        <nav aria-label={dict.breadcrumbLabel} className="flex items-center gap-2 text-sm text-slate-500 flex-wrap">
           <Link href="/services" className="hover:text-green-700 transition-colors">
             {dict.navServices || "Services"}
           </Link>
@@ -73,18 +76,12 @@ const CourtDetailPage = () => {
                 <h1 className="text-2xl md:text-3xl font-bold text-slate-900 leading-tight">
                   {court.name[locale] || court.name.fr}
                 </h1>
-                {locale !== "fr" && (
-                  <p className="text-sm text-slate-500">{court.name.fr}</p>
-                )}
-                {locale !== "ar" && (
-                  <p className="text-sm text-slate-500" dir="rtl">{court.name.ar}</p>
-                )}
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                   <span className="inline-flex items-center gap-1 rounded-full bg-green-50 border border-green-200 px-3 py-1 text-xs font-semibold text-green-700">
                     {courtTypeIcons[court.type]} {typeLabel}
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600">
-                    📍 {court.city}
+                    📍 {cityLabel(court.city)}
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600">
                     🗺️ {regionLabel}
@@ -123,7 +120,7 @@ const CourtDetailPage = () => {
             {/* Fax */}
             {court.fax && (
               <div className="space-y-1">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Fax</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{dict.courtsFax}</p>
                 <p className="text-sm text-slate-600" dir="ltr">{court.fax}</p>
               </div>
             )}
@@ -131,7 +128,7 @@ const CourtDetailPage = () => {
             {/* Email */}
             {court.email && (
               <div className="space-y-1">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Email</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{dict.courtsEmail}</p>
                 <a
                   href={`mailto:${court.email}`}
                   className="text-sm font-medium text-green-700 hover:text-green-800 break-all"
@@ -146,8 +143,7 @@ const CourtDetailPage = () => {
               <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 {dict.courtsAddress || "Address"}
               </p>
-              <p className="text-sm text-slate-700">{court.address.fr}</p>
-              <p className="text-sm text-slate-500" dir="rtl">{court.address.ar}</p>
+              <p className="text-sm text-slate-700">{isRTL ? court.address.ar : court.address.fr}</p>
             </div>
 
             {/* Action buttons */}
@@ -188,7 +184,7 @@ const CourtDetailPage = () => {
             </div>
             <div className="flex-1 min-h-[280px]">
               <iframe
-                title={`Map – ${court.name.fr}`}
+                title={court.name[locale] || court.name.fr}
                 src={`https://www.google.com/maps?q=${court.lat},${court.lng}&z=15&output=embed`}
                 className="w-full h-full min-h-[280px] border-0"
                 loading="lazy"
@@ -231,7 +227,7 @@ const CourtDetailPage = () => {
                     </svg>
                   </div>
                   <p className="text-xs text-slate-500 line-clamp-1">
-                    📍 {nc.city} — {nc.address[locale === "ar" ? "ar" : "fr"]}
+                    📍 {cityLabel(nc.city)} — {nc.address[locale === "ar" ? "ar" : "fr"]}
                   </p>
                 </Link>
               ))}

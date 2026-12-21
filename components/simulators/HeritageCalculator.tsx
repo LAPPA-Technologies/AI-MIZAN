@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { fmt } from "../../lib/simulatorHelpers";
+import { formatMoney } from "../../lib/units";
 import ShareButtons from "./ShareButtons";
 import ArticleModal from "../laws/ArticleModal";
 import type { ArticleRef } from "../../lib/calculatorArticles";
@@ -76,6 +76,7 @@ function legalBasis(results: HeirResult[], awl: boolean, lang: string) {
 
 export default function HeritageCalculator({ dict, lang, cited }: HeritageCalculatorProps & { cited?: Cited }) {
   const t = (ar: string, fr: string, en: string) => lang === "ar" ? ar : lang === "fr" ? fr : en;
+  const money = (n: number) => formatMoney(n, lang);
   const isRtl = lang === "ar";
 
   const [deceasedGender, setDeceasedGender] = useState<DeceasedGender | null>(null);
@@ -224,7 +225,7 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
             {/* Estate value */}
             <div className="space-y-1">
               <label className="block text-sm font-semibold text-slate-700 mb-1.5">
-                {t("قيمة التركة الصافية (درهم)", "Valeur nette de la succession (MAD)", "Net Estate Value (MAD)")}
+                {t("قيمة التركة الصافية (درهم)", "Valeur nette de la succession (DH)", "Net Estate Value (DH)")}
               </label>
               <input type="number" min="1"
                 value={estate}
@@ -391,7 +392,7 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
                   {t("التوزيع التقديري", "Répartition estimée", "Estimated distribution")}
                 </p>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  {t(`إجمالي التركة: ${fmt(netEstate)} MAD`, `Succession nette : ${fmt(netEstate)} MAD`, `Net estate: ${fmt(netEstate)} MAD`)}
+                  {t(`إجمالي التركة: ${money(netEstate)}`, `Succession nette : ${money(netEstate)}`, `Net estate: ${money(netEstate)}`)}
                 </p>
               </div>
 
@@ -425,23 +426,23 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
                 <div className="rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm space-y-1">
                   <div className="flex justify-between text-slate-600">
                     <span>{t("إجمالي التركة المُدخلة", "Succession brute", "Gross estate")}</span>
-                    <span className="font-medium">{fmt(estateNum)} MAD</span>
+                    <span className="font-medium">{money(estateNum)}</span>
                   </div>
                   {debtsNum > 0 && (
                     <div className="flex justify-between text-red-600">
                       <span>(-) {t("الديون", "Dettes", "Debts")}</span>
-                      <span className="font-medium">{fmt(debtsNum)} MAD</span>
+                      <span className="font-medium">{money(debtsNum)}</span>
                     </div>
                   )}
                   {bequestNum > 0 && (
                     <div className="flex justify-between text-amber-700">
                       <span>(-) {t("الوصية", "Legs", "Bequest")}</span>
-                      <span className="font-medium">{fmt(bequestNum)} MAD</span>
+                      <span className="font-medium">{money(bequestNum)}</span>
                     </div>
                   )}
                   <div className="flex justify-between text-green-800 font-semibold border-t border-slate-200 pt-1 mt-1">
                     <span>= {t("صافي التركة للتوزيع", "Net à distribuer", "Net estate for distribution")}</span>
-                    <span>{fmt(netEstate)} MAD</span>
+                    <span>{money(netEstate)}</span>
                   </div>
                 </div>
               )}
@@ -467,11 +468,11 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
                       {r.totalAmount > 0 ? (
                         <>
                           <p className="text-sm font-bold text-slate-800">
-                            {fracStr(r.shareFrac)} = <span className="text-green-700">{fmt(r.totalAmount)} MAD</span>
+                            {fracStr(r.shareFrac)} = <span className="text-green-700">{money(r.totalAmount)}</span>
                           </p>
                           {r.count > 1 && (
                             <p className="text-xs text-slate-400 mt-0.5">
-                              {t("للفرد", "/ pers.", "/ person")}: {fmt(r.perPersonAmount)} MAD
+                              {t("للفرد", "/ pers.", "/ person")}: {money(r.perPersonAmount)}
                             </p>
                           )}
                         </>
@@ -488,7 +489,7 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
                     {t("المجموع", "Total", "Total")} {isBalanced ? "✓" : "≈"}
                   </span>
                   <span className={`text-xs font-semibold ${isBalanced ? "text-green-700" : "text-amber-700"}`}>
-                    {fmt(totalActive)} MAD
+                    {money(totalActive)}
                   </span>
                 </div>
               </div>
@@ -529,7 +530,7 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
                             )}
                           </div>
                           <div className={`text-right shrink-0 ${isRtl ? "text-left" : ""}`}>
-                            <span className="text-xs text-slate-300">0 MAD</span>
+                            <span className="text-xs text-slate-300">{money(0)}</span>
                           </div>
                         </div>
                       ))}

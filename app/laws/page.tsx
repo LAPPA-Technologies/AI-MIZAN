@@ -2,9 +2,14 @@ import Link from "next/link";
 import Container from "../../components/Container";
 import Footer from "../../components/Footer";
 import { prisma } from "../../lib/prisma";
+import { cachedRead } from "../../lib/cachedRead";
 import { getDictionary, getLocale } from "../../lib/i18n";
+import { gazetteLabel, lawNumberLabel } from "../../lib/lawLabels";
 import { getLawName, getLawShortName, getLawMetadata } from "../../lib/lawMetadata";
 import { catalogueLabels, officialPdfUrl, outdatedCodes, plannedLaws, type Domain } from "../../lib/lawCatalogue";
+import { pageMetadata } from "../../lib/seo";
+
+export const generateMetadata = () => pageMetadata("/laws");
 
 const DOMAIN_ORDER: Domain[] = ["personal", "work", "property", "daily", "social", "justice", "rights", "business"];
 
@@ -19,6 +24,9 @@ const codeIcons: Record<string, string> = {
   urbanism_code: "🏗️",
 };
 
+const getCodeStats = cachedRead("code-stats", () =>
+  prisma.lawArticle.groupBy({ by: ["code", "language"], _count: { id: true }, orderBy: [{ code: "asc" }, { language: "asc" }] }));
+
 const LawsPage = async () => {
   const locale = await getLocale();
   const dict = getDictionary(locale);
@@ -27,10 +35,7 @@ const LawsPage = async () => {
   const L = (["fr", "ar", "en"].includes(locale) ? locale : "fr") as "fr" | "ar" | "en";
 
   // Get all codes with counts per language
-  const codeStats = await prisma.lawArticle.groupBy({
-    by: ["code", "language"],
-    _count: { id: true },
-  });
+  const codeStats = await getCodeStats();
 
   // Build a map: code -> { total, langs: { fr: N, ar: N, en: N } }
   const codeMap = new Map<string, { total: number; langs: Record<string, number> }>();
@@ -113,7 +118,7 @@ const LawsPage = async () => {
                     <svg className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m9.86-2.556a4.5 4.5 0 00-1.242-7.244l-4.5-4.5a4.5 4.5 0 00-6.364 6.364L4.25 8.707" />
                     </svg>
-                    {dict.source || "Source"}: {meta.source}
+                    {dict.source || "Source"}: {gazetteLabel(meta.source, locale)}
                     {meta.effectiveDate && ` · ${meta.effectiveDate}`}
                   </div>
                 )}
@@ -134,7 +139,7 @@ const LawsPage = async () => {
                     .sort((a, b) => a[0].localeCompare(b[0]))
                     .map(([lang, count]) => (
                       <span key={lang} className="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">
-                        {lang.toUpperCase()} {count}
+                        {lang === "ar" ? dict.languageArabic : dict.languageFrench} {count}
                       </span>
                     ))}
                   <span className="text-[11px] font-bold text-green-700 ltr:ml-auto rtl:mr-auto">
@@ -171,7 +176,7 @@ const LawsPage = async () => {
                     <div className="flex items-start justify-between gap-2">
                       <h4 className="text-sm font-bold text-slate-900 leading-snug">{law.name[L]}</h4>
                       <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full shrink-0 font-semibold">
-                        {law.number}
+                        {lawNumberLabel(law.number, locale)}
                       </span>
                     </div>
                     <p className="text-xs text-slate-500">{law.why[L]}</p>
@@ -179,7 +184,7 @@ const LawsPage = async () => {
                       {law.pdfs.length === 0 && <span className="text-slate-400">{catalogueLabels.noPdfYet[L]}</span>}
                       {law.pdfs.map((p) => (
                         <a key={p.path} href={officialPdfUrl(p.path)} target="_blank" rel="noopener noreferrer" className="text-green-700 underline font-medium">
-                          {catalogueLabels.officialPdf[L]} · {p.lang.toUpperCase()}
+                          {catalogueLabels.officialPdf[L]} · {p.lang === "ar" ? dict.languageArabic : dict.languageFrench}
                         </a>
                       ))}
                     </div>

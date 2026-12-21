@@ -3,9 +3,13 @@ import type { ReactNode } from "react";
 import Container from "../components/Container";
 import Footer from "../components/Footer";
 import { prisma } from "../lib/prisma";
+import { cachedRead } from "../lib/cachedRead";
 import { getDictionary, getLocale } from "../lib/i18n";
 import { getLawMetadata } from "../lib/lawMetadata";
 import { outdatedCodes } from "../lib/lawCatalogue";
+import { jsonLd, pageMetadata, SITE_URL } from "../lib/seo";
+
+export const generateMetadata = () => pageMetadata("/");
 
 // Home page, tools first: the header leads to the calculators, then entry
 // points by situation, all tools, legal news, and the library last.
@@ -139,22 +143,35 @@ const CHANGES: { code: string; text: T }[] = [
     en: "Alternative sanctions added to the Penal Code (law 43.22)." } },
 ];
 
+// Codes rebuilt from the official PDF carry a review status.
+const getReviewStatuses = cachedRead("home-review-status", () =>
+  prisma.law.findMany({
+    where: { legacyCode: { in: LIBRARY } },
+    select: { legacyCode: true, versions: { select: { status: true }, orderBy: { createdAt: "desc" }, take: 1 } },
+  }));
+
 const HomePage = async () => {
   const locale = await getLocale();
   const dict = getDictionary(locale);
   const lang: Lang = locale === "ar" || locale === "fr" || locale === "en" ? locale : "fr";
   const contentLang = lang === "en" ? "fr" : lang;
 
-  // Codes rebuilt from the official PDF carry a review status.
-  const v2 = await prisma.law.findMany({
-    where: { legacyCode: { in: LIBRARY } },
-    select: { legacyCode: true, versions: { select: { status: true }, orderBy: { createdAt: "desc" }, take: 1 } },
-  });
+  const v2 = await getReviewStatuses();
   const v2ByCode = new Map(v2.map((l) => [l.legacyCode!, l.versions[0]]));
   const big = TOOLS.slice(0, 4);
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd({
+          "@context": "https://schema.org",
+          "@graph": [
+            { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: "AI-Mizan", url: SITE_URL, logo: `${SITE_URL}/ai-mizan-logo.png` },
+            { "@type": "WebSite", "@id": `${SITE_URL}/#site`, name: "AI-Mizan", url: SITE_URL, inLanguage: ["ar", "fr", "en"], publisher: { "@id": `${SITE_URL}/#org` } },
+          ],
+        })}
+      />
       <Container>
         <div className="section space-y-10">
           {/* Header: the calculators come first */}

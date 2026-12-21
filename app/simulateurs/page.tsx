@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { getDictionary, getLocale } from "../../lib/i18n";
+import { buildMetadata } from "../../lib/seo";
 import { SPECS } from "../../lib/calculators/specs";
 import { tr, type Tri } from "../../lib/calculators/sources";
 
 export async function generateMetadata() {
   const locale = await getLocale();
   const dict = getDictionary(locale);
-  return {
-    title: `${dict.simulatorsHubTitle} — AI-Mizan`,
+  return buildMetadata({
+    path: "/simulateurs",
+    title: dict.simulatorsHubTitle,
     description: dict.simulatorsHubSubtitle,
-  };
+  });
 }
 
 type Card = { slug: string; icon: string; title: Tri; desc: Tri; lawRef: Tri; ready: boolean };
@@ -23,7 +25,7 @@ const GROUPS: { title: Tri; cards: Card[] }[] = [
   {
     title: ["الشغل والأجر", "Travail et salaire", "Work and pay"],
     cards: [
-      fromSpec("salaire", ["المدونة العامة للضرائب، 2026", "CGI, taux 2026", "Tax Code, 2026 rates"]),
+      fromSpec("salaire", ["المدونة العامة للضرائب، 2026 و2027", "CGI, règles 2026 et 2027", "Tax Code, 2026 and 2027 rules"]),
       fromSpec("licenciement", ["مدونة الشغل، المواد 41–61", "Code du travail, art. 41–61", "Labour Code, arts. 41–61"]),
       fromSpec("conges", ["مدونة الشغل، المواد 231–242", "Code du travail, art. 231–242", "Labour Code, arts. 231–242"]),
       fromSpec("heures-supplementaires", ["مدونة الشغل، المواد 196–202", "Code du travail, art. 196–202", "Labour Code, arts. 196–202"]),
