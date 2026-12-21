@@ -15,8 +15,10 @@ export default function MobileNav({ labels }: MobileNavProps) {
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
 
   // Required for SSR — only render portal on client
+  const [isRtl, setIsRtl] = useState(false);
   useEffect(() => {
     setMounted(true);
+    setIsRtl(document.documentElement.dir === "rtl");
   }, []);
 
   useEffect(() => {
@@ -82,7 +84,7 @@ export default function MobileNav({ labels }: MobileNavProps) {
         className="absolute top-0 left-0 right-0 bg-white shadow-2xl border-b border-slate-200 flex flex-col"
         style={{
           animation: "drawerPop 0.26s cubic-bezier(0.2, 0.9, 0.3, 1)",
-          transformOrigin: document.documentElement.dir === "rtl" ? "top left" : "top right",
+          transformOrigin: isRtl ? "top left" : "top right",
           maxHeight: "85vh",
         }}
         onClick={(e) => e.stopPropagation()}
