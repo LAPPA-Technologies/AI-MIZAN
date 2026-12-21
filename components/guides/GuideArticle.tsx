@@ -286,7 +286,17 @@ export default function GuideArticle({ guide, lang, dict }: Props) {
               {/* Article refs */}
               {section.articleRefs && section.articleRefs.length > 0 && (
                 <div className="flex flex-wrap gap-2 pt-1">
-                  {section.articleRefs.map((ref) => (
+                  {section.articleRefs.map((ref) => ref.url ? (
+                    <a
+                      key={`${ref.code}-${ref.number}`}
+                      href={ref.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-green-200 bg-green-50 px-3 py-1 text-xs font-semibold text-green-800 hover:bg-green-100 transition-colors"
+                    >
+                      {isAr ? `المادة ${ref.number}` : `Art. ${ref.number}`} (PDF)
+                    </a>
+                  ) : (
                     <button
                       key={`${ref.code}-${ref.number}`}
                       onClick={() => openArticleRef(ref.number, ref.code, ref.labelAr)}
@@ -307,7 +317,7 @@ export default function GuideArticle({ guide, lang, dict }: Props) {
       </div>
 
       {/* ── ZONE 4: Embedded calculator ── */}
-      {guide.relatedCalculator && ["heritage", "licenciement", "loyer"].includes(guide.relatedCalculator) && (
+      {guide.relatedCalculator && ["heritage", "licenciement", "loyer", "conges"].includes(guide.relatedCalculator) && (
         <section className="space-y-4 rounded-2xl border border-green-100 bg-green-50/30 p-5 sm:p-6">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-600 text-white">
@@ -333,7 +343,7 @@ export default function GuideArticle({ guide, lang, dict }: Props) {
             }
           >
             {guide.relatedCalculator === "heritage" && <HeritageCalculator dict={dict} lang={lang} />}
-            {(guide.relatedCalculator === "licenciement" || guide.relatedCalculator === "loyer") && (
+            {guide.relatedCalculator !== "heritage" && (
               <LegalSimulator slug={guide.relatedCalculator} dict={dict} lang={lang} initial={{}} />
             )}
           </Suspense>
