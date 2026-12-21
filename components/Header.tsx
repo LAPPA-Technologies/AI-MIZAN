@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "./HoverLink";
-import { useEffect, useState } from "react";
 import LanguageDropdown from "./LanguageDropdown";
 import MobileNav from "./MobileNav";
 
@@ -10,16 +9,6 @@ type HeaderProps = {
 };
 
 const Header = ({ labels }: HeaderProps) => {
-  const [isRTL, setIsRTL] = useState(false);
-
-  useEffect(() => {
-    const dir = document.documentElement.dir;
-    const lang = document.documentElement.lang;
-    const cookieMatch = document.cookie.match(/(?:^|; )locale=([^;]+)/);
-    const locale = cookieMatch?.[1] ? decodeURIComponent(cookieMatch[1]) : lang;
-    setIsRTL(dir === "rtl" || locale === "ar");
-  }, []);
-
   const navItems = [
     { href: "/simulateurs", label: labels.navSimulators || "Simulators" },
     { href: "/laws", label: labels.navLaws },

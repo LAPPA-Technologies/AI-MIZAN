@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buildMetadata } from "../../../lib/seo";
 import Container from "../../../components/Container";
 import Footer from "../../../components/Footer";
 import { prisma } from "../../../lib/prisma";
@@ -33,6 +34,11 @@ function stripDiacritics(text: string): string {
 type Props = {
   searchParams: Promise<{ q?: string; lang?: string; article?: string }>;
 };
+
+export async function generateMetadata() {
+  const dict = getDictionary(await getLocale());
+  return buildMetadata({ path: "/laws/search", title: dict.lawsTitle, description: dict.lawsSubtitle, index: false });
+}
 
 const SearchPage = async ({ searchParams }: Props) => {
   const locale = await getLocale();

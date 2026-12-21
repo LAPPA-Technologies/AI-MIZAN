@@ -2,6 +2,9 @@ import Link from "next/link";
 import Container from "../../components/Container";
 import Footer from "../../components/Footer";
 import { getDictionary, getLocale } from "../../lib/i18n";
+import { pageMetadata } from "../../lib/seo";
+
+export const generateMetadata = () => pageMetadata("/services");
 
 // All page content carries its own AR/FR/EN strings so an Arabic page never
 // falls back to French or English text.

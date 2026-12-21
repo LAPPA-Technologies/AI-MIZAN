@@ -1,13 +1,16 @@
 import { getDictionary, getLocale } from "../../../lib/i18n";
+import { buildMetadata } from "../../../lib/seo";
 import DivorceComingSoon from "../../../components/simulators/DivorceComingSoon";
 
 export async function generateMetadata() {
   const locale = await getLocale();
   const dict = getDictionary(locale);
-  return {
-    title: `${dict.simDivorceTitle} — AI-Mizan`,
+  return buildMetadata({
+    path: "/simulateurs/divorce",
+    title: dict.simDivorceTitle,
     description: dict.simDivorceDescription,
-  };
+    index: false, // not available yet
+  });
 }
 
 export default async function DivorcePage() {
