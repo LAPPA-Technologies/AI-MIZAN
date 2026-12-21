@@ -23,7 +23,7 @@ const L = {
     fr: "Calculateurs juridiques, guides pratiques et textes officiels du droit marocain, au même endroit.",
     en: "Legal calculators, practical guides and the official texts of Moroccan law, in one place.",
   },
-  searchPlaceholder: { ar: "ابحث في القوانين: النفقة، الحضانة…", fr: "Rechercher dans les lois : pension, garde…", en: "Search the laws: alimony, custody…" },
+  searchPlaceholder: { ar: "ابحث عن حاسبة أو دليل أو قانون", fr: "Chercher un calculateur, un guide ou une loi", en: "Find a calculator, guide or law" },
   search: { ar: "بحث", fr: "Rechercher", en: "Search" },
   situationsTitle: { ar: "تصفح حسب المجال", fr: "Parcourir par domaine", en: "Browse by topic" },
   toolsTitle: { ar: "جميع الحاسبات", fr: "Tous les calculateurs", en: "All calculators" },
@@ -86,6 +86,15 @@ const TOOLS: { icon: ReactNode; href: string; tint: string; title: T; desc: T }[
   { icon: I.shop, href: "/simulateurs/auto-entrepreneur", tint: "from-violet-500 to-indigo-700",
     title: { ar: "المقاول الذاتي", fr: "Auto-entrepreneur", en: "Self-employed" },
     desc: { ar: "الضريبة وسقوف رقم المعاملات", fr: "Impôt et plafonds de chiffre d'affaires", en: "Tax and turnover ceilings" } },
+  { icon: icon("M6 4v3M18 4v3M4 8h16v12H4zM4 12h16"), href: "/simulateurs/conges", tint: "from-emerald-500 to-teal-700",
+    title: { ar: "العطلة السنوية", fr: "Congés payés", en: "Paid leave" },
+    desc: { ar: "عدد أيام العطلة المستحقة", fr: "Nombre de jours de congé dus", en: "Days of leave you are owed" } },
+  { icon: icon("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"), href: "/simulateurs/heures-supplementaires", tint: "from-blue-500 to-indigo-700",
+    title: { ar: "الساعات الإضافية", fr: "Heures supplémentaires", en: "Overtime" },
+    desc: { ar: "تقدير أجر الساعات الإضافية", fr: "Estimation de la majoration", en: "Estimated overtime pay" } },
+  { icon: icon("M4 19V9M10 19V5M16 19v-7M21 19H3"), href: "/simulateurs/prime-anciennete", tint: "from-orange-500 to-amber-700",
+    title: { ar: "علاوة الأقدمية", fr: "Prime d'ancienneté", en: "Seniority bonus" },
+    desc: { ar: "النسبة حسب سنوات العمل", fr: "Taux selon les années de travail", en: "Rate by years of work" } },
 ];
 
 const SITUATIONS: { icon: ReactNode; href: string; tint: string; title: T }[] = [
@@ -101,9 +110,9 @@ const SERVICES: { icon: ReactNode; href: string; tint: string; title: T; desc: T
   { icon: icon("M5 17h14M6 17l1.5-6h9L18 17M7 17v2M17 17v2M8 14h.01M16 14h.01"), href: "/conduite", tint: "text-amber-700 bg-amber-50",
     title: { ar: "رخصة السياقة والمخالفات", fr: "Permis et amendes", en: "Driving licence and fines" },
     desc: { ar: "النقط، الغرامات، وما تفعله بعد مخالفة أو حادثة", fr: "Points, amendes, démarches après une infraction ou un accident", en: "Points, fines, what to do after a ticket or accident" } },
-  { icon: I.court, href: "/services/courts", tint: "text-slate-700 bg-slate-100",
-    title: { ar: "دليل المحاكم", fr: "Annuaire des tribunaux", en: "Courts directory" },
-    desc: { ar: "عناوين المحاكم واختصاصاتها", fr: "Adresses et compétences des juridictions", en: "Court addresses and jurisdiction" } },
+  { icon: I.court, href: "/services#courts", tint: "text-slate-700 bg-slate-100",
+    title: { ar: "المحاكم", fr: "Tribunaux", en: "Courts" },
+    desc: { ar: "أنواع المحاكم واختصاصاتها", fr: "Types de tribunaux et compétences", en: "Types of courts and what they handle" } },
   { icon: icon("M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"), href: "/services#contacts", tint: "text-rose-600 bg-rose-50",
     title: { ar: "أرقام الطوارئ", fr: "Numéros d'urgence", en: "Emergency numbers" },
     desc: { ar: "الشرطة، الدرك، الإسعاف، خطوط الاستماع", fr: "Police, gendarmerie, secours, lignes d'écoute", en: "Police, gendarmerie, ambulance, helplines" } },
@@ -240,7 +249,6 @@ const HomePage = async () => {
               <span className="flex items-center ps-2 text-slate-400">{I.search}</span>
               <input name="q" required placeholder={L.searchPlaceholder[lang]} aria-label={L.search[lang]}
                 className="flex-1 min-w-0 bg-transparent px-1 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none" />
-              <input type="hidden" name="lang" value={contentLang} />
               <button type="submit" className="rounded-lg bg-green-700 px-4 text-sm font-semibold text-white hover:bg-green-800">{L.search[lang]}</button>
             </form>
             <div className="flex flex-wrap gap-2">
