@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { getDictionary, getLocale } from "../../lib/i18n";
+import { buildMetadata } from "../../lib/seo";
 import { SPECS } from "../../lib/calculators/specs";
 import { tr, type Tri } from "../../lib/calculators/sources";
 
 export async function generateMetadata() {
   const locale = await getLocale();
   const dict = getDictionary(locale);
-  return {
-    title: `${dict.simulatorsHubTitle} — AI-Mizan`,
+  return buildMetadata({
+    path: "/simulateurs",
+    title: dict.simulatorsHubTitle,
     description: dict.simulatorsHubSubtitle,
-  };
+  });
 }
 
 type Card = { slug: string; icon: string; title: Tri; desc: Tri; lawRef: Tri; ready: boolean };

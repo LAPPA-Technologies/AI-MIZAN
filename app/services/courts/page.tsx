@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { courts, courtTypeLabels, courtTypeIcons, regions, getAllCities, getAllCourtTypes } from "../../../data/courts";
 import type { Court, CourtType } from "../../../data/courts";
-import { getClientDictionary } from "../../../lib/i18nClient";
+import { useClientDictionary } from "../../../lib/i18nClient";
 
 // Arabic and English names for the cities used in data/courts.ts.
 const CITY_NAMES: Record<string, { ar: string; en: string }> = {
@@ -19,7 +19,7 @@ const CITY_NAMES: Record<string, { ar: string; en: string }> = {
 };
 
 const CourtsPage = () => {
-  const dict = getClientDictionary();
+  const dict = useClientDictionary();
   const locale = (dict.language as "fr" | "ar" | "en") || "fr";
   const isRTL = locale === "ar";
 

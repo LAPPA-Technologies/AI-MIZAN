@@ -1,4 +1,5 @@
 import Container from "../../components/Container";
+import { buildMetadata } from "../../lib/seo";
 import Footer from "../../components/Footer";
 import InstitutionsView from "../../components/InstitutionsView";
 import { getDictionary, getLocale } from "../../lib/i18n";
@@ -29,7 +30,7 @@ function pickLang(locale: string): Lang {
 
 export async function generateMetadata() {
   const lang = pickLang(await getLocale());
-  return { title: `${S.metaTitle[lang]} — AI-Mizan`, description: S.metaDesc[lang] };
+  return buildMetadata({ path: "/parlement", title: S.metaTitle[lang], description: S.metaDesc[lang] });
 }
 
 export default async function ParliamentPage() {

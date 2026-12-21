@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { getClientDictionary } from "../lib/i18nClient";
+import { useClientDictionary } from "../lib/i18nClient";
 
 /**
  * ChatAccessGate — Wraps the chat page.
@@ -11,7 +11,7 @@ import { getClientDictionary } from "../lib/i18nClient";
  */
 export default function ChatAccessGate({ children }: { children: React.ReactNode }) {
   const [hasAccess, setHasAccess] = useState<boolean | null>(null);
-  const dict = getClientDictionary();
+  const dict = useClientDictionary();
 
   useEffect(() => {
     const isPublic = process.env.NEXT_PUBLIC_CHAT_PUBLIC === "true";
