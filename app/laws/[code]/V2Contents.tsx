@@ -26,7 +26,7 @@ export default async function V2Contents({ code, ui, lawTitle, subtitle, v2 }: P
   const L = V2_LABELS;
   return (
     <Container>
-      <div className="section max-w-3xl mx-auto space-y-6" dir="rtl" lang="ar">
+      <div className="handoff section max-w-3xl mx-auto space-y-6" dir="rtl" lang="ar">
         <header className="space-y-2">
           <h1 className="text-3xl font-bold text-slate-900">{lawTitle}</h1>
           <p className="text-sm text-slate-600">{subtitle}</p>
