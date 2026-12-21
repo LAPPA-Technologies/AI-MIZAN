@@ -61,7 +61,11 @@ function renderContent(text: string): React.ReactNode {
     });
   }
 
-  const blocks = text.split(/\n\n+/);
+  // A list may directly follow or precede a line of text: make it its own block.
+  const blocks = text
+    .replace(/^(?!- )(.+)\n(?=- )/gm, "$1\n\n")
+    .replace(/^(- .+)\n(?!- |\n)/gm, "$1\n\n")
+    .split(/\n\n+/);
   return blocks.map((block, bi) => {
     const trimmed = block.trim();
 
@@ -139,7 +143,7 @@ function renderContent(text: string): React.ReactNode {
     }
 
     return (
-      <p key={bi} className="text-lg text-slate-700 leading-9 mb-4">
+      <p key={bi} className="whitespace-pre-line text-lg text-slate-700 leading-9 mb-4">
         {renderInline(trimmed)}
       </p>
     );
@@ -210,13 +214,10 @@ export default function GuideArticle({ guide, lang, dict }: Props) {
           <span className="text-slate-700 truncate max-w-[180px]">{title}</span>
         </nav>
 
-        {/* Category + free badge */}
+        {/* Category */}
         <div className="flex flex-wrap items-center gap-2">
           <span className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${colors.badge}`}>
             {catLabel}
-          </span>
-          <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-            {dict.guideFreeLabel}
           </span>
         </div>
 
@@ -409,14 +410,11 @@ export default function GuideArticle({ guide, lang, dict }: Props) {
             className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 hover:border-green-300 hover:shadow-sm transition-all"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-green-100 text-green-700 text-lg">
-              👨‍👩‍👧
+              📚
             </span>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-slate-800">
-                {dict.guideFamilyLawGuide}
-              </p>
-              <p className="text-xs text-slate-500 truncate">
-                {dict.guideFamilyLawDesc}
+                {dict.guideBreadcrumbGuides}
               </p>
             </div>
           </Link>

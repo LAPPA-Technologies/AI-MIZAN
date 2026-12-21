@@ -574,7 +574,7 @@ Includes remaining salary, unused leave days, and any outstanding bonuses.`,
 
 يُضاف إلى ذلك: تعويض أجل الإشعار (شهر إلى 3 أشهر حسب الفئة المهنية).
 
-احسب تعويضك الدقيق باستخدام حاسبتنا المجانية:`,
+قدر تعويضك باستخدام الحاسبة:`,
         contentFr: `L'indemnité de licenciement se calcule selon une formule légale définie aux articles 52 et 53 du Code du Travail.
 
 **Formule de base:**
@@ -604,7 +604,7 @@ Employee with 8 years of service, gross salary 8,000 MAD:
 - Years 6-8: 3 × 144 × 41.88 = **18,092 MAD**
 - **Total compensation: 38,197 MAD**
 
-Calculate your exact compensation using our free calculator:`,
+Estimate your compensation with the calculator:`,
         articleRefs: [
           { number: "52", code: "labor_code", labelAr: "حساب التعويض", labelFr: "Calcul de l'indemnité", labelEn: "Compensation calculation" },
           { number: "53", code: "labor_code", labelAr: "الأقدمية", labelFr: "Ancienneté", labelEn: "Seniority" },
@@ -727,21 +727,21 @@ If the judgment is unfavorable: appeal within 30 days.`,
         "لا يمكن للمالك الاحتفاظ بالضمان دون مبرر — البلى الطبيعي لا يُخصم",
         "يُرجَّع الضمان بعد تسليم المفاتيح وإعداد محضر الخروج وتسوية الحسابات",
         "إذا رفض المالك، يحق لك رفع طلب استعجالي أمام المحكمة الابتدائية",
-        "احسب ضمانك الدقيق باستخدام حاسبة الكراء المجانية",
+        "قدر ضمانك باستخدام حاسبة الكراء",
       ],
       fr: [
         "La Loi 67-12 plafonne la caution à 2 mois de loyer (Art. 6) — toute clause contraire est nulle",
         "Le bailleur ne peut retenir la caution sans justification légale — l'usure normale n'est pas déductible",
         "Restitution après remise des clés, état des lieux de sortie et règlement de tous les comptes",
         "En cas de refus, saisine possible du juge des référés pour restitution forcée",
-        "Calculez votre dépôt exact avec notre simulateur gratuit",
+        "Estimez votre dépôt avec le calculateur",
       ],
       en: [
         "Law 67-12 caps the rent deposit at 2 months' rent (Art. 6) — any contrary clause is void",
         "The landlord cannot retain the deposit without legal justification — normal wear and tear is not deductible",
         "Return after handing back keys, completing exit inspection, and settling all accounts",
         "If the landlord refuses, you can apply to the urgent matters judge for forced restitution",
-        "Calculate your exact deposit using our free simulator",
+        "Estimate your deposit with the calculator",
       ],
     },
     sections: [

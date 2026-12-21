@@ -32,7 +32,9 @@ export default function DocumentFormPage() {
 
   const config = useMemo(() => getDocumentFormConfig(slug), [slug]);
   const [formData, setFormData] = useState<Record<string, unknown>>({});
-  const [refNumber] = useState(() => generateRefNumber());
+  // Random, so set after load: the server and the browser must render the same page first.
+  const [refNumber, setRefNumber] = useState("");
+  useEffect(() => setRefNumber(generateRefNumber()), []);
   const [previewLang, setPreviewLang] = useState<Locale>(locale);
   const [generated, setGenerated] = useState(false);
   const [generating, setGenerating] = useState(false);
