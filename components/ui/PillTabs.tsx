@@ -43,7 +43,7 @@ export default function PillTabs<T extends string>({ options, value, onChange, l
           type="button"
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
-          className={`relative whitespace-nowrap rounded-lg text-sm font-semibold ${compact ? "px-3 py-1" : "px-4 py-2"} ${o.value === value ? "text-green-700" : "text-slate-600 hover:text-slate-800"}`}
+          className={`relative rounded-lg text-sm font-semibold ${compact ? "whitespace-nowrap px-3 py-1" : "px-3 py-2 sm:px-4"} ${o.value === value ? "text-green-700" : "text-slate-600 hover:text-slate-800"}`}
         >
           {o.label}
         </button>
