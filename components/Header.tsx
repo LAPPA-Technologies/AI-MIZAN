@@ -4,6 +4,12 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import LanguageDropdown from "./LanguageDropdown";
 import MobileNav from "./MobileNav";
+import HeaderSearch from "./ui/HeaderSearch";
+
+const SEARCH = {
+  label: { ar: "البحث في القوانين", fr: "Rechercher dans les lois", en: "Search the laws" },
+  placeholder: { ar: "مادة، موضوع…", fr: "Article, sujet…", en: "Article, topic…" },
+};
 
 type HeaderProps = {
   labels: Record<string, string>;
@@ -11,6 +17,7 @@ type HeaderProps = {
 
 const Header = ({ labels }: HeaderProps) => {
   const [isRTL, setIsRTL] = useState(false);
+  const [locale, setLocale] = useState<"ar" | "fr" | "en">("ar");
 
   useEffect(() => {
     const dir = document.documentElement.dir;
@@ -18,6 +25,7 @@ const Header = ({ labels }: HeaderProps) => {
     const cookieMatch = document.cookie.match(/(?:^|; )locale=([^;]+)/);
     const locale = cookieMatch?.[1] ? decodeURIComponent(cookieMatch[1]) : lang;
     setIsRTL(dir === "rtl" || locale === "ar");
+    if (locale === "fr" || locale === "en" || locale === "ar") setLocale(locale);
   }, []);
 
   const navItems = [
@@ -32,7 +40,7 @@ const Header = ({ labels }: HeaderProps) => {
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/90 backdrop-blur-xl shadow-sm">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
-        <div className="flex items-center justify-between h-16 lg:h-18 gap-4">
+        <div className="relative flex items-center justify-between h-16 lg:h-18 gap-4">
 
           {/* Logo — always on the inline-start side */}
           <Link
@@ -69,10 +77,13 @@ const Header = ({ labels }: HeaderProps) => {
           </nav>
 
           {/* Right actions */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1 shrink-0">
+
+            {/* Law search — a magnifier that opens into a field */}
+            <HeaderSearch label={SEARCH.label[locale]} placeholder={SEARCH.placeholder[locale]} lang={locale === "ar" ? "ar" : "fr"} />
 
             {/* Language — far right on desktop */}
-            <div className="hidden lg:block ms-9">
+            <div className="hidden lg:block ms-3">
               <LanguageDropdown />
             </div>
 
