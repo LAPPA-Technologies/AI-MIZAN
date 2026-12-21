@@ -3,6 +3,7 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { checkRateLimit } from "../../../../lib/rateLimit";
+import { ADMIN_SESSION_SECONDS, createAdminSessionToken } from "../../../../lib/adminAuth";
 import crypto from "crypto";
 
 /** Timing-safe string comparison to prevent timing attacks */
@@ -42,14 +43,7 @@ export const POST = async (request: Request) => {
     return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
   }
 
-  // Generate a deterministic HMAC-signed session token.
-  // This avoids in-memory session stores that break on Vercel serverless
-  // (each invocation may be a fresh process with no shared memory).
-  // Security: only someone who knows ADMIN_SECRET can produce a valid token.
-  const sessionToken = crypto
-    .createHmac("sha256", adminSecret)
-    .update("ai-mizan-admin-session-v1")
-    .digest("hex");
+  const sessionToken = await createAdminSessionToken(adminSecret);
 
   const response = NextResponse.json({ success: true });
 
@@ -58,7 +52,7 @@ export const POST = async (request: Request) => {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
-    maxAge: 86400,
+    maxAge: ADMIN_SESSION_SECONDS,
     path: "/",
   });
 
@@ -68,7 +62,7 @@ export const POST = async (request: Request) => {
     httpOnly: false,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
-    maxAge: 86400,
+    maxAge: ADMIN_SESSION_SECONDS,
     path: "/",
   });
 
