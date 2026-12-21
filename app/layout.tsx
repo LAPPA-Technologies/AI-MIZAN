@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import "./globals.css";
 import Header from "../components/Header";
+import ReportError from "../components/ReportError";
 import { SITE_URL } from "../lib/seo";
 import { LocaleProvider } from "../lib/i18nClient";
 import { getDictionary, getLocale, getLocaleMeta } from "../lib/i18n";
-import { Analytics } from "@vercel/analytics/next";
 
 // Used by pages without their own title, such as "not found".
 export async function generateMetadata() {
@@ -40,7 +40,13 @@ const RootLayout = async ({ children }: { children: ReactNode }) => {
             {children}
           </main>
         </LocaleProvider>
-        <Analytics />
+        <ReportError
+          question={dict.reportQuestion}
+          action={dict.reportAction}
+          subject={dict.reportSubject}
+          pageLabel={dict.reportPage}
+          prompt={dict.reportPrompt}
+        />
       </body>
     </html>
   );

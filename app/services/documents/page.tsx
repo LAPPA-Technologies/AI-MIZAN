@@ -217,19 +217,9 @@ const DocumentsPage = () => {
           </div>
         )}
 
-        {/* CTA */}
-        <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl border border-green-200 text-center space-y-3 py-8 px-4">
-          <h3 className="text-lg font-bold text-slate-900">
-            {tr("serviceCta", locale)}
-          </h3>
-          <p className="text-sm text-slate-600 max-w-md mx-auto">
-            {tr("serviceCtaBody", locale)}
-          </p>
-        </div>
-
         {/* Footer */}
         <footer className="text-center text-xs text-slate-400 pb-4">
-          <p>© 2026 AI-Mizan · {dict.disclaimer || "Legal information only. Does not replace a licensed lawyer."}</p>
+          <p>© 2026 AI-Mizan · {dict.disclaimer || "General legal information, not legal advice."}</p>
         </footer>
       </div>
     </div>
