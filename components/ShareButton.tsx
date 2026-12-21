@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLocale } from "../lib/i18nClient";
 
 // One share button for every page: on phones it opens the system share sheet
 // (WhatsApp, Instagram, Facebook, Messages…); where the browser has no share
@@ -9,7 +10,7 @@ type Props = {
   title: string;
   text?: string;
   url?: string; // defaults to the current page
-  lang?: string; // defaults to the page's <html lang>
+  lang?: string; // defaults to the page language
   className?: string;
 };
 
@@ -20,13 +21,12 @@ const L = {
 };
 
 export default function ShareButton({ title, text, url, lang: langProp, className = "" }: Props) {
-  const [pageLang, setPageLang] = useState("ar");
+  const pageLang = useLocale();
   const lang = langProp ?? pageLang;
   const pick = (t: { ar: string; fr: string; en: string }) => (lang === "ar" ? t.ar : lang === "fr" ? t.fr : t.en);
   const [canShare, setCanShare] = useState(false);
   const [copied, setCopied] = useState(false);
   useEffect(() => {
-    setPageLang(document.documentElement.lang || "ar");
     // Share sheets are for touch devices; desktop Chrome/Edge also expose navigator.share but a link copy is clearer there.
     setCanShare(typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches);
   }, []);

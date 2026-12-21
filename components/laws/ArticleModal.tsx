@@ -86,7 +86,7 @@ export default function ArticleModal({ articleRef, lang, dict, onClose }: Articl
           <button
             onClick={onClose}
             className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 transition-colors shrink-0 mt-1"
-            aria-label="Close"
+            aria-label={dict.closeLabel}
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />

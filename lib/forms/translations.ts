@@ -19,7 +19,7 @@ type TranslationKey =
   | "cityPlaceholder" | "courtPlaceholder" | "selectPlaceholder" | "selectCityFirst"
   | "addItem" | "removeItem" | "remove"
   | "reviewConfirmTitle" | "reviewConfirmDesc"
-  | "pdfTitle" | "pdfSubtitle" | "pdfPage" | "pdfSignature"
+  | "pdfPage" | "pdfSignature"
   | "today" | "livePreview" | "documentGenerated" | "startForm" | "serviceCta" | "serviceCtaBody" | "paymentDayInvalid";
 
 export const formTranslations: Record<TranslationKey, I18nString> = {
@@ -79,8 +79,6 @@ export const formTranslations: Record<TranslationKey, I18nString> = {
   reviewConfirmTitle:  { ar: "تأكيد المعلومات", fr: "Confirmation des informations", en: "Confirm Information" },
   reviewConfirmDesc:   { ar: "يرجى مراجعة جميع المعلومات المدخلة والتأكد من صحتها قبل توليد الوثيقة.", fr: "Veuillez vérifier toutes les informations saisies avant de générer le document.", en: "Please verify all entered information before generating the document." },
 
-  pdfTitle:            { ar: "المملكة المغربية", fr: "Royaume du Maroc", en: "Kingdom of Morocco" },
-  pdfSubtitle:         { ar: "وزارة العدل", fr: "Ministère de la Justice", en: "Ministry of Justice" },
   pdfPage:             { ar: "صفحة", fr: "Page", en: "Page" },
   pdfSignature:        { ar: "التوقيع", fr: "Signature", en: "Signature" },
 

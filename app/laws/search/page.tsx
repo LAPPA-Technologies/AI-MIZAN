@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buildMetadata } from "../../../lib/seo";
 import Container from "../../../components/Container";
 import Footer from "../../../components/Footer";
 import { getDictionary, getLocale } from "../../../lib/i18n";
@@ -21,6 +22,11 @@ const L = {
 } satisfies Record<string, T>;
 
 type Props = { searchParams: Promise<{ q?: string | string[] }> };
+
+export async function generateMetadata() {
+  const dict = getDictionary(await getLocale());
+  return buildMetadata({ path: "/laws/search", title: dict.lawsTitle, description: dict.lawsSubtitle, index: false });
+}
 
 const SearchPage = async ({ searchParams }: Props) => {
   const locale = await getLocale();

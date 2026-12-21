@@ -2,24 +2,14 @@
 
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
-import { courts, courtTypeLabels, courtTypeIcons, regions, getAllCities, getAllCourtTypes } from "../../../data/courts";
+import { courts, courtTypeLabels, courtTypeIcons, regions, getAllCities, getAllCourtTypes, CITY_NAMES } from "../../../data/courts";
 import type { Court, CourtType } from "../../../data/courts";
-import { getClientDictionary } from "../../../lib/i18nClient";
+import { useClientDictionary } from "../../../lib/i18nClient";
 
-// Arabic and English names for the cities used in data/courts.ts.
-const CITY_NAMES: Record<string, { ar: string; en: string }> = {
-  Casablanca: { ar: "الدار البيضاء", en: "Casablanca" },
-  Rabat: { ar: "الرباط", en: "Rabat" },
-  "Fès": { ar: "فاس", en: "Fez" },
-  Marrakech: { ar: "مراكش", en: "Marrakesh" },
-  Tanger: { ar: "طنجة", en: "Tangier" },
-  Agadir: { ar: "أكادير", en: "Agadir" },
-  Oujda: { ar: "وجدة", en: "Oujda" },
-  "Meknès": { ar: "مكناس", en: "Meknes" },
-};
+
 
 const CourtsPage = () => {
-  const dict = getClientDictionary();
+  const dict = useClientDictionary();
   const locale = (dict.language as "fr" | "ar" | "en") || "fr";
   const isRTL = locale === "ar";
 
@@ -39,7 +29,7 @@ const CourtsPage = () => {
         const matchName =
           court.name.fr.toLowerCase().includes(q) ||
           court.name.ar.includes(q) ||
-          court.name.en.toLowerCase().includes(q);
+          (court.name.en ?? "").toLowerCase().includes(q);
         const matchAddress =
           court.address.fr.toLowerCase().includes(q) ||
           court.address.ar.includes(q);

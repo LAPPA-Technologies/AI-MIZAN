@@ -1,10 +1,16 @@
 import Link from "next/link";
+import { buildMetadata } from "../../lib/seo";
 import Container from "../../components/Container";
 import Footer from "../../components/Footer";
 import { getDictionary, getLocale } from "../../lib/i18n";
 import { officialPdfUrl, outdatedCodes } from "../../lib/lawCatalogue";
 import { getLawMetadata } from "../../lib/lawMetadata";
 import { LEGAL_CHANGES } from "../../lib/legalChanges";
+
+export async function generateMetadata() {
+  const dict = getDictionary(await getLocale());
+  return buildMetadata({ path: "/updates", title: dict.updatesTitle, description: dict.updatesSubtitle });
+}
 
 // A short, hand-checked list of changes in the law. It reads no database.
 const UpdatesPage = async () => {

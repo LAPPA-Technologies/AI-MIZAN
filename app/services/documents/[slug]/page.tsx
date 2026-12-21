@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { getClientDictionary } from "../../../../lib/i18nClient";
+import { useClientDictionary } from "../../../../lib/i18nClient";
+import { localizeBasis } from "../../../../lib/forms/legalBasis";
 import { getDocumentFormConfig } from "../../../../lib/forms/formConfigs";
 import { categoryLabels, t as tr } from "../../../../lib/forms/translations";
 import { generateRefNumber } from "../../../../lib/forms/documentTemplates";
@@ -26,7 +27,7 @@ export default function DocumentFormPage() {
   const params = useParams();
   const slug = typeof params.slug === "string" ? params.slug : "";
 
-  const dict = getClientDictionary();
+  const dict = useClientDictionary();
   const locale = (dict.language as Locale) || "ar";
   const isRTL = locale === "ar";
 
@@ -45,7 +46,7 @@ export default function DocumentFormPage() {
       <div className="min-h-screen bg-slate-50 flex items-center justify-center" dir={isRTL ? "rtl" : "ltr"}>
         <div className="text-center space-y-4">
           <p className="text-6xl">📄</p>
-          <h1 className="text-xl font-bold text-slate-900">Document not found</h1>
+          <h1 className="text-xl font-bold text-slate-900">{dict.documentNotFound}</h1>
           <Link href="/services/documents" className="text-green-600 hover:text-green-700 text-sm font-medium">
             ← {tr("backToDocuments", locale)}
           </Link>
@@ -115,7 +116,7 @@ export default function DocumentFormPage() {
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <span className="text-[10px] bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded-full font-semibold">
-                {config.legalBasis}
+                {localizeBasis(config.legalBasis, locale)}
               </span>
               <span className="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">
                 {categoryLabels[config.category]?.[locale] ?? config.category}

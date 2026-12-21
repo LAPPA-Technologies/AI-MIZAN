@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { prisma } from "../../../../../lib/prisma";
+import { getArticle, getArticleNumbers } from "../../../../../lib/lawReads";
 import { getDictionary, getLocale } from "../../../../../lib/i18n";
+import { articleSourceLabel } from "../../../../../lib/lawLabels";
 import { getLawShortName } from "../../../../../lib/lawMetadata";
 import { makeArticleLinksClickable } from "../../../../../lib/articleLinks";
 import ArticleLanguageSelector from "./ArticleLanguageSelector";
@@ -32,16 +33,15 @@ const ArticleDetailPage = async ({ params, searchParams }: Props) => {
 
   // Fetch all language versions of this article
   if (!isPlausibleArticle(code, article_number)) notFound();
-  const articles = keepSafe(await prisma.lawArticle.findMany({
-    where: { code, articleNumber: article_number },
-    orderBy: { language: "asc" },
-  }), code);
-
-  // A law rebuilt from the official PDF (v2) supplies the Arabic text instead of the
-  // legacy row, with its review state and official page.
-  const v2Range = lang === "ar" && /^\d+$/.test(article_number)
-    ? await getV2ArticleRange(code, Number(article_number), Number(article_number))
-    : null;
+  const [articleRows, v2Range] = await Promise.all([
+    getArticle(code, article_number),
+    // A law rebuilt from the official PDF (v2) supplies the Arabic text instead of the
+    // legacy row, with its review state and official page.
+    lang === "ar" && /^\d+$/.test(article_number)
+      ? getV2ArticleRange(code, Number(article_number), Number(article_number))
+      : null,
+  ]);
+  const articles = keepSafe(articleRows, code);
   const v2Article = v2Range?.articles[article_number] ?? null;
   const ui = uiLang(locale);
 
@@ -53,19 +53,11 @@ const ArticleDetailPage = async ({ params, searchParams }: Props) => {
   const articleText = v2Article ? v2Article.text : activeArticle?.text ?? "";
 
   // ── Related articles: same chapter, numerically sorted ──
-  const relatedWhere: Record<string, unknown> = {
-    code,
-    NOT: { articleNumber: article_number },
-    language: lang,
-  };
-  if (activeArticle?.chapter) {
-    relatedWhere.chapter = activeArticle.chapter;
-  }
-  const relatedRaw = keepSafe(await prisma.lawArticle.findMany({
-    where: relatedWhere,
-    select: { id: true, articleNumber: true, chapter: true },
-    distinct: ["articleNumber"],
-  }), code);
+  const [chapterNumbers, lawNumbers] = await Promise.all([
+    getArticleNumbers(code, lang, activeArticle?.chapter || null),
+    getArticleNumbers(code, lang, null),
+  ]);
+  const relatedRaw = keepSafe(chapterNumbers, code).filter((a) => a.articleNumber !== article_number);
   // Numeric sort + take closest 5
   const currentNum = articleSortKey(article_number);
   const related = relatedRaw
@@ -77,11 +69,7 @@ const ArticleDetailPage = async ({ params, searchParams }: Props) => {
     .slice(0, 5);
 
   // ── Prev / Next article navigation ──
-  const allArticleNumbers = keepSafe(await prisma.lawArticle.findMany({
-    where: { code, language: lang },
-    select: { articleNumber: true },
-    distinct: ["articleNumber"],
-  }), code);
+  const allArticleNumbers = keepSafe(lawNumbers, code);
   const sorted = [...new Set(allArticleNumbers.map((a) => a.articleNumber))]
     .sort((a, b) => articleSortKey(a) - articleSortKey(b));
   const currentIdx = sorted.indexOf(article_number);
@@ -94,7 +82,7 @@ const ArticleDetailPage = async ({ params, searchParams }: Props) => {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-8 md:py-10 space-y-8">
       {/* ── Breadcrumb ── */}
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
+      <nav aria-label={dict.breadcrumbLabel} className="flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
         <Link href="/laws" className="hover:text-green-700 transition-colors">
           {dict.navLaws || "Laws"}
         </Link>

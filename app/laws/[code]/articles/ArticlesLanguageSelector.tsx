@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useClientDictionary } from "../../../../lib/i18nClient";
 
 type ArticlesLanguageSelectorProps = {
   code: string;
@@ -10,6 +11,7 @@ type ArticlesLanguageSelectorProps = {
 
 const ArticlesLanguageSelector = ({ code, selectedLang, languageCounts }: ArticlesLanguageSelectorProps) => {
   const router = useRouter();
+  const dict = useClientDictionary();
 
   const getCount = (lang: string) => {
     const count = languageCounts.find(c => c.language === lang)?._count.id || 0;
@@ -27,13 +29,13 @@ const ArticlesLanguageSelector = ({ code, selectedLang, languageCounts }: Articl
         onClick={() => filterByLanguage('fr')}
         className={`px-3 py-1 rounded text-sm ${selectedLang === 'fr' ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-600'}`}
       >
-        FR ({getCount('fr')})
+        {dict.languageFrench} ({getCount('fr')})
       </button>
       <button
         onClick={() => filterByLanguage('ar')}
         className={`px-3 py-1 rounded text-sm ${selectedLang === 'ar' ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-600'}`}
       >
-        AR ({getCount('ar')})
+        {dict.languageArabic} ({getCount('ar')})
       </button>
     </div>
   );
