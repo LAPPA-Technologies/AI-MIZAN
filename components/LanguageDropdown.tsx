@@ -64,13 +64,13 @@ export default function LanguageDropdown() {
       </button>
 
       {open && (
-        <div className="absolute left-0 mt-2 w-44 rounded-lg bg-white border border-slate-100 shadow-lg py-1 z-50">
+        <div className="menu-pop absolute end-0 mt-2 w-44 rounded-lg bg-white border border-slate-100 shadow-lg py-1 z-50">
           {OPTIONS.map((opt) => (
             <button
               key={opt.value}
               type="button"
               onClick={() => setCookieAndReload(opt.value)}
-              className={`w-full text-left px-3 py-2 text-sm flex items-center gap-3 hover:bg-slate-50 transition ${locale === opt.value ? "bg-slate-50 font-semibold" : "text-slate-700"}`}
+              className={`w-full text-start px-3 py-2 text-sm flex items-center gap-3 hover:bg-slate-50 transition ${locale === opt.value ? "bg-slate-50 font-semibold" : "text-slate-700"}`}
             >
               <img
                 src={`https://flagcdn.com/${opt.flagCode}.svg`}
