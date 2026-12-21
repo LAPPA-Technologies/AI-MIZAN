@@ -162,7 +162,6 @@ const ArticlesPage = async ({ params, searchParams }: Props) => {
                     </div>
                   </div>
                   <p className="text-sm text-slate-600 leading-relaxed line-clamp-3">{article.text.slice(0, 250)}...</p>
-                  <div className="mt-2 text-xs text-slate-400">{dict.sourceLabel}: {article.source}</div>
                 </Link>
               ))}
             </div>
