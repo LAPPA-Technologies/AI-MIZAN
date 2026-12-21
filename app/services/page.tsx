@@ -216,10 +216,9 @@ const ServicesPage = async () => {
             <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
               🏛️ {dict.courtSystemTitle || "Moroccan Court System"}
             </h2>
-            <Link href="/services/courts" className="btn-primary text-xs py-1.5 px-4 inline-flex items-center gap-2">
-              📍 {dict.serviceCourts || "Full Courts Directory"}
-              <svg className="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
-            </Link>
+            <a href="https://www.justice.gov.ma" target="_blank" rel="noopener noreferrer" className="btn-outline text-xs py-1.5 px-4">
+              {lang === "ar" ? "موقع وزارة العدل" : lang === "fr" ? "Site du ministère de la Justice" : "Ministry of Justice website"}
+            </a>
           </div>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {COURTS.map((court) => (
