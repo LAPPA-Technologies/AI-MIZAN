@@ -12,6 +12,7 @@ type ArticleModalProps = {
 
 export default function ArticleModal({ articleRef, lang, dict, onClose }: ArticleModalProps) {
   const [text, setText] = useState<string | null>(null);
+  const [officialPdf, setOfficialPdf] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [notFound, setNotFound] = useState(false);
 
@@ -32,7 +33,7 @@ export default function ArticleModal({ articleRef, lang, dict, onClose }: Articl
       .then((r) => r.json())
       .then((data) => {
         const article = data.articles?.[0];
-        if (article?.text) setText(article.text);
+        if (article?.text) { setText(article.text); setOfficialPdf(article.officialPdf ?? null); }
         else setNotFound(true);
         setLoading(false);
       })
@@ -110,6 +111,16 @@ export default function ArticleModal({ articleRef, lang, dict, onClose }: Articl
               </div>
               <p className="text-sm text-slate-500">{dict.simArticleNotFound || "Article not available"}</p>
             </div>
+          )}
+          {text && (
+            <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
+              {lang === "ar" ? "نص غير مراجع بعد، وقد يتضمن أخطاء." : lang === "fr" ? "Texte non encore vérifié, il peut contenir des erreurs." : "Text not yet checked; it may contain errors."}{" "}
+              {officialPdf && (
+                <a href={officialPdf} target="_blank" rel="noopener noreferrer" className="font-semibold underline">
+                  {lang === "ar" ? "النص الرسمي (PDF)" : lang === "fr" ? "Texte officiel (PDF)" : "Official text (PDF)"}
+                </a>
+              )}
+            </p>
           )}
           {text && (
             <p className="text-base text-slate-700 leading-8 whitespace-pre-wrap">{text}</p>

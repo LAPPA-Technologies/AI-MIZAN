@@ -31,12 +31,12 @@ const Header = ({ labels }: HeaderProps) => {
           >
             <img
               src="/logo-112.png"
-              alt="Al-Mizan logo"
+              alt="AI-Mizan"
               className="h-9 w-9 object-contain"
             />
             <div className="leading-tight">
               <span className="block text-base font-bold text-slate-900 tracking-tight">
-                Al-Mizan
+                AI-Mizan
               </span>
               <span className="hidden sm:block text-[11px] text-green-700 font-medium tracking-wide uppercase">
                 {labels.headerTagline || "Moroccan Law Engine"}

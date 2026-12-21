@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "../../../lib/prisma";
-import { keepSafe } from "../../../lib/lawSafety";
+import { keepSafe, officialPdfFor } from "../../../lib/lawSafety";
 
 const FALLBACK_LANG_ORDER = ["fr", "ar"] as const;
 export const runtime = "nodejs";
@@ -85,6 +85,7 @@ export async function POST(request: Request) {
           articleNumber,
           language: chosen.language,
           text: chosen.text,
+          officialPdf: officialPdfFor(code),
           source: chosen.source ?? null,
           effectiveDate: chosen.effectiveDate ?? null,
           metadata

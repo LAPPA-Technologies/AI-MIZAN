@@ -17,6 +17,11 @@
   color-scheme: light;
 }
 
+/* Keep scroll targets clear of the sticky header (4rem tall) */
+html {
+  scroll-padding-top: 5rem;
+}
+
 body {
   background: #ffffff;
   color: #0b1724;

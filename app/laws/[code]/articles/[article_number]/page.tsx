@@ -140,10 +140,6 @@ const ArticleDetailPage = async ({ params, searchParams }: Props) => {
             </h2>
             {activeArticle || v2Article ? (
               <>
-                <p className="text-sm text-slate-400 italic mb-4">
-                  {articleSourceLabel(activeArticle?.source, locale)}
-                </p>
-
                 {/* Hierarchy tags — wrap naturally, no truncation */}
                 <div className="flex flex-wrap gap-2 mb-5">
                   {activeArticle?.book && (
@@ -197,18 +193,6 @@ const ArticleDetailPage = async ({ params, searchParams }: Props) => {
               <p className="mt-4 text-sm text-slate-500">{dict.citationsEmpty}</p>
             )}
           </div>
-
-          {/* Simplified explanation */}
-          {articleText && (
-            <div className="surface border-l-4 border-green-200 bg-green-50/30 p-5 sm:p-6">
-              <h2 className="text-xs font-bold uppercase tracking-[0.25em] text-green-700 mb-3">
-                {dict.articleSimplified}
-              </h2>
-              <p className="text-sm text-slate-600 italic leading-relaxed">
-                {dict.articleSimplifiedBody}
-              </p>
-            </div>
-          )}
 
           {/* ── Prev / Next navigation ── */}
           <div className="flex items-center justify-between gap-4 pt-2 border-t border-slate-100">
