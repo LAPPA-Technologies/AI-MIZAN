@@ -888,7 +888,11 @@ export const documentFormConfigs: DocumentFormConfig[] = [
 // (real rights code) such an act must be drawn up by a notary, adouls or a lawyer
 // admitted to the Court of Cassation, so a self-made contract would be void.
 const WITHDRAWN = new Set(["sale-contract"]);
-const available = () => documentFormConfigs.filter((c) => !WITHDRAWN.has(c.slug));
+// Only documents with written contract or request text are offered. The others
+// would print a bare list of the answers and stay hidden until a lawyer has
+// written or checked their text (see documentTemplates.ts).
+const WITH_TEXT = new Set(["custody-request", "lease-contract", "power-of-attorney", "divorce-petition"]);
+const available = () => documentFormConfigs.filter((c) => WITH_TEXT.has(c.slug) && !WITHDRAWN.has(c.slug));
 
 export function getDocumentFormConfig(slug: string): DocumentFormConfig | undefined {
   return available().find((c) => c.slug === slug);
