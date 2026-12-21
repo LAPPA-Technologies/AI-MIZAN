@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import Container from "../components/Container";
 import Footer from "../components/Footer";
 import { prisma } from "../lib/prisma";
+import { cachedRead } from "../lib/cachedRead";
 import { getDictionary, getLocale } from "../lib/i18n";
 import { getLawMetadata } from "../lib/lawMetadata";
 import { outdatedCodes } from "../lib/lawCatalogue";
@@ -142,17 +143,20 @@ const CHANGES: { code: string; text: T }[] = [
     en: "Alternative sanctions added to the Penal Code (law 43.22)." } },
 ];
 
+// Codes rebuilt from the official PDF carry a review status.
+const getReviewStatuses = cachedRead("home-review-status", () =>
+  prisma.law.findMany({
+    where: { legacyCode: { in: LIBRARY } },
+    select: { legacyCode: true, versions: { select: { status: true }, orderBy: { createdAt: "desc" }, take: 1 } },
+  }));
+
 const HomePage = async () => {
   const locale = await getLocale();
   const dict = getDictionary(locale);
   const lang: Lang = locale === "ar" || locale === "fr" || locale === "en" ? locale : "fr";
   const contentLang = lang === "en" ? "fr" : lang;
 
-  // Codes rebuilt from the official PDF carry a review status.
-  const v2 = await prisma.law.findMany({
-    where: { legacyCode: { in: LIBRARY } },
-    select: { legacyCode: true, versions: { select: { status: true }, orderBy: { createdAt: "desc" }, take: 1 } },
-  });
+  const v2 = await getReviewStatuses();
   const v2ByCode = new Map(v2.map((l) => [l.legacyCode!, l.versions[0]]));
   const big = TOOLS.slice(0, 4);
 

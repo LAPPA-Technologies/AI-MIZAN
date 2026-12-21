@@ -2,6 +2,7 @@ import Link from "next/link";
 import Container from "../../components/Container";
 import Footer from "../../components/Footer";
 import { prisma } from "../../lib/prisma";
+import { cachedRead } from "../../lib/cachedRead";
 import { getDictionary, getLocale } from "../../lib/i18n";
 import { getLawName, getLawShortName, getLawMetadata } from "../../lib/lawMetadata";
 import { catalogueLabels, officialPdfUrl, outdatedCodes, plannedLaws, type Domain } from "../../lib/lawCatalogue";
@@ -22,6 +23,9 @@ const codeIcons: Record<string, string> = {
   urbanism_code: "🏗️",
 };
 
+const getCodeStats = cachedRead("code-stats", () =>
+  prisma.lawArticle.groupBy({ by: ["code", "language"], _count: { id: true }, orderBy: [{ code: "asc" }, { language: "asc" }] }));
+
 const LawsPage = async () => {
   const locale = await getLocale();
   const dict = getDictionary(locale);
@@ -30,10 +34,7 @@ const LawsPage = async () => {
   const L = (["fr", "ar", "en"].includes(locale) ? locale : "fr") as "fr" | "ar" | "en";
 
   // Get all codes with counts per language
-  const codeStats = await prisma.lawArticle.groupBy({
-    by: ["code", "language"],
-    _count: { id: true },
-  });
+  const codeStats = await getCodeStats();
 
   // Build a map: code -> { total, langs: { fr: N, ar: N, en: N } }
   const codeMap = new Map<string, { total: number; langs: Record<string, number> }>();

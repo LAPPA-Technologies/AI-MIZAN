@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
+import Link from "./HoverLink";
 import LanguageDropdown from "./LanguageDropdown";
 
 type MobileNavProps = {
@@ -90,7 +90,7 @@ export default function MobileNav({ labels }: MobileNavProps) {
         <div className="flex items-center justify-between px-4 h-14 border-b border-slate-100 shrink-0">
           {/* The logo leads home, like the header logo */}
           <Link href="/" onClick={() => setIsOpen(false)} className="flex items-center gap-2" dir="ltr">
-            <img src="/ai-mizan-logo.png" alt="AI-Mizan" className="h-7 w-7 object-contain" />
+            <img src="/logo-112.png" alt="AI-Mizan" className="h-7 w-7 object-contain" />
             <span className="text-sm font-bold text-slate-900">AI-Mizan</span>
           </Link>
           <div className="flex items-center gap-2">
