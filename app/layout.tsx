@@ -3,7 +3,6 @@ import "./globals.css";
 import Header from "../components/Header";
 import ReportError from "../components/ReportError";
 import { getDictionary, getLocale, getLocaleMeta } from "../lib/i18n";
-import { Analytics } from "@vercel/analytics/next";
 
 export const metadata = {
   title: "AI-Mizan | Moroccan Law Engine",
@@ -47,7 +46,6 @@ const RootLayout = async ({ children }: { children: ReactNode }) => {
           pageLabel={dict.reportPage}
           prompt={dict.reportPrompt}
         />
-        <Analytics />
       </body>
     </html>
   );
