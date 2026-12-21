@@ -59,9 +59,7 @@ export function renderDocumentText(
     // 1. CUSTODY REQUEST
     // ═════════════════════════════════════════════════════════════
     case "custody-request": {
-      if (locale === "ar") return `المملكة المغربية
-وزارة العدل
-${court ? court + " ب" + city : "المحكمة الابتدائية ب" + city}
+      if (locale === "ar") return `إلى: ${court ? court + " ب" + city : "المحكمة الابتدائية ب" + city}
 قسم قضاء الأسرة
 
 المرجع: ${refNumber}
@@ -102,9 +100,7 @@ ${city}، في ${today}
 ${refNumber}
 هذه الوثيقة نموذجية فقط، يرجى استشارة محامٍ مرخص — Al-Mizan`;
 
-      if (locale === "fr") return `ROYAUME DU MAROC
-MINISTÈRE DE LA JUSTICE
-${court ? court.toUpperCase() + " DE " + city.toUpperCase() : "TRIBUNAL DE PREMIÈRE INSTANCE DE " + city.toUpperCase()}
+      if (locale === "fr") return `À: ${court ? court.toUpperCase() + " DE " + city.toUpperCase() : "TRIBUNAL DE PREMIÈRE INSTANCE DE " + city.toUpperCase()}
 SECTION DE LA FAMILLE
 
 Réf: ${refNumber}
@@ -143,9 +139,7 @@ Signature: ____________________
 ${refNumber}
 Ce document est un modèle uniquement. Consultez un avocat agréé — Al-Mizan`;
 
-      return `KINGDOM OF MOROCCO
-MINISTRY OF JUSTICE
-${court ? court.toUpperCase() + " OF " + city.toUpperCase() : "COURT OF FIRST INSTANCE OF " + city.toUpperCase()}
+      return `To: ${court ? court.toUpperCase() + " OF " + city.toUpperCase() : "COURT OF FIRST INSTANCE OF " + city.toUpperCase()}
 FAMILY SECTION
 
 Ref: ${refNumber}
@@ -194,9 +188,7 @@ This document is a template only. Consult a licensed lawyer — Al-Mizan`;
          locale === "fr" ? ({apartment:"Appartement",house:"Maison",commercial:"Local commercial",land:"Terrain"} as Record<string,string>)[data.propertyType] || data.propertyType :
          ({apartment:"Apartment",house:"House",commercial:"Commercial space",land:"Land"} as Record<string,string>)[data.propertyType] || data.propertyType) : "___________";
 
-      if (locale === "ar") return `المملكة المغربية
-
-عقد إيجار سكني / تجاري
+      if (locale === "ar") return `عقد إيجار سكني / تجاري
 
 المرجع: ${refNumber}
 التاريخ: ${today}
@@ -249,9 +241,7 @@ ${data.propertyDescription ? "الوصف: " + val(data.propertyDescription) : ""
 ${refNumber}
 هذه الوثيقة نموذجية فقط، يرجى استشارة محامٍ مرخص — Al-Mizan`;
 
-    if (locale === "fr") return `ROYAUME DU MAROC
-
-CONTRAT DE LOCATION
+    if (locale === "fr") return `CONTRAT DE LOCATION
 
 Réf: ${refNumber}
 Date: ${today}
@@ -304,9 +294,7 @@ Signature du bailleur: ____________________     Signature du locataire: ________
 ${refNumber}
 Ce document est un modèle uniquement. Consultez un avocat agréé — Al-Mizan`;
 
-      return `KINGDOM OF MOROCCO
-
-LEASE CONTRACT
+      return `LEASE CONTRACT
 
 Ref: ${refNumber}
 Date: ${today}
@@ -366,9 +354,7 @@ This document is a template only. Consult a licensed lawyer — Al-Mizan`;
     case "power-of-attorney": {
       const nCity = typeof data.notaryCity === "string" ? cityLabel(data.notaryCity, locale) : city;
 
-      if (locale === "ar") return `المملكة المغربية
-
-توكيل رسمي
+      if (locale === "ar") return `توكيل
 
 المرجع: ${refNumber}
 التاريخ: ${today}
@@ -400,9 +386,7 @@ ${arr(data.specificPowers).map((p, i) => `${i + 1}. ${p}`).join("\n") || "جمي
 ${refNumber}
 هذه الوثيقة نموذجية فقط، يرجى استشارة محامٍ مرخص — Al-Mizan`;
 
-      if (locale === "fr") return `ROYAUME DU MAROC
-
-PROCURATION
+      if (locale === "fr") return `PROCURATION
 
 Réf: ${refNumber}
 Date: ${today}
@@ -434,9 +418,7 @@ Signature du mandant: ____________________
 ${refNumber}
 Ce document est un modèle uniquement. Consultez un avocat agréé — Al-Mizan`;
 
-      return `KINGDOM OF MOROCCO
-
-POWER OF ATTORNEY
+      return `POWER OF ATTORNEY
 
 Ref: ${refNumber}
 Date: ${today}
@@ -484,9 +466,7 @@ This document is a template only. Consult a licensed lawyer — Al-Mizan`;
       };
       const g = typeof data.divorceGrounds === "string" ? (grounds[data.divorceGrounds]?.[locale] ?? val(data.divorceGrounds)) : "___________";
 
-      if (locale === "ar") return `المملكة المغربية
-وزارة العدل
-${court ? court + " ب" + city : "المحكمة الابتدائية ب" + city}
+      if (locale === "ar") return `إلى: ${court ? court + " ب" + city : "المحكمة الابتدائية ب" + city}
 قسم قضاء الأسرة
 
 المرجع: ${refNumber}
@@ -526,9 +506,7 @@ ${city}، في ${today}
 ${refNumber}
 هذه الوثيقة نموذجية فقط — Al-Mizan`;
 
-      if (locale === "fr") return `ROYAUME DU MAROC
-MINISTÈRE DE LA JUSTICE
-${court ? court.toUpperCase() + " DE " + city.toUpperCase() : "TRIBUNAL DE PREMIÈRE INSTANCE DE " + city.toUpperCase()}
+      if (locale === "fr") return `À: ${court ? court.toUpperCase() + " DE " + city.toUpperCase() : "TRIBUNAL DE PREMIÈRE INSTANCE DE " + city.toUpperCase()}
 SECTION DE LA FAMILLE
 
 Réf: ${refNumber}
@@ -566,9 +544,7 @@ Signature: ____________________
 ${refNumber}
 Ce document est un modèle uniquement — Al-Mizan`;
 
-      return `KINGDOM OF MOROCCO
-MINISTRY OF JUSTICE
-${court ? court.toUpperCase() + " OF " + city.toUpperCase() : "COURT OF FIRST INSTANCE OF " + city.toUpperCase()}
+      return `To: ${court ? court.toUpperCase() + " OF " + city.toUpperCase() : "COURT OF FIRST INSTANCE OF " + city.toUpperCase()}
 FAMILY SECTION
 
 Ref: ${refNumber}
@@ -613,10 +589,10 @@ This document is a template only — Al-Mizan`;
     default: {
       // Build a generic formal document from all data fields
       const header = locale === "ar"
-        ? `المملكة المغربية\n\nالمرجع: ${refNumber}\nالتاريخ: ${today}\n${city ? "المدينة: " + city : ""}`
+        ? `المرجع: ${refNumber}\nالتاريخ: ${today}\n${city ? "المدينة: " + city : ""}`
         : locale === "fr"
-        ? `ROYAUME DU MAROC\n\nRéf: ${refNumber}\nDate: ${today}\n${city ? "Ville: " + city : ""}`
-        : `KINGDOM OF MOROCCO\n\nRef: ${refNumber}\nDate: ${today}\n${city ? "City: " + city : ""}`;
+        ? `Réf: ${refNumber}\nDate: ${today}\n${city ? "Ville: " + city : ""}`
+        : `Ref: ${refNumber}\nDate: ${today}\n${city ? "City: " + city : ""}`;
 
       const entries = Object.entries(data)
         .filter(([, v]) => v !== undefined && v !== null && v !== "")
