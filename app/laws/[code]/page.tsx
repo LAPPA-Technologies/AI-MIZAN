@@ -1,8 +1,10 @@
 ﻿import Link from "next/link";
 import Container from "../../../components/Container";
-import { prisma } from "../../../lib/prisma";
+import { getHierarchy, getLanguageCounts } from "../../../lib/lawReads";
 import { getDictionary, getLocale } from "../../../lib/i18n";
 import { getLawMetadata } from "../../../lib/lawMetadata";
+import { gazetteLabel } from "../../../lib/lawLabels";
+import { localeDateMap } from "../../../lib/i18nData";
 import LawsLanguageSelector from "./LawsLanguageSelector";
 import { NONE, sectionHref } from "../../../lib/lawSections";
 import { getV2Law, uiLang } from "../../../lib/lawV2";
@@ -37,33 +39,11 @@ const LawChaptersPage = async ({
     );
   }
 
-  // Get language counts for this code
-  const languageCounts = await prisma.lawArticle.groupBy({
-    by: ['language'],
-    where: { code },
-    _count: { id: true }
-  });
-
-  // Get hierarchical structure: books -> titles -> chapters
-  const hierarchyRaw = hiddenText(code, selectedLang) ? [] : await prisma.lawArticle.findMany({
-    where: { 
-      code,
-      language: selectedLang
-    },
-    select: { 
-      book: true, 
-      bookOrder: true,
-      title: true, 
-      chapter: true,
-      articleNumber: true
-    },
-    orderBy: [
-      { bookOrder: "asc" },
-      { title: "asc" }, 
-      { chapter: "asc" },
-      { articleNumber: "asc" }
-    ]
-  });
+  // Languages of this code, and its structure: books -> titles -> chapters
+  const [languageCounts, hierarchyRaw] = await Promise.all([
+    getLanguageCounts(code),
+    hiddenText(code, selectedLang) ? [] : getHierarchy(code, selectedLang),
+  ]);
 
   const hierarchy = keepSafe(hierarchyRaw, code);
 
@@ -97,7 +77,7 @@ const LawChaptersPage = async ({
 
   return (
     <Container>
-      <div className="section space-y-8">
+      <div className="handoff section space-y-8">
       <div>
         <div className="flex items-center justify-between mb-4">
           <div>
@@ -111,9 +91,9 @@ const LawChaptersPage = async ({
                   <p>{lawMetadata.description[locale as keyof typeof lawMetadata.description] || lawMetadata.description.fr}</p>
                 )}
                 <p>
-                  {dict.effectiveDate}: {new Date(lawMetadata.effectiveDate).toLocaleDateString(locale)} •
+                  {dict.effectiveDate}: {new Date(lawMetadata.effectiveDate).toLocaleDateString(localeDateMap[locale])} •
                   {dict.version}: {lawMetadata.version} •
-                  {dict.source}: {lawMetadata.source}
+                  {dict.source}: {gazetteLabel(lawMetadata.source, locale)}
                 </p>
               </div>
             )}

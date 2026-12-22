@@ -1,10 +1,16 @@
 import Link from "next/link";
 import Container from "../../components/Container";
 import Footer from "../../components/Footer";
-import { prisma } from "../../lib/prisma";
+import SubmitProgress from "../../components/ui/SubmitProgress";
 import { getDictionary, getLocale } from "../../lib/i18n";
+import { gazetteLabel, lawNumberLabel } from "../../lib/lawLabels";
 import { getLawName, getLawShortName, getLawMetadata } from "../../lib/lawMetadata";
+import { SAFETY_LABELS, officialPdfFor } from "../../lib/lawSafety";
+import { SEARCH_PLACEHOLDER } from "../../lib/siteSearch";
 import { catalogueLabels, officialPdfUrl, outdatedCodes, plannedLaws, type Domain } from "../../lib/lawCatalogue";
+import { pageMetadata } from "../../lib/seo";
+
+export const generateMetadata = () => pageMetadata("/laws");
 
 const DOMAIN_ORDER: Domain[] = ["personal", "work", "property", "daily", "social", "justice", "rights", "business"];
 
@@ -19,6 +25,21 @@ const codeIcons: Record<string, string> = {
   urbanism_code: "🏗️",
 };
 
+const CODES = ["family_code", "labor_code", "obligations_contracts", "penal_code", "criminal_procedure", "civil_procedure", "commerce_code", "urbanism_code"];
+
+type T = Record<"ar" | "fr" | "en", string>;
+const INTRO: T = {
+  ar: "النصوص الرسمية للقوانين المغربية، كما نشرتها وزارة العدل.",
+  fr: "Les textes officiels des lois marocaines, publiés par le ministère de la Justice.",
+  en: "The official texts of Moroccan laws, published by the Ministry of Justice.",
+};
+const BROWSE: T = {
+  ar: "تصفح النص (غير مراجع بعد)",
+  fr: "Parcourir le texte (non encore vérifié)",
+  en: "Browse the French text (no official English; not yet checked)",
+};
+const DETAILS: T = { ar: "مراجع النص", fr: "Références du texte", en: "Legal reference" };
+
 const LawsPage = async () => {
   const locale = await getLocale();
   const dict = getDictionary(locale);
@@ -26,40 +47,14 @@ const LawsPage = async () => {
   const contentLang = locale === 'en' ? 'fr' : locale;
   const L = (["fr", "ar", "en"].includes(locale) ? locale : "fr") as "fr" | "ar" | "en";
 
-  // Get all codes with counts per language
-  const codeStats = await prisma.lawArticle.groupBy({
-    by: ["code", "language"],
-    _count: { id: true },
-  });
-
-  // Build a map: code -> { total, langs: { fr: N, ar: N, en: N } }
-  const codeMap = new Map<string, { total: number; langs: Record<string, number> }>();
-  for (const row of codeStats) {
-    if (!codeMap.has(row.code)) codeMap.set(row.code, { total: 0, langs: {} });
-    const entry = codeMap.get(row.code)!;
-    entry.total += row._count.id;
-    entry.langs[row.language] = row._count.id;
-  }
-
-  const totalArticles = [...codeMap.values()].reduce((s, v) => s + v.total, 0);
-  const codes = [...codeMap.keys()].sort();
-
   return (
     <>
     <Container>
-      <div className="section space-y-8">
+      <div className="handoff section space-y-8">
         {/* Header */}
         <div className="text-center space-y-3">
           <h1 className="text-3xl sm:text-4xl font-bold text-slate-900">{dict.lawsTitle}</h1>
-          <p className="text-base sm:text-lg text-slate-600 max-w-3xl mx-auto">{dict.lawsSubtitle}</p>
-          <div className="flex flex-wrap justify-center gap-3 text-sm">
-            <span className="bg-green-50 text-green-700 border border-green-200 rounded-full px-3 py-1 font-medium">
-              {codes.length} {dict.legalCodes || "codes"}
-            </span>
-            <span className="bg-slate-100 text-slate-600 rounded-full px-3 py-1">
-              {totalArticles.toLocaleString()} {dict.articlesLower || "articles"}
-            </span>
-          </div>
+          <p className="text-base sm:text-lg text-slate-600 max-w-3xl mx-auto">{INTRO[L]}</p>
         </div>
 
         {/* Search */}
@@ -67,23 +62,22 @@ const LawsPage = async () => {
           <form action="/laws/search" className="flex flex-col sm:flex-row gap-3">
             <input
               name="q"
-              placeholder={dict.heroSearchPlaceholder}
+              placeholder={SEARCH_PLACEHOLDER[L]}
+              aria-label={SEARCH_PLACEHOLDER[L]}
               className="input-shell flex-1"
               required
             />
-            <input type="hidden" name="lang" value={contentLang} />
-            <button className="btn-primary whitespace-nowrap">{dict.searchAllLaws || "Search All Laws"}</button>
+            <SubmitProgress mode="navigate" className="btn-primary whitespace-nowrap">{dict.searchButton}</SubmitProgress>
           </form>
         </div>
 
         {/* Code Cards — equal grid */}
         <div className="grid gap-4 sm:grid-cols-2">
-          {codes.map((code) => {
+          {CODES.map((code) => {
             const meta = getLawMetadata(code);
             const name = getLawName(code, locale);
             const shortName = getLawShortName(code, locale);
             const description = meta?.description?.[locale as "fr" | "ar" | "en"] || "";
-            const stats = codeMap.get(code)!;
             const icon = codeIcons[code] || "📄";
 
             return (
@@ -97,25 +91,14 @@ const LawsPage = async () => {
                       <p className="text-sm text-slate-600 leading-snug">{name}</p>
                     </div>
                   </div>
-                  {meta?.version && (
-                    <span className="text-[10px] bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded-full shrink-0 font-semibold">
-                      v{meta.version}
-                    </span>
-                  )}
                 </div>
 
                 {/* Description — the full legal reference */}
-                {description && <p className="text-xs text-slate-500 leading-relaxed">{description}</p>}
-
-                {/* Source */}
-                {meta?.source && (
-                  <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                    <svg className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m9.86-2.556a4.5 4.5 0 00-1.242-7.244l-4.5-4.5a4.5 4.5 0 00-6.364 6.364L4.25 8.707" />
-                    </svg>
-                    {dict.source || "Source"}: {meta.source}
-                    {meta.effectiveDate && ` · ${meta.effectiveDate}`}
-                  </div>
+                {description && (
+                  <details className="text-xs text-slate-500 leading-relaxed">
+                    <summary className="cursor-pointer py-1.5 font-medium text-slate-600">{DETAILS[L]}</summary>
+                    {description}
+                  </details>
                 )}
 
                 {outdatedCodes[code] && (
@@ -128,27 +111,12 @@ const LawsPage = async () => {
                   </div>
                 )}
 
-                {/* Language badges */}
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {Object.entries(stats.langs)
-                    .sort((a, b) => a[0].localeCompare(b[0]))
-                    .map(([lang, count]) => (
-                      <span key={lang} className="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">
-                        {lang.toUpperCase()} {count}
-                      </span>
-                    ))}
-                  <span className="text-[11px] font-bold text-green-700 ltr:ml-auto rtl:mr-auto">
-                    {stats.total} {dict.articlesLower || "total"}
-                  </span>
-                </div>
-
-                {/* Actions — generic labels, pinned to card bottom for consistent alignment */}
-                <div className="flex gap-2 pt-4 mt-auto">
-                  <Link href={`/laws/${code}?lang=${contentLang}`} className="btn-primary text-xs flex-1 text-center py-2">
-                    {dict.lawsCardCta || "View chapters"}
-                  </Link>
-                  <Link href={`/laws/${code}/articles?lang=${contentLang}`} className="btn-outline text-xs flex-1 text-center py-2">
-                    {dict.searchArticles || "Search"}
+                <div className="mt-auto space-y-1 pt-2">
+                  <a href={officialPdfFor(code)} target="_blank" rel="noopener noreferrer" className="btn-primary block py-2.5 text-center text-sm">
+                    {SAFETY_LABELS.officialPdf[L]}
+                  </a>
+                  <Link href={`/laws/${code}?lang=${contentLang}`} className="block py-2 text-center text-sm text-slate-600 underline hover:text-green-700">
+                    {BROWSE[L]}
                   </Link>
                 </div>
               </div>
@@ -157,7 +125,7 @@ const LawsPage = async () => {
         </div>
 
         {/* Laws announced but not yet extracted and reviewed */}
-        <div className="space-y-4 pt-4">
+        <div id="bientot" className="space-y-4 pt-4 scroll-mt-24">
           <div className="space-y-1">
             <h2 className="text-2xl font-bold text-slate-900">{catalogueLabels.comingTitle[L]}</h2>
             <p className="text-sm text-slate-600">{catalogueLabels.comingSubtitle[L]}</p>
@@ -171,7 +139,7 @@ const LawsPage = async () => {
                     <div className="flex items-start justify-between gap-2">
                       <h4 className="text-sm font-bold text-slate-900 leading-snug">{law.name[L]}</h4>
                       <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full shrink-0 font-semibold">
-                        {law.number}
+                        {lawNumberLabel(law.number, locale)}
                       </span>
                     </div>
                     <p className="text-xs text-slate-500">{law.why[L]}</p>
@@ -179,7 +147,7 @@ const LawsPage = async () => {
                       {law.pdfs.length === 0 && <span className="text-slate-400">{catalogueLabels.noPdfYet[L]}</span>}
                       {law.pdfs.map((p) => (
                         <a key={p.path} href={officialPdfUrl(p.path)} target="_blank" rel="noopener noreferrer" className="text-green-700 underline font-medium">
-                          {catalogueLabels.officialPdf[L]} · {p.lang.toUpperCase()}
+                          {catalogueLabels.officialPdf[L]} · {p.lang === "ar" ? dict.languageArabic : dict.languageFrench}
                         </a>
                       ))}
                     </div>

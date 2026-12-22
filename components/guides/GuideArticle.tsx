@@ -61,7 +61,11 @@ function renderContent(text: string): React.ReactNode {
     });
   }
 
-  const blocks = text.split(/\n\n+/);
+  // A list may directly follow or precede a line of text: make it its own block.
+  const blocks = text
+    .replace(/^(?!- )(.+)\n(?=- )/gm, "$1\n\n")
+    .replace(/^(- .+)\n(?!- |\n)/gm, "$1\n\n")
+    .split(/\n\n+/);
   return blocks.map((block, bi) => {
     const trimmed = block.trim();
 
@@ -139,7 +143,7 @@ function renderContent(text: string): React.ReactNode {
     }
 
     return (
-      <p key={bi} className="text-lg text-slate-700 leading-9 mb-4">
+      <p key={bi} className="whitespace-pre-line text-lg text-slate-700 leading-9 mb-4">
         {renderInline(trimmed)}
       </p>
     );
@@ -210,13 +214,10 @@ export default function GuideArticle({ guide, lang, dict }: Props) {
           <span className="text-slate-700 truncate max-w-[180px]">{title}</span>
         </nav>
 
-        {/* Category + free badge */}
+        {/* Category */}
         <div className="flex flex-wrap items-center gap-2">
           <span className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${colors.badge}`}>
             {catLabel}
-          </span>
-          <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-            {dict.guideFreeLabel}
           </span>
         </div>
 
@@ -286,7 +287,17 @@ export default function GuideArticle({ guide, lang, dict }: Props) {
               {/* Article refs */}
               {section.articleRefs && section.articleRefs.length > 0 && (
                 <div className="flex flex-wrap gap-2 pt-1">
-                  {section.articleRefs.map((ref) => (
+                  {section.articleRefs.map((ref) => ref.url ? (
+                    <a
+                      key={`${ref.code}-${ref.number}`}
+                      href={ref.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-green-200 bg-green-50 px-3 py-1 text-xs font-semibold text-green-800 hover:bg-green-100 transition-colors"
+                    >
+                      {isAr ? `المادة ${ref.number}` : `Art. ${ref.number}`} (PDF)
+                    </a>
+                  ) : (
                     <button
                       key={`${ref.code}-${ref.number}`}
                       onClick={() => openArticleRef(ref.number, ref.code, ref.labelAr)}
@@ -307,7 +318,7 @@ export default function GuideArticle({ guide, lang, dict }: Props) {
       </div>
 
       {/* ── ZONE 4: Embedded calculator ── */}
-      {guide.relatedCalculator && ["heritage", "licenciement", "loyer"].includes(guide.relatedCalculator) && (
+      {guide.relatedCalculator && ["heritage", "licenciement", "loyer", "conges"].includes(guide.relatedCalculator) && (
         <section className="space-y-4 rounded-2xl border border-green-100 bg-green-50/30 p-5 sm:p-6">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-600 text-white">
@@ -328,12 +339,12 @@ export default function GuideArticle({ guide, lang, dict }: Props) {
             fallback={
               <div className="flex items-center justify-center gap-2 py-10 text-slate-400">
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-green-600" />
-                <span className="text-sm">{isAr ? "جارٍ التحميل..." : "Chargement..."}</span>
+                <span className="text-sm">{pick("جارٍ التحميل...", "Chargement...", "Loading...", lang)}</span>
               </div>
             }
           >
             {guide.relatedCalculator === "heritage" && <HeritageCalculator dict={dict} lang={lang} />}
-            {(guide.relatedCalculator === "licenciement" || guide.relatedCalculator === "loyer") && (
+            {guide.relatedCalculator !== "heritage" && (
               <LegalSimulator slug={guide.relatedCalculator} dict={dict} lang={lang} initial={{}} />
             )}
           </Suspense>
@@ -392,30 +403,10 @@ export default function GuideArticle({ guide, lang, dict }: Props) {
         </section>
       )}
 
-      {/* ── ZONE 6: Lawyer CTA ── */}
-      <section className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-green-50/30 p-6 text-center space-y-4">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-700">
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
-          </svg>
-        </div>
-        <div className="space-y-1.5">
-          <h2 className="text-xl font-bold text-slate-900">
-            {dict.guideLawyerCtaTitle}
-          </h2>
-          <p className="text-sm text-slate-600 max-w-sm mx-auto leading-6">
-            {dict.guideLawyerCtaBody}
-          </p>
-        </div>
-        <Link
-          href="/services"
-          className="inline-flex items-center gap-2 rounded-xl bg-green-600 px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-green-700 transition-colors"
-        >
-          {dict.guideLawyerCtaButton}
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 ltr:rotate-0 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-          </svg>
-        </Link>
+      {/* ── ZONE 6: General information notice ── */}
+      <section className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center space-y-1.5">
+        <h2 className="text-base font-bold text-slate-900">{dict.guideNoticeTitle}</h2>
+        <p className="mx-auto max-w-xl text-sm leading-6 text-slate-600">{dict.guideNoticeBody}</p>
       </section>
 
       {/* ── ZONE 7: Related guides ── */}
@@ -429,14 +420,11 @@ export default function GuideArticle({ guide, lang, dict }: Props) {
             className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 hover:border-green-300 hover:shadow-sm transition-all"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-green-100 text-green-700 text-lg">
-              👨‍👩‍👧
+              📚
             </span>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-slate-800">
-                {dict.guideFamilyLawGuide}
-              </p>
-              <p className="text-xs text-slate-500 truncate">
-                {dict.guideFamilyLawDesc}
+                {dict.guideBreadcrumbGuides}
               </p>
             </div>
           </Link>

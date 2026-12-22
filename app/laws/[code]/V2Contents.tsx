@@ -26,12 +26,12 @@ export default async function V2Contents({ code, ui, lawTitle, subtitle, v2 }: P
   const L = V2_LABELS;
   return (
     <Container>
-      <div className="section max-w-3xl mx-auto space-y-6" dir="rtl" lang="ar">
+      <div className="handoff section max-w-3xl mx-auto space-y-6" dir="rtl" lang="ar">
         <header className="space-y-2">
           <h1 className="text-3xl font-bold text-slate-900">{lawTitle}</h1>
           <p className="text-sm text-slate-600">{subtitle}</p>
           {v2.source?.title && <p className="text-sm text-slate-600">{v2.source.title}</p>}
-          <p className="text-sm text-slate-500">كل مادة مرتبطة بصفحتها في النص الرسمي.</p>
+          <p className="text-sm text-slate-500" dir="auto" lang={ui}>{L.linkedPages[ui]}</p>
           <div className="flex flex-wrap gap-2 pt-1">
             {v2.source?.officialUrl && (
               <a href={v2.source.officialUrl} target="_blank" rel="noopener noreferrer" className="btn-outline text-sm">
@@ -42,9 +42,9 @@ export default async function V2Contents({ code, ui, lawTitle, subtitle, v2 }: P
           </div>
         </header>
 
-        <p className={`text-sm rounded-lg border px-3 py-2 ${v2.verified
+        <p dir="auto" lang={ui} className={`text-sm rounded-lg border px-3 py-2 ${v2.verified
           ? "bg-green-50 border-green-200 text-green-900" : "bg-amber-50 border-amber-200 text-amber-900"}`}>
-          {v2.verified ? L.verified.ar : L.underReview.ar}
+          {v2.verified ? L.verified[ui] : L.underReview[ui]}
         </p>
 
         <nav aria-label={L.contents[ui]} className="surface divide-y divide-slate-100">

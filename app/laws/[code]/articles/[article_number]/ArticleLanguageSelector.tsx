@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import PillTabs from "../../../../../components/ui/PillTabs";
 
 type ArticleLanguageSelectorProps = {
   code: string;
@@ -18,32 +20,25 @@ const ArticleLanguageSelector = ({
   languageArabic,
 }: ArticleLanguageSelectorProps) => {
   const router = useRouter();
+  // Move the pill at once; the article text follows when it loads.
+  const [lang, setLang] = useState(currentLang);
+  useEffect(() => setLang(currentLang), [currentLang]); // back/forward buttons
 
-  const updateLanguage = (lang: string) => {
-    router.push(`/laws/${code}/articles/${articleNumber}?lang=${lang}`);
+  const updateLanguage = (l: "ar" | "fr") => {
+    setLang(l);
+    router.push(`/laws/${code}/articles/${articleNumber}?lang=${l}`);
   };
 
-  const langs = [
-    { code: 'ar', label: languageArabic },
-    { code: 'fr', label: languageFrench },
-  ];
-
   return (
-    <div className="flex flex-wrap gap-2">
-      {langs.map(l => (
-        <button
-          key={l.code}
-          onClick={() => updateLanguage(l.code)}
-          className={`rounded-full border px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm transition-colors whitespace-nowrap ${
-            currentLang === l.code
-              ? 'bg-green-100 border-green-300 text-green-800 font-medium'
-              : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-          }`}
-        >
-          {l.label}
-        </button>
-      ))}
-    </div>
+    <PillTabs
+      label={`${languageArabic} / ${languageFrench}`}
+      value={lang as "ar" | "fr"}
+      onChange={updateLanguage}
+      options={[
+        { value: "ar", label: languageArabic },
+        { value: "fr", label: languageFrench },
+      ]}
+    />
   );
 };
 

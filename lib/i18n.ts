@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import {
   dictionaries,
   localeDateMap,
@@ -8,7 +8,16 @@ import {
 
 const DEFAULT_LOCALE: Locale = "ar";
 
+/** Language of the address itself: /fr/... and /en/... (see proxy.ts), else Arabic. */
+export const getUrlLocale = async (): Promise<Locale> => {
+  const value = (await headers()).get("x-url-locale");
+  return value === "fr" || value === "en" ? value : DEFAULT_LOCALE;
+};
+
 export const getLocale = async () => {
+  const urlLocale = await getUrlLocale();
+  if (urlLocale !== DEFAULT_LOCALE) return urlLocale;
+
   const cookieStore = await cookies();
   const value = cookieStore.get("locale")?.value;
   if (value && locales.includes(value as Locale)) {

@@ -42,6 +42,10 @@ const L = {
   appointed: { ar: "تاريخ التعيين", fr: "Nommé(e) le", en: "Appointed on" },
   source: { ar: "المصدر", fr: "Source", en: "Source" },
   close: { ar: "إغلاق", fr: "Fermer", en: "Close" },
+  photo: { ar: "الصورة", fr: "Photo", en: "Photo" },
+  photoCredits: { ar: "مصادر الصور وتراخيصها", fr: "Crédits et licences des photos", en: "Photo credits and licences" },
+  inArabic: { ar: "بالعربية", fr: "en arabe", en: "in Arabic" },
+  inEnglish: { ar: "بالإنجليزية", fr: "en anglais", en: "in English" },
   noPhoto: {
     ar: "لا نعرض صورا إلا إذا كانت رخصتها تسمح بذلك.",
     fr: "Nous n'affichons une photo que si sa licence le permet.",
@@ -57,24 +61,29 @@ const L = {
   officialGov: { ar: "الموقع الرسمي لرئاسة الحكومة", fr: "Site officiel du gouvernement", en: "Government official website" },
 } satisfies Record<string, T3>;
 
-function initials(latin: string): string {
+function initials(name: T3, lang: Lang): string {
+  if (lang === "ar") {
+    const words = name.ar.split(/\s+/).filter((w) => w !== "ال").map((w) => w.replace(/^ال/, ""));
+    return `${words[0]?.[0] ?? ""} ${words[words.length - 1]?.[0] ?? ""}`;
+  }
+  const latin = name.en;
   const parts = latin.replace(/^(El|Al)\s+/i, "").split(/[\s-]+/).filter((p) => !/^(el|al)$/i.test(p));
   return ((parts[0]?.[0] ?? "") + (parts[parts.length - 1]?.[0] ?? "")).toUpperCase();
 }
 
 const AVATAR = ["bg-emerald-600", "bg-sky-600", "bg-amber-600", "bg-rose-600", "bg-violet-600", "bg-teal-600"];
 
-function Avatar({ member, size }: { member: Member; size: "sm" | "lg" }) {
+function Avatar({ member, size, lang }: { member: Member; size: "sm" | "lg"; lang: Lang }) {
   const i = member.id.split("").reduce((a, c) => a + c.charCodeAt(0), 0) % AVATAR.length;
   const cls = size === "lg" ? "h-20 w-20 text-2xl" : "h-12 w-12 text-base";
   const photo = PHOTOS[member.id];
   if (photo) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={photo.src} alt="" loading="lazy" className={`${cls} shrink-0 rounded-full object-cover object-top bg-slate-100`} />;
+    return <img src={photo.src} alt={member.name[lang]} loading="lazy" className={`${cls} shrink-0 rounded-full object-cover object-top bg-slate-100`} />;
   }
   return (
-    <span className={`${cls} ${AVATAR[i]} inline-flex shrink-0 items-center justify-center rounded-full font-bold text-white`} dir="ltr" aria-hidden>
-      {initials(member.name.en)}
+    <span className={`${cls} ${AVATAR[i]} inline-flex shrink-0 items-center justify-center rounded-full font-bold text-white`} aria-hidden>
+      {initials(member.name, lang)}
     </span>
   );
 }
@@ -164,7 +173,7 @@ export default function InstitutionsView({ lang }: { lang: Lang }) {
                 className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${party === p.id ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700"}`}
               >
                 <span className="h-2.5 w-2.5 rounded-full" style={{ background: p.color }} />
-                {p.id === "OTH" ? p.name[lang] : p.id} <span dir="ltr">{p.seats}</span>
+                {lang === "ar" ? p.shortAr : p.id === "OTH" ? p.name[lang] : p.id} <span dir="ltr">{p.seats}</span>
               </button>
             ))}
           </div>
@@ -201,7 +210,7 @@ export default function InstitutionsView({ lang }: { lang: Lang }) {
 
         {head.map((g) => (
           <button key={g.id} type="button" onClick={() => setPerson(g)} className="card flex w-full items-center gap-4 border-emerald-200 bg-emerald-50 p-4 text-start hover:shadow-md transition-all">
-            <Avatar member={g} size="lg" />
+            <Avatar member={g} size="lg" lang={lang} />
             <span className="min-w-0">
               <span className="block text-xs font-semibold text-emerald-700">{L.head[lang]}</span>
               <span className="block text-lg font-extrabold text-slate-900">{g.name[lang]}</span>
@@ -215,7 +224,7 @@ export default function InstitutionsView({ lang }: { lang: Lang }) {
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {(list as Member[]).map((g) => (
                 <button key={g.id} type="button" onClick={() => setPerson(g)} className="card flex items-center gap-3 p-3 text-start hover:border-green-200 hover:shadow-sm transition-all">
-                  <Avatar member={g} size="sm" />
+                  <Avatar member={g} size="sm" lang={lang} />
                   <span className="min-w-0">
                     <span className="block text-sm font-bold text-slate-900">{g.name[lang]}</span>
                     <span className="block text-xs text-slate-600 line-clamp-2">{g.role[lang]}</span>
@@ -234,6 +243,17 @@ export default function InstitutionsView({ lang }: { lang: Lang }) {
           <a href={SOURCES.houseSite} target="_blank" rel="noopener noreferrer" className="underline">{L.officialHouse[lang]}</a> ·{" "}
           <a href={SOURCES.governmentSite} target="_blank" rel="noopener noreferrer" className="underline">{L.officialGov[lang]}</a>
         </p>
+        <details>
+          <summary className="cursor-pointer font-medium">{L.photoCredits[lang]}</summary>
+          <ul className="mt-2 space-y-1">
+            {GOVERNMENT.filter((g) => PHOTOS[g.id]).map((g) => (
+              <li key={g.id}>
+                {g.name[lang]}: {PHOTOS[g.id].author},{" "}
+                <a href={PHOTOS[g.id].page} target="_blank" rel="noopener noreferrer" className="underline">{PHOTOS[g.id].license}</a>, Wikimedia Commons
+              </li>
+            ))}
+          </ul>
+        </details>
       </footer>
 
       {/* Person sheet */}
@@ -246,8 +266,7 @@ export default function InstitutionsView({ lang }: { lang: Lang }) {
                   <span className="inline-flex h-20 w-20 items-center justify-center rounded-full bg-slate-900 text-3xl">🎙️</span>
                   <div>
                     <div className="text-xs font-semibold text-slate-500">{L.speaker[lang]}</div>
-                    <div className="text-xl font-extrabold text-slate-900">{SPEAKER.name.ar}</div>
-                    <div className="text-sm text-slate-600" dir="ltr">{SPEAKER.name.fr}</div>
+                    <div className="text-xl font-extrabold text-slate-900">{SPEAKER.name[lang]}</div>
                   </div>
                 </div>
                 <dl className="grid grid-cols-2 gap-2 text-sm">
@@ -260,25 +279,24 @@ export default function InstitutionsView({ lang }: { lang: Lang }) {
             ) : (
               <div className="space-y-3">
                 <div className="flex items-center gap-4">
-                  <Avatar member={person} size="lg" />
+                  <Avatar member={person} size="lg" lang={lang} />
                   <div className="min-w-0">
-                    <div className="text-xl font-extrabold text-slate-900">{person.name.ar}</div>
-                    <div className="text-sm text-slate-600" dir="ltr">{person.name.fr}</div>
+                    <div className="text-xl font-extrabold text-slate-900">{person.name[lang]}</div>
                   </div>
                 </div>
                 <p className="rounded-xl bg-slate-50 p-3 text-sm font-medium text-slate-800">{person.role[lang]}</p>
                 <div className="text-sm text-slate-600">{L.appointed[lang]}: <span className="font-semibold">{fmtDate(GOVERNMENT_APPOINTED, lang)}</span></div>
                 {PHOTOS[person.id] ? (
-                  <p className="text-[11px] text-slate-400" dir="ltr">
-                    Photo: {PHOTOS[person.id].author} ·{" "}
+                  <p className="text-[11px] text-slate-400">
+                    {L.photo[lang]}: {PHOTOS[person.id].author} ·{" "}
                     <a href={PHOTOS[person.id].page} target="_blank" rel="noopener noreferrer" className="underline">{PHOTOS[person.id].license}</a>, Wikimedia Commons
                   </p>
                 ) : (
                   <p className="text-xs text-slate-400">{L.noPhoto[lang]}</p>
                 )}
                 <div className="flex gap-3 text-xs">
-                  <a href={SOURCES.governmentAr} target="_blank" rel="noopener noreferrer" className="text-green-700 underline">{L.source[lang]} (AR)</a>
-                  <a href={SOURCES.governmentEn} target="_blank" rel="noopener noreferrer" className="text-green-700 underline">{L.source[lang]} (EN)</a>
+                  <a href={SOURCES.governmentAr} target="_blank" rel="noopener noreferrer" className="text-green-700 underline">{L.source[lang]} ({L.inArabic[lang]})</a>
+                  <a href={SOURCES.governmentEn} target="_blank" rel="noopener noreferrer" className="text-green-700 underline">{L.source[lang]} ({L.inEnglish[lang]})</a>
                 </div>
               </div>
             )}

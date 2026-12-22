@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { getDictionary, getLocale } from "../../lib/i18n";
+import { buildMetadata } from "../../lib/seo";
 import { SPECS } from "../../lib/calculators/specs";
 import { tr, type Tri } from "../../lib/calculators/sources";
 
 export async function generateMetadata() {
   const locale = await getLocale();
   const dict = getDictionary(locale);
-  return {
-    title: `${dict.simulatorsHubTitle} — AI-Mizan`,
+  return buildMetadata({
+    path: "/simulateurs",
+    title: dict.simulatorsHubTitle,
     description: dict.simulatorsHubSubtitle,
-  };
+  });
 }
 
 type Card = { slug: string; icon: string; title: Tri; desc: Tri; lawRef: Tri; ready: boolean };
@@ -23,7 +25,7 @@ const GROUPS: { title: Tri; cards: Card[] }[] = [
   {
     title: ["الشغل والأجر", "Travail et salaire", "Work and pay"],
     cards: [
-      fromSpec("salaire", ["المدونة العامة للضرائب، 2026", "CGI, taux 2026", "Tax Code, 2026 rates"]),
+      fromSpec("salaire", ["المدونة العامة للضرائب، 2026 و2027", "CGI, règles 2026 et 2027", "Tax Code, 2026 and 2027 rules"]),
       fromSpec("licenciement", ["مدونة الشغل، المواد 41–61", "Code du travail, art. 41–61", "Labour Code, arts. 41–61"]),
       fromSpec("conges", ["مدونة الشغل، المواد 231–242", "Code du travail, art. 231–242", "Labour Code, arts. 231–242"]),
       fromSpec("heures-supplementaires", ["مدونة الشغل، المواد 196–202", "Code du travail, art. 196–202", "Labour Code, arts. 196–202"]),
@@ -81,24 +83,10 @@ export default async function SimulateursHubPage() {
         <section key={g.title[1]} className="space-y-3">
           <h2 className="text-lg font-bold text-slate-800">{tr(g.title, locale)}</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {g.cards.map((card) => {
+            {g.cards.filter((card) => card.ready).map((card) => {
               const title = tr(card.title, locale);
               const desc = tr(card.desc, locale);
               const lawRef = tr(card.lawRef, locale);
-              if (!card.ready) {
-                return (
-                  <div key={card.slug} className="relative flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-5 opacity-60">
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-200 text-xl shrink-0">{card.icon}</span>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-slate-700">{title}</p>
-                        <p className="text-xs text-slate-400 mt-0.5">{lawRef}</p>
-                      </div>
-                      <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-700">{dict.simComingSoon}</span>
-                    </div>
-                  </div>
-                );
-              }
               return (
                 <Link
                   key={card.slug}

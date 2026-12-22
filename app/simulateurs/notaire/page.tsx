@@ -1,6 +1,7 @@
 import SimulatorPage, { simulatorMetadata } from "../../../components/simulators/SimulatorPage";
 
-export const generateMetadata = () => simulatorMetadata("notaire");
+export const generateMetadata = ({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) =>
+  simulatorMetadata("notaire", searchParams);
 
 export default function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   return <SimulatorPage slug="notaire" searchParams={searchParams} />;

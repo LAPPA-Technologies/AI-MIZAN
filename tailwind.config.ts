@@ -14,9 +14,9 @@ const config: Config = {
         pageBg: "#F7F9FB"
       },
       fontFamily: {
-        arabic: ["Cairo", "Noto Sans Arabic", "system-ui", "sans-serif"],
-        serifArabic: ["Noto Serif Arabic", "serif"],
-        sans: ["Source Sans 3", "system-ui", "sans-serif"]
+        arabic: ["var(--font-cairo)", "Noto Sans Arabic", "system-ui", "sans-serif"],
+        serifArabic: ["var(--font-serif-arabic)", "serif"],
+        sans: ["var(--font-source-sans)", "system-ui", "sans-serif"]
       },
       maxWidth: {
         reading: "65ch",
