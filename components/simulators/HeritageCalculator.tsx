@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { formatMoney } from "../../lib/units";
 import ShareButtons from "./ShareButtons";
 import ArticleModal from "../laws/ArticleModal";
@@ -9,6 +10,7 @@ import { SPECS } from "../../lib/calculators/specs";
 import { tr } from "../../lib/calculators/sources";
 import { distribute, fracStr, HEIR_LABELS, NO_HEIRS, type Frac, type Heirs } from "../../lib/inheritance";
 import type { CitedArticle } from "../../lib/lawV2";
+import { heritageParams, type HeritageInputs } from "../../lib/share/resultSummary";
 
 // The rules live in lib/inheritance.ts (tested by scripts/test-inheritance.ts).
 type HeirResult = {
@@ -55,6 +57,8 @@ type DeceasedGender = "male" | "female";
 interface HeritageCalculatorProps {
   dict: Record<string, string>;
   lang: string;
+  /** Inputs from a shared link. Left out when embedded (e.g. in a guide), where the address is not ours to change. */
+  initial?: HeritageInputs | null;
 }
 
 const BLANK_INP: Heirs = NO_HEIRS;
@@ -74,17 +78,24 @@ function legalBasis(results: HeirResult[], awl: boolean, lang: string) {
   return [...map.entries()].sort((a, b) => parseInt(a[0]) - parseInt(b[0]));
 }
 
-export default function HeritageCalculator({ dict, lang, cited }: HeritageCalculatorProps & { cited?: Cited }) {
+export default function HeritageCalculator({ dict, lang, cited, initial }: HeritageCalculatorProps & { cited?: Cited }) {
   const t = (ar: string, fr: string, en: string) => lang === "ar" ? ar : lang === "fr" ? fr : en;
   const money = (n: number) => formatMoney(n, lang);
   const isRtl = lang === "ar";
 
-  const [deceasedGender, setDeceasedGender] = useState<DeceasedGender | null>(null);
-  const [estate, setEstate] = useState("");
-  const [bequest, setBequest] = useState("");
-  const [debts, setDebts] = useState("");
-  const [inp, setInp] = useState<Heirs>(BLANK_INP);
-  const [calcResult, setCalcResult] = useState<ReturnType<typeof calcInheritance> | null>(null);
+  const router = useRouter();
+  const pathname = usePathname();
+  const [deceasedGender, setDeceasedGender] = useState<DeceasedGender | null>(initial?.gender ?? null);
+  const [estate, setEstate] = useState(initial ? String(initial.estate) : "");
+  const [bequest, setBequest] = useState(initial?.bequest ? String(initial.bequest) : "");
+  const [debts, setDebts] = useState(initial?.debts ? String(initial.debts) : "");
+  const [inp, setInp] = useState<Heirs>(initial?.heirs ?? BLANK_INP);
+  // A shared link opens on its result, if its inputs are still valid.
+  const [calcResult, setCalcResult] = useState<ReturnType<typeof calcInheritance> | null>(() => {
+    if (!initial) return null;
+    const net = initial.estate - initial.debts - initial.bequest;
+    return net > 0 && initial.bequest <= initial.estate / 3 && initial.debts <= initial.estate ? calcInheritance(net, initial.heirs, lang) : null;
+  });
   const [modalArticle, setModalArticle] = useState<ArticleRef | null>(null);
   const [showBlocked, setShowBlocked] = useState(false);
   const [showOthers, setShowOthers] = useState(false);
@@ -216,7 +227,16 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
     e.preventDefault();
     if (netEstate <= 0 || bequestExceedsThird || debtsExceedEstate) return;
     setCalcResult(calcInheritance(netEstate, inp, lang));
+    // Put the inputs in the address so a shared link reopens this estimate (not when embedded).
+    if (initial !== undefined && deceasedGender) {
+      const q = new URLSearchParams(currentParams(deceasedGender));
+      router.replace(`${pathname}?${q}`, { scroll: false });
+    }
   };
+
+  function currentParams(gender: DeceasedGender) {
+    return heritageParams({ gender, estate: estateNum, debts: debtsNum, bequest: bequestNum, heirs: inp });
+  }
 
   const hasAnyHeir = Object.values(inp).some(v => v > 0);
 
@@ -228,6 +248,7 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
     setDeceasedGender(null);
     setInp(BLANK_INP);
     setShowBlocked(false);
+    if (initial !== undefined) router.replace(pathname, { scroll: false });
   }
 
   return (
@@ -644,6 +665,7 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
               <ShareButtons
                 title={t("تقدير حصص الإرث", "Estimation des parts d'héritage", "Inheritance share estimate")}
                 slug="heritage"
+                shareParams={deceasedGender ? currentParams(deceasedGender) : undefined}
                 dict={dict}
               />
 
