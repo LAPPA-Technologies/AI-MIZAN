@@ -10,7 +10,7 @@ import { categoryLabels, t as tr } from "../../../../lib/forms/translations";
 import { generateRefNumber } from "../../../../lib/forms/documentTemplates";
 import FormBuilder from "../../../../components/forms/FormBuilder";
 import DocumentPreview from "../../../../components/forms/DocumentPreview";
-import { generatePDF, viewPDF, downloadAsTxt, shareViaWhatsApp } from "../../../../components/forms/PDFGenerator";
+import { generatePDF, viewPDF, sharePDF, pdfFor, downloadAsTxt } from "../../../../components/forms/PDFGenerator";
 import type { Locale } from "../../../../lib/forms/types";
 
 /* ─── History item type ──────────────────────────────────────── */
@@ -92,10 +92,23 @@ export default function DocumentFormPage() {
     saveToHistory({ slug: config.slug, ref: refNumber, title: config.title[locale], date: new Date().toISOString(), locale });
   }, [config, previewLang, formData, refNumber, locale]);
 
-  // ── Share WhatsApp ──
-  const handleShareWhatsApp = useCallback(() => {
-    shareViaWhatsApp(config, previewLang, formData, refNumber);
-  }, [config, previewLang, formData, refNumber]);
+  // ── Share the PDF through the phone's share menu ──
+  const handleSharePDF = useCallback(async () => {
+    setGenerating(true);
+    try {
+      await sharePDF(config, previewLang, formData, refNumber);
+      saveToHistory({ slug: config.slug, ref: refNumber, title: config.title[locale], date: new Date().toISOString(), locale });
+    } catch (e) {
+      console.error("PDF share error:", e);
+    } finally {
+      setGenerating(false);
+    }
+  }, [config, previewLang, formData, refNumber, locale]);
+
+  // Make the PDF as soon as the document is ready, so sharing opens at once.
+  useEffect(() => {
+    if (generated && refNumber) pdfFor(config, previewLang, formData, refNumber).catch(() => {});
+  }, [generated, config, previewLang, formData, refNumber]);
 
   // ── Clear form ──
   const handleClear = useCallback(() => {
@@ -207,13 +220,14 @@ export default function DocumentFormPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={handleShareWhatsApp}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-2.5 text-sm font-medium text-green-700 hover:bg-green-100 transition-colors"
+                    onClick={handleSharePDF}
+                    disabled={generating}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-2.5 text-sm font-semibold text-green-700 hover:bg-green-100 transition-colors disabled:opacity-50"
                   >
-                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" />
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden>
+                      <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
                     </svg>
-                    {tr("shareWhatsApp", locale)}
+                    {tr("sharePdf", locale)}
                   </button>
                 </div>
 

@@ -15,7 +15,7 @@ type TranslationKey =
   | "history" | "noHistory" | "clearHistory" | "lastGenerated"
   | "exampleData" | "clearForm"
   | "legalBasis" | "category" | "filterAll"
-  | "share" | "shareWhatsApp" | "copy"
+  | "share" | "sharePdf" | "copy"
   | "cityPlaceholder" | "courtPlaceholder" | "selectPlaceholder" | "selectCityFirst"
   | "addItem" | "removeItem" | "remove"
   | "reviewConfirmTitle" | "reviewConfirmDesc"
@@ -68,7 +68,7 @@ export const formTranslations: Record<TranslationKey, I18nString> = {
   category:            { ar: "الفئة", fr: "Catégorie", en: "Category" },
 
   share:               { ar: "مشاركة", fr: "Partager", en: "Share" },
-  shareWhatsApp:       { ar: "مشاركة عبر واتساب", fr: "Partager sur WhatsApp", en: "Share via WhatsApp" },
+  sharePdf:            { ar: "مشاركة (PDF)", fr: "Partager (PDF)", en: "Share (PDF)" },
 
   cityPlaceholder:     { ar: "اختر المدينة...", fr: "Sélectionnez une ville...", en: "Select a city..." },
   courtPlaceholder:    { ar: "اختر المحكمة...", fr: "Sélectionnez un tribunal...", en: "Select a court..." },
