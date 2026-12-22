@@ -5,10 +5,10 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "الميزان AI-Mizan",
+    name: "AI-Mizan",
     short_name: "AI-Mizan",
     description:
-      "القانون المغربي ببساطة: النصوص، الحاسبات والأدلة. Le droit marocain simplement : textes, simulateurs et guides.",
+      "القانون المغربي ببساطة: النصوص، الحاسبات والأدلة.",
     lang: "ar",
     dir: "rtl",
     start_url: "/?source=app",

@@ -3,6 +3,7 @@ import "./globals.css";
 import { Cairo, Noto_Naskh_Arabic, Source_Sans_3 } from "next/font/google";
 import Header from "../components/Header";
 import ReportError from "../components/ReportError";
+import AppInstall from "../components/AppInstall";
 import { SITE_URL } from "../lib/seo";
 import { LocaleProvider } from "../lib/i18nClient";
 import { getDictionary, getLocale, getLocaleMeta } from "../lib/i18n";
@@ -20,6 +21,16 @@ export async function generateMetadata() {
     metadataBase: new URL(SITE_URL),
     title: `${dict.siteTitle} — AI-Mizan`,
     description: dict.siteDescription,
+    applicationName: "AI-Mizan",
+    icons: {
+      icon: [
+        { url: "/icons/favicon-48.png", sizes: "48x48", type: "image/png" },
+        { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      ],
+      apple: "/icons/apple-touch-icon.png",
+    },
+    appleWebApp: { capable: true, title: "AI-Mizan", statusBarStyle: "default" as const },
+    formatDetection: { telephone: false },
   };
 }
 
@@ -32,7 +43,7 @@ const RootLayout = async ({ children }: { children: ReactNode }) => {
     <html lang={lang} dir={dir} className={`${cairo.variable} ${serifArabic.variable} ${sourceSans.variable}`}>
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#16a34a" />
+        <meta name="theme-color" content="#ffffff" />
       </head>
       <body className="min-h-screen font-arabic bg-white text-slate-800 flex flex-col antialiased">
         <LocaleProvider locale={locale}>
@@ -48,6 +59,7 @@ const RootLayout = async ({ children }: { children: ReactNode }) => {
           pageLabel={dict.reportPage}
           prompt={dict.reportPrompt}
         />
+        <AppInstall />
       </body>
     </html>
   );

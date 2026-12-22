@@ -5,7 +5,7 @@ const VERSION = "v1";
 const PAGES = `mizan-pages-${VERSION}`;
 const ASSETS = `mizan-assets-${VERSION}`;
 const OFFLINE_URL = "/offline.html";
-const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/ai-mizan-logo.png"];
+const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(ASSETS).then((c) => c.addAll(PRECACHE)));
@@ -29,19 +29,20 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   // Never cache the API, the admin tools or the chat.
-  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin")) return;
+  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin") || url.pathname.startsWith("/chat")) return;
 
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          if (res.ok) {
+          // Addresses with inputs (a salary, an estate) are never kept on the device.
+          if (res.ok && !url.search) {
             const copy = res.clone();
             caches.open(PAGES).then((c) => c.put(req, copy));
           }
           return res;
         })
-        .catch(async () => (await caches.match(req)) || caches.match(OFFLINE_URL))
+        .catch(async () => (await caches.match(req, { ignoreSearch: url.search === "?source=app" })) || caches.match(OFFLINE_URL))
     );
     return;
   }
