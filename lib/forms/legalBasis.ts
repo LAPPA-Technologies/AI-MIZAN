@@ -3,7 +3,7 @@ import type { Locale } from "./types";
 // legalBasis is stored in French in ./formConfigs.ts; render it in the page language.
 const BASIS: Record<string, { ar: string; en: string }> = {
   "Moudawana Art. 163-186": { ar: "مدونة الأسرة، المواد 163-186", en: "Family Code, arts. 163-186" },
-  "Moudawana Art. 78-93": { ar: "مدونة الأسرة، المواد 78-93", en: "Family Code, arts. 78-93" },
+  "Moudawana Art. 94-114": { ar: "مدونة الأسرة، المواد 94-114", en: "Family Code, arts. 94-114" },
   "Moudawana Art. 187-205": { ar: "مدونة الأسرة، المواد 187-205", en: "Family Code, arts. 187-205" },
   "Moudawana Art. 16": { ar: "مدونة الأسرة، المادة 16", en: "Family Code, art. 16" },
   "Loi 67.12": { ar: "القانون 67.12", en: "Law 67.12" },

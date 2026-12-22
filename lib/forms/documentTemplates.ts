@@ -465,6 +465,17 @@ This document is a general template, not legal advice — AI-Mizan`;
         defect:     { ar: "للعيب", fr: "pour vice rédhibitoire", en: "for defect" },
         nonSupport: { ar: "لعدم الإنفاق", fr: "pour défaut d'entretien", en: "for non-support" },
       };
+      // Family Code articles for each ground. Articles 78-93 are about divorce with the
+      // court's permission, a different procedure.
+      const articles: Record<string, Record<Locale, string>> = {
+        mutual:     { ar: "المادة 114", fr: "à l'article 114", en: "Article 114" },
+        discord:    { ar: "المواد 94 إلى 97", fr: "aux articles 94 à 97", en: "Articles 94 to 97" },
+        harm:       { ar: "المواد 98 إلى 101", fr: "aux articles 98 à 101", en: "Articles 98 to 101" },
+        absence:    { ar: "المادة 98 والمواد 104 إلى 106", fr: "aux articles 98 et 104 à 106", en: "Articles 98 and 104 to 106" },
+        defect:     { ar: "المادة 98 والمواد 107 إلى 111", fr: "aux articles 98 et 107 à 111", en: "Articles 98 and 107 to 111" },
+        nonSupport: { ar: "المواد 98 و102 و103", fr: "aux articles 98, 102 et 103", en: "Articles 98, 102 and 103" },
+      };
+      const basis = articles[String(data.divorceGrounds)]?.[locale] ?? "___________";
       const g = typeof data.divorceGrounds === "string" ? (grounds[data.divorceGrounds]?.[locale] ?? val(data.divorceGrounds)) : "___________";
 
       if (locale === "ar") return `إلى: ${court ? court + " ب" + city : "المحكمة الابتدائية ب" + city}
@@ -492,7 +503,7 @@ ${arr(data.childrenDetails).length > 0 ? "- الأطفال:\n" + arr(data.childr
 
 السيد(ة) رئيس(ة) المحكمة المحترم(ة)،
 
-يتشرف(تتشرف) المدعي(ة) بأن يتقدم(تتقدم) بطلب التطليق ${g} وفقاً لمقتضيات المواد 78 إلى 93 من مدونة الأسرة.
+يتشرف(تتشرف) المدعي(ة) بأن يتقدم(تتقدم) بطلب التطليق ${g} وفقاً لمقتضيات ${basis} من مدونة الأسرة.
 
 ${data.requestedCustody ? "الحضانة المطلوبة: " + val(data.requestedCustody) : ""}
 ${data.requestedAlimony ? "النفقة المطلوبة: " + num(data.requestedAlimony) + " درهم شهرياً" : ""}
@@ -532,7 +543,7 @@ ${arr(data.childrenDetails).length > 0 ? "- Enfants:\n" + arr(data.childrenDetai
 
 Monsieur/Madame le/la Président(e),
 
-Le/la demandeur(eresse) a l'honneur de présenter une requête de divorce ${g} conformément aux articles 78 à 93 du Code de la Famille.
+Le/la demandeur(eresse) a l'honneur de présenter une requête de divorce ${g} conformément ${basis} du Code de la Famille.
 
 ${data.requestedCustody ? "Garde demandée: " + val(data.requestedCustody) : ""}
 ${data.requestedAlimony ? "Pension demandée: " + num(data.requestedAlimony) + " MAD/mois" : ""}
@@ -570,7 +581,7 @@ ${arr(data.childrenDetails).length > 0 ? "- Children:\n" + arr(data.childrenDeta
 
 Honorable President of the Court,
 
-The petitioner respectfully submits a divorce petition ${g} pursuant to Articles 78 to 93 of the Family Code.
+The petitioner respectfully submits a divorce petition ${g} pursuant to ${basis} of the Family Code.
 
 ${data.requestedCustody ? "Requested custody: " + val(data.requestedCustody) : ""}
 ${data.requestedAlimony ? "Requested alimony: " + num(data.requestedAlimony) + " MAD/month" : ""}
