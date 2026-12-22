@@ -6,10 +6,10 @@ import { useRouter } from "next/navigation";
 import { useLocale } from "../lib/i18nClient";
 import type { Locale } from "../lib/i18nData";
 
-const OPTIONS: { value: Locale; label: string; flagCode: string }[] = [
-  { value: "ar", label: "العربية", flagCode: "ma" },
-  { value: "fr", label: "Français", flagCode: "fr" },
-  { value: "en", label: "English", flagCode: "gb" },
+const OPTIONS: { value: Locale; label: string; short: string }[] = [
+  { value: "ar", label: "العربية", short: "ع" },
+  { value: "fr", label: "Français", short: "FR" },
+  { value: "en", label: "English", short: "EN" },
 ];
 
 export default function LanguageDropdown() {
@@ -58,15 +58,10 @@ export default function LanguageDropdown() {
         aria-expanded={open}
         className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-sm font-medium text-slate-700 shadow-sm hover:shadow-md transition"
       >
-        {currentOption && (
-          <img
-            src={`https://flagcdn.com/${currentOption.flagCode}.svg`}
-            alt={currentOption.label}
-            width="20"
-            height="15"
-            className="rounded-sm"
-          />
-        )}
+        <svg className="h-4 w-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden>
+            <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9s1.3-6.3 3.8-9z" />
+          </svg>
+        <span className="sm:hidden">{currentOption?.short}</span>
         <span className="hidden sm:inline-block">{currentOption?.label}</span>
         <svg className="w-3 h-3 text-slate-400" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M6 8l4 4 4-4" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
@@ -82,13 +77,6 @@ export default function LanguageDropdown() {
               onClick={() => switchTo(opt.value)}
               className={`w-full text-left px-3 py-2 text-sm flex items-center gap-3 hover:bg-slate-50 transition ${locale === opt.value ? "bg-slate-50 font-semibold" : "text-slate-700"}`}
             >
-              <img
-                src={`https://flagcdn.com/${opt.flagCode}.svg`}
-                alt={opt.label}
-                width="20"
-                height="15"
-                className="rounded-sm"
-              />
               <span className="truncate">{opt.label}</span>
             </button>
           ))}

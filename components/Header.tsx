@@ -35,8 +35,9 @@ const Header = ({ labels }: HeaderProps) => {
               className="h-9 w-9 object-contain"
             />
             <div className="leading-tight">
-              <span className="block text-base font-bold text-slate-900 tracking-tight">
-                AI-Mizan
+              {/* Capitals, as on the logo: in lower case "AI" reads as "Al" in most fonts */}
+              <span className="block text-base font-bold text-slate-900 tracking-wide" dir="ltr">
+                AI-MIZAN
               </span>
               <span className="hidden sm:block text-[11px] text-green-700 font-medium tracking-wide uppercase">
                 {labels.headerTagline || "Moroccan Law Engine"}
