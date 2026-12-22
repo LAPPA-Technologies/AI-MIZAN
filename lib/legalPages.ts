@@ -37,6 +37,14 @@ export const PRIVACY: LegalPageText = {
       ],
     },
     {
+      title: ["البحث بالصوت", "Recherche vocale", "Voice search"],
+      body: [
+        "زر الميكروفون في خانة البحث اختياري. يحول متصفحك صوتك إلى نص: إذا كان يستطيع ذلك داخل الجهاز يبقى الصوت فيه، وإلا يرسله المتصفح إلى خدمته المعتادة (Google في Chrome وApple في Safari) وفق شروطها. لا نتوصل نحن بصوتك ولا نحفظه، بل نتوصل فقط بنص البحث مثل أي بحث مكتوب.",
+        "Le bouton micro de la recherche est facultatif. C'est votre navigateur qui transforme votre voix en texte : s'il peut le faire sur l'appareil, la voix y reste ; sinon, il l'envoie à son service habituel (Google pour Chrome, Apple pour Safari), selon leurs conditions. Nous ne recevons ni ne gardons votre voix, seulement le texte de la recherche, comme pour une recherche écrite.",
+        "The microphone button in search is optional. Your browser turns your voice into text: if it can do this on the device, the voice stays there; otherwise the browser sends it to its usual service (Google for Chrome, Apple for Safari), under their terms. We never receive or keep your voice, only the search text, as with a typed search.",
+      ],
+    },
+    {
       title: ["رسائلك إلينا", "Vos messages", "Your messages"],
       body: [
         "عندما تبلغ عن خطأ، تفتح رسالة في تطبيق البريد لديك، ولا نتوصل إلا بما ترسله. نستعمل عنوانك للرد عليك فقط. لا ترسل معطيات حساسة أو تفاصيل قضيتك.",
