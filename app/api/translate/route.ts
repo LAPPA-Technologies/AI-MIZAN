@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { checkRateLimit } from "../../../lib/rateLimit";
 
 /**
  * Free translation endpoint using MyMemory Translation API.
@@ -10,6 +11,7 @@ import { NextResponse } from "next/server";
 
 const MYMEMORY_BASE = "https://api.mymemory.translated.net/get";
 const MAX_CHUNK = 500; // MyMemory limit per request
+const MAX_TEXT = 10_000; // longest text accepted: the daily quota with an email set
 
 /** Split text into ≤500-char chunks at sentence/newline boundaries */
 function splitChunks(text: string, max: number): string[] {
@@ -80,6 +82,19 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: "sourceLang must be 'ar' or 'fr'" },
         { status: 400 },
+      );
+    }
+
+    if (text.length > MAX_TEXT) {
+      return NextResponse.json({ error: "Text is too long to translate" }, { status: 413 });
+    }
+
+    // Separate counter, so translating does not use up login or chat attempts.
+    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    if (!(await checkRateLimit(`translate:${ip}`))) {
+      return NextResponse.json(
+        { error: "Too many requests. Please wait a minute." },
+        { status: 429 },
       );
     }
 

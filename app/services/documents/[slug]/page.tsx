@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { getClientDictionary } from "../../../../lib/i18nClient";
+import { useClientDictionary } from "../../../../lib/i18nClient";
+import { localizeBasis } from "../../../../lib/forms/legalBasis";
 import { getDocumentFormConfig } from "../../../../lib/forms/formConfigs";
 import { categoryLabels, t as tr } from "../../../../lib/forms/translations";
 import { generateRefNumber } from "../../../../lib/forms/documentTemplates";
 import FormBuilder from "../../../../components/forms/FormBuilder";
 import DocumentPreview from "../../../../components/forms/DocumentPreview";
-import { generatePDF, downloadAsTxt, shareViaWhatsApp } from "../../../../components/forms/PDFGenerator";
+import { generatePDF, viewPDF, downloadAsTxt, shareViaWhatsApp } from "../../../../components/forms/PDFGenerator";
 import type { Locale } from "../../../../lib/forms/types";
 
 /* ─── History item type ──────────────────────────────────────── */
@@ -26,13 +27,15 @@ export default function DocumentFormPage() {
   const params = useParams();
   const slug = typeof params.slug === "string" ? params.slug : "";
 
-  const dict = getClientDictionary();
+  const dict = useClientDictionary();
   const locale = (dict.language as Locale) || "ar";
   const isRTL = locale === "ar";
 
   const config = useMemo(() => getDocumentFormConfig(slug), [slug]);
   const [formData, setFormData] = useState<Record<string, unknown>>({});
-  const [refNumber] = useState(() => generateRefNumber());
+  // Random, so set after load: the server and the browser must render the same page first.
+  const [refNumber, setRefNumber] = useState("");
+  useEffect(() => setRefNumber(generateRefNumber()), []);
   const [previewLang, setPreviewLang] = useState<Locale>(locale);
   const [generated, setGenerated] = useState(false);
   const [generating, setGenerating] = useState(false);
@@ -43,7 +46,7 @@ export default function DocumentFormPage() {
       <div className="min-h-screen bg-slate-50 flex items-center justify-center" dir={isRTL ? "rtl" : "ltr"}>
         <div className="text-center space-y-4">
           <p className="text-6xl">📄</p>
-          <h1 className="text-xl font-bold text-slate-900">Document not found</h1>
+          <h1 className="text-xl font-bold text-slate-900">{dict.documentNotFound}</h1>
           <Link href="/services/documents" className="text-green-600 hover:text-green-700 text-sm font-medium">
             ← {tr("backToDocuments", locale)}
           </Link>
@@ -61,7 +64,7 @@ export default function DocumentFormPage() {
   const handleGeneratePDF = useCallback(async () => {
     setGenerating(true);
     try {
-      await generatePDF(config.id, config.title[previewLang], previewLang, formData, refNumber);
+      await generatePDF(config, previewLang, formData, refNumber);
       // Save to history
       saveToHistory({ slug: config.slug, ref: refNumber, title: config.title[locale], date: new Date().toISOString(), locale });
     } catch (e) {
@@ -71,15 +74,27 @@ export default function DocumentFormPage() {
     }
   }, [config, previewLang, formData, refNumber, locale]);
 
+  // ── Open the PDF in the browser's viewer ──
+  const handleViewPDF = useCallback(async () => {
+    setGenerating(true);
+    try {
+      await viewPDF(config, previewLang, formData, refNumber);
+    } catch (e) {
+      console.error("PDF generation error:", e);
+    } finally {
+      setGenerating(false);
+    }
+  }, [config, previewLang, formData, refNumber]);
+
   // ── Download TXT ──
   const handleDownloadTxt = useCallback(() => {
-    downloadAsTxt(config.id, previewLang, formData, refNumber);
+    downloadAsTxt(config, previewLang, formData, refNumber);
     saveToHistory({ slug: config.slug, ref: refNumber, title: config.title[locale], date: new Date().toISOString(), locale });
   }, [config, previewLang, formData, refNumber, locale]);
 
   // ── Share WhatsApp ──
   const handleShareWhatsApp = useCallback(() => {
-    shareViaWhatsApp(config.id, config.title[previewLang], previewLang, formData, refNumber);
+    shareViaWhatsApp(config, previewLang, formData, refNumber);
   }, [config, previewLang, formData, refNumber]);
 
   // ── Clear form ──
@@ -113,7 +128,7 @@ export default function DocumentFormPage() {
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <span className="text-[10px] bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded-full font-semibold">
-                {config.legalBasis}
+                {localizeBasis(config.legalBasis, locale)}
               </span>
               <span className="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">
                 {categoryLabels[config.category]?.[locale] ?? config.category}
@@ -174,6 +189,14 @@ export default function DocumentFormPage() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
                     {generating ? tr("generating", locale) : tr("downloadPdf", locale)}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleViewPDF}
+                    disabled={generating}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-50"
+                  >
+                    {tr("viewPdf", locale)}
                   </button>
                   <button
                     type="button"

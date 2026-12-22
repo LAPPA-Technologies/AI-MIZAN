@@ -27,6 +27,8 @@ export const SOURCES = {
 export interface Party {
   id: string;
   name: T3;
+  /** Label on the party button; French and English use the acronym (id). */
+  shortAr: string;
   seats: number;
   majority: boolean; // party of the government majority
   color: string;
@@ -34,15 +36,15 @@ export interface Party {
 
 // Order = how seats are filled on the half-circle, left to right.
 export const PARTIES: Party[] = [
-  { id: "PAM", seats: 97, majority: true, color: "#2563eb", name: { ar: "حزب الأصالة والمعاصرة", fr: "Parti Authenticité et Modernité", en: "Authenticity and Modernity Party" } },
-  { id: "PI", seats: 65, majority: true, color: "#dc2626", name: { ar: "حزب الاستقلال", fr: "Parti de l'Istiqlal", en: "Istiqlal Party" } },
-  { id: "USFP", seats: 26, majority: true, color: "#9333ea", name: { ar: "الاتحاد الاشتراكي للقوات الشعبية", fr: "Union socialiste des forces populaires", en: "Socialist Union of Popular Forces" } },
-  { id: "PPS", seats: 19, majority: true, color: "#0891b2", name: { ar: "حزب التقدم والاشتراكية", fr: "Parti du progrès et du socialisme", en: "Party of Progress and Socialism" } },
-  { id: "RNI", seats: 66, majority: false, color: "#f59e0b", name: { ar: "التجمع الوطني للأحرار", fr: "Rassemblement national des indépendants", en: "National Rally of Independents" } },
-  { id: "PJD", seats: 54, majority: false, color: "#16a34a", name: { ar: "حزب العدالة والتنمية", fr: "Parti de la justice et du développement", en: "Justice and Development Party" } },
-  { id: "MP", seats: 29, majority: false, color: "#65a30d", name: { ar: "الحركة الشعبية", fr: "Mouvement populaire", en: "Popular Movement" } },
-  { id: "UC", seats: 17, majority: false, color: "#db2777", name: { ar: "الاتحاد الدستوري", fr: "Union constitutionnelle", en: "Constitutional Union" } },
-  { id: "OTH", seats: 22, majority: false, color: "#94a3b8", name: { ar: "أحزاب أخرى", fr: "Autres partis", en: "Other parties" } },
+  { id: "PAM", shortAr: "الأصالة والمعاصرة", seats: 97, majority: true, color: "#2563eb", name: { ar: "حزب الأصالة والمعاصرة", fr: "Parti Authenticité et Modernité", en: "Authenticity and Modernity Party" } },
+  { id: "PI", shortAr: "الاستقلال", seats: 65, majority: true, color: "#dc2626", name: { ar: "حزب الاستقلال", fr: "Parti de l'Istiqlal", en: "Istiqlal Party" } },
+  { id: "USFP", shortAr: "الاتحاد الاشتراكي", seats: 26, majority: true, color: "#9333ea", name: { ar: "الاتحاد الاشتراكي للقوات الشعبية", fr: "Union socialiste des forces populaires", en: "Socialist Union of Popular Forces" } },
+  { id: "PPS", shortAr: "التقدم والاشتراكية", seats: 19, majority: true, color: "#0891b2", name: { ar: "حزب التقدم والاشتراكية", fr: "Parti du progrès et du socialisme", en: "Party of Progress and Socialism" } },
+  { id: "RNI", shortAr: "التجمع الوطني للأحرار", seats: 66, majority: false, color: "#f59e0b", name: { ar: "التجمع الوطني للأحرار", fr: "Rassemblement national des indépendants", en: "National Rally of Independents" } },
+  { id: "PJD", shortAr: "العدالة والتنمية", seats: 54, majority: false, color: "#16a34a", name: { ar: "حزب العدالة والتنمية", fr: "Parti de la justice et du développement", en: "Justice and Development Party" } },
+  { id: "MP", shortAr: "الحركة الشعبية", seats: 29, majority: false, color: "#65a30d", name: { ar: "الحركة الشعبية", fr: "Mouvement populaire", en: "Popular Movement" } },
+  { id: "UC", shortAr: "الاتحاد الدستوري", seats: 17, majority: false, color: "#db2777", name: { ar: "الاتحاد الدستوري", fr: "Union constitutionnelle", en: "Constitutional Union" } },
+  { id: "OTH", shortAr: "أحزاب أخرى", seats: 22, majority: false, color: "#94a3b8", name: { ar: "أحزاب أخرى", fr: "Autres partis", en: "Other parties" } },
 ];
 
 export const TOTAL_SEATS = 395;

@@ -2,6 +2,9 @@ import Link from "next/link";
 import Container from "../../components/Container";
 import Footer from "../../components/Footer";
 import { getDictionary, getLocale } from "../../lib/i18n";
+import { pageMetadata } from "../../lib/seo";
+
+export const generateMetadata = () => pageMetadata("/services");
 
 // All page content carries its own AR/FR/EN strings so an Arabic page never
 // falls back to French or English text.
@@ -67,15 +70,15 @@ const COURTS: { name: T; description: T; icon: string; cities: string[]; some?: 
   },
 ];
 
-const RESOURCES: { title: T; description: T; icon: string; link: string; linkLabel: string }[] = [
+const RESOURCES: { title: T; description: T; icon: string; link: string }[] = [
   {
     title: { ar: "هيئات المحامين بالمغرب", fr: "Barreaux du Maroc", en: "Moroccan bar associations" },
     description: {
-      ar: "للعثور على محام مسجل عبر هيئة المحامين في جهتك. كل محام ممارس مسجل في جدول هيئة.",
-      fr: "Trouvez un avocat inscrit auprès du barreau de votre région. Tout avocat en exercice y est inscrit.",
-      en: "Find a registered lawyer through your regional bar. Every practising lawyer is registered with one.",
+      ar: "موقع هيئات المحامين. كل محام ممارس مسجل في جدول إحدى الهيئات.",
+      fr: "Site des barreaux. Tout avocat en exercice est inscrit au tableau d'un barreau.",
+      en: "Website of the bar associations. Every practising lawyer is registered with one.",
     },
-    icon: "👨‍⚖️", link: "https://www.barreaumaroc.ma", linkLabel: "barreaumaroc.ma",
+    icon: "👨‍⚖️", link: "https://www.barreaumaroc.ma",
   },
   {
     title: { ar: "الجريدة الرسمية", fr: "Bulletin officiel", en: "Official Bulletin" },
@@ -84,7 +87,7 @@ const RESOURCES: { title: T; description: T; icon: string; link: string; linkLab
       fr: "Journal officiel où sont publiés les lois, décrets et arrêtés marocains.",
       en: "Official gazette where Moroccan laws, decrees and orders are published.",
     },
-    icon: "📰", link: "http://www.sgg.gov.ma/BulletinOfficiel.aspx", linkLabel: "sgg.gov.ma",
+    icon: "📰", link: "http://www.sgg.gov.ma/BulletinOfficiel.aspx",
   },
   {
     title: { ar: "وزارة العدل", fr: "Ministère de la Justice", en: "Ministry of Justice" },
@@ -93,7 +96,7 @@ const RESOURCES: { title: T; description: T; icon: string; link: string; linkLab
       fr: "Portail officiel des services de la justice, des juridictions et de l'assistance judiciaire.",
       en: "Official portal for justice services, court information and legal aid.",
     },
-    icon: "🏛️", link: "https://www.justice.gov.ma", linkLabel: "justice.gov.ma",
+    icon: "🏛️", link: "https://www.justice.gov.ma",
   },
   {
     title: { ar: "بوابة عدالة", fr: "Portail Adala", en: "Adala portal" },
@@ -102,7 +105,7 @@ const RESOURCES: { title: T; description: T; icon: string; link: string; linkLab
       fr: "Plateforme d'accès à la législation marocaine et à la jurisprudence.",
       en: "Online access to Moroccan legislation and case law.",
     },
-    icon: "📚", link: "http://adala.justice.gov.ma", linkLabel: "adala.justice.gov.ma",
+    icon: "📚", link: "http://adala.justice.gov.ma",
   },
   {
     title: { ar: "المجلس الوطني لحقوق الإنسان", fr: "CNDH", en: "CNDH (human rights council)" },
@@ -111,7 +114,7 @@ const RESOURCES: { title: T; description: T; icon: string; link: string; linkLab
       fr: "Conseil national des droits de l'Homme : protège et promeut les droits humains, reçoit les plaintes.",
       en: "National Human Rights Council: protects and promotes human rights and receives complaints.",
     },
-    icon: "🤝", link: "https://www.cndh.ma", linkLabel: "cndh.ma",
+    icon: "🤝", link: "https://www.cndh.ma",
   },
   {
     title: { ar: "مؤسسة الوسيط", fr: "Médiateur du Royaume", en: "Ombudsman of the Kingdom" },
@@ -120,24 +123,30 @@ const RESOURCES: { title: T; description: T; icon: string; link: string; linkLab
       fr: "Institution indépendante qui traite les plaintes contre l'administration.",
       en: "Independent institution handling complaints against public administration.",
     },
-    icon: "🕊️", link: "https://www.mediateur.ma", linkLabel: "mediateur.ma",
+    icon: "🕊️", link: "https://www.mediateur.ma",
   },
 ];
 
 // Checked Dec. 2026 against press and helpline directories (L'Economiste, findahelpline,
 // ICMEC 2025 report, Le Matin 2025, Medias24 Apr. 2026).
+const CONTACTS_CHECKED: T = {
+  ar: "تم التحقق من هذه الأرقام في 21 دجنبر 2026 من مصادر عمومية. في حالة الخطر، اتصل بالشرطة (19) أو الدرك (177).",
+  fr: "Numéros vérifiés le 21 décembre 2026 auprès de sources publiques. En cas de danger, appelez la police (19) ou la gendarmerie (177).",
+  en: "Numbers checked on 21 December 2026 against public sources. In danger, call the police (19) or the gendarmerie (177).",
+};
 const CONTACTS: { name: T; number: string; icon: string }[] = [
   { name: { ar: "الشرطة", fr: "Police", en: "Police" }, number: "19", icon: "🚔" },
   { name: { ar: "الدرك الملكي", fr: "Gendarmerie royale", en: "Royal Gendarmerie" }, number: "177", icon: "🛡️" },
   { name: { ar: "الوقاية المدنية", fr: "Protection civile (pompiers)", en: "Civil protection (fire)" }, number: "15", icon: "🚒" },
   { name: { ar: "الإسعاف الطبي المستعجل", fr: "SAMU", en: "Medical emergency (SAMU)" }, number: "141", icon: "🚑" },
-  { name: { ar: "النساء ضحايا العنف (24/24)", fr: "Femmes victimes de violence (24h/24)", en: "Women facing violence (24/7)" }, number: "8350", icon: "📞" },
-  { name: { ar: "الأطفال ضحايا العنف", fr: "Enfants victimes de violence", en: "Children facing violence" }, number: "0800 00 25 11", icon: "👶" },
+  { name: { ar: "النساء ضحايا العنف (الاتحاد الوطني لنساء المغرب، 24/24)", fr: "Femmes victimes de violence (UNFM, 24h/24)", en: "Women facing violence (UNFM, 24/7)" }, number: "8350", icon: "📞" },
+  { name: { ar: "الأطفال ضحايا العنف (المرصد الوطني لحقوق الطفل)", fr: "Enfants victimes de violence (ONDE)", en: "Children facing violence (ONDE)" }, number: "2511", icon: "👶" },
   { name: { ar: "التبليغ عن الرشوة (النيابة العامة)", fr: "Signaler la corruption (ministère public)", en: "Report bribery (public prosecution)" }, number: "0537 71 88 88", icon: "🔍" },
   { name: { ar: "التبليغ عن الرشوة (هيئة النزاهة)", fr: "Signaler la corruption (INPPLC)", en: "Report corruption (INPPLC)" }, number: "3003", icon: "⚖️" },
 ];
 
 const S = {
+  officialSite: { ar: "الموقع الرسمي", fr: "Site officiel", en: "Official site" },
   someCities: { ar: "من بينها:", fr: "Notamment :", en: "Including:" },
   deadlineTitle: { ar: "حساب الآجال القانونية", fr: "Calculer un délai légal", en: "Calculate a legal deadline" },
   drivingTitle: { ar: "رخصة السياقة والمخالفات", fr: "Permis de conduire et amendes", en: "Driving licence and fines" },
@@ -208,6 +217,7 @@ const ServicesPage = async () => {
               </a>
             ))}
           </div>
+          <p className="mt-2 text-xs text-slate-500">{CONTACTS_CHECKED[lang]}</p>
         </section>
 
         {/* ── Court System ── */}
@@ -216,10 +226,9 @@ const ServicesPage = async () => {
             <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
               🏛️ {dict.courtSystemTitle || "Moroccan Court System"}
             </h2>
-            <Link href="/services/courts" className="btn-primary text-xs py-1.5 px-4 inline-flex items-center gap-2">
-              📍 {dict.serviceCourts || "Full Courts Directory"}
-              <svg className="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
-            </Link>
+            <a href="https://www.justice.gov.ma" target="_blank" rel="noopener noreferrer" className="btn-outline text-xs py-1.5 px-4">
+              {lang === "ar" ? "موقع وزارة العدل" : lang === "fr" ? "Site du ministère de la Justice" : "Ministry of Justice website"}
+            </a>
           </div>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {COURTS.map((court) => (
@@ -290,7 +299,7 @@ const ServicesPage = async () => {
                   <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m9.86-2.556a4.5 4.5 0 00-1.242-7.244l-4.5-4.5a4.5 4.5 0 00-6.364 6.364L4.25 8.707" />
                   </svg>
-                  {r.linkLabel}
+                  {S.officialSite[lang]}
                 </div>
               </a>
             ))}

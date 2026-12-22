@@ -1,6 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import PillTabs from "../../../../components/ui/PillTabs";
+import { useClientDictionary } from "../../../../lib/i18nClient";
 
 type ArticlesLanguageSelectorProps = {
   code: string;
@@ -10,32 +13,30 @@ type ArticlesLanguageSelectorProps = {
 
 const ArticlesLanguageSelector = ({ code, selectedLang, languageCounts }: ArticlesLanguageSelectorProps) => {
   const router = useRouter();
+  // Move the pill at once; the page catches up when the new language loads.
+  const [lang, setLang] = useState(selectedLang);
+  useEffect(() => setLang(selectedLang), [selectedLang]); // back/forward buttons
+  const dict = useClientDictionary();
 
-  const getCount = (lang: string) => {
-    const count = languageCounts.find(c => c.language === lang)?._count.id || 0;
-    return count;
-  };
+  const getCount = (l: string) => languageCounts.find((c) => c.language === l)?._count.id || 0;
 
-  const filterByLanguage = (lang: string) => {
-    // Just navigate to filter articles by language, don't change global locale
-    router.push(`/laws/${code}/articles?lang=${lang}`);
+  const filterByLanguage = (l: "fr" | "ar") => {
+    setLang(l);
+    // Only filters articles by language; the site language stays as it is
+    router.push(`/laws/${code}/articles?lang=${l}`);
   };
 
   return (
-    <div className="flex gap-2">
-      <button
-        onClick={() => filterByLanguage('fr')}
-        className={`px-3 py-1 rounded text-sm ${selectedLang === 'fr' ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-600'}`}
-      >
-        FR ({getCount('fr')})
-      </button>
-      <button
-        onClick={() => filterByLanguage('ar')}
-        className={`px-3 py-1 rounded text-sm ${selectedLang === 'ar' ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-600'}`}
-      >
-        AR ({getCount('ar')})
-      </button>
-    </div>
+    <PillTabs
+      compact
+      label={dict.languageLabel}
+      value={lang as "fr" | "ar"}
+      onChange={filterByLanguage}
+      options={[
+        { value: "fr", label: `${dict.languageFrench} (${getCount("fr")})` },
+        { value: "ar", label: `${dict.languageArabic} (${getCount("ar")})` },
+      ]}
+    />
   );
 };
 

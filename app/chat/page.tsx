@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import DisclaimerBanner from "../../components/DisclaimerBanner";
-import { getClientDictionary } from "../../lib/i18nClient";
+import { useClientDictionary } from "../../lib/i18nClient";
 import { getLawMetadata } from "../../lib/lawMetadata";
 import { clearAdminToken } from "../../lib/adminAuth";
 import { detectLanguage, isRtlLanguage, SupportedLanguage } from "../../lib/language";
@@ -147,7 +147,7 @@ const ChatPage = () => {
   const [currentConversationId, setCurrentConversationId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [lastQuestionType, setLastQuestionType] = useState<string | null>(null);
-  const [dict, setDict] = useState(getClientDictionary());
+  const dict = useClientDictionary();
   const [isTyping, setIsTyping] = useState(false);
   const [showDebug, setShowDebug] = useState(false);
   const [debugInfo, setDebugInfo] = useState<{
@@ -538,7 +538,7 @@ const ChatPage = () => {
   const createNewConversation = useCallback(() => {
     const newConversation: Conversation = {
       id: Date.now().toString(),
-      title: getClientDictionary().chatNewConversation || "New Chat",
+      title: dict.chatNewConversation || "New Chat",
       messages: [],
       createdAt: Date.now(),
     };
@@ -575,7 +575,7 @@ const ChatPage = () => {
         if (Array.isArray(legacyMessages) && legacyMessages.length) {
           const legacyConversation: Conversation = {
             id: Date.now().toString(),
-            title: getClientDictionary().chatNewConversation || "New Chat",
+            title: dict.chatNewConversation || "New Chat",
             messages: legacyMessages.map(attachLanguage),
             createdAt: Date.now(),
           };
@@ -655,7 +655,7 @@ const ChatPage = () => {
           // Create a fresh conversation atomically — no setTimeout race condition
           const fresh: Conversation = {
             id: Date.now().toString(),
-            title: getClientDictionary().chatNewConversation || "New Chat",
+            title: dict.chatNewConversation || "New Chat",
             messages: [],
             createdAt: Date.now(),
           };
@@ -1507,18 +1507,6 @@ const ChatPage = () => {
       controller.abort();
     };
   }, [articleLanguage, citationFetchMemo.key]);
-
-  // Listen for locale changes - only update dictionary, not conversations
-  useEffect(() => {
-    const updateDict = () => {
-      console.log('[DEBUG] Locale changed, updating dictionary only');
-      setDict(getClientDictionary());
-    };
-    window.addEventListener("locale-change", updateDict);
-    return () => {
-      window.removeEventListener("locale-change", updateDict);
-    };
-  }, []);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });

@@ -1,69 +1,54 @@
 import Link from "next/link";
+import { buildMetadata } from "../../lib/seo";
 import Container from "../../components/Container";
 import Footer from "../../components/Footer";
-import { prisma } from "../../lib/prisma";
-import { getDictionary, getLocale, localeDateMap } from "../../lib/i18n";
-import { keepSafe, notHiddenWhere } from "../../lib/lawSafety";
+import { getDictionary, getLocale } from "../../lib/i18n";
+import { officialPdfUrl, outdatedCodes } from "../../lib/lawCatalogue";
+import { getLawMetadata } from "../../lib/lawMetadata";
+import { LEGAL_CHANGES } from "../../lib/legalChanges";
 
+export async function generateMetadata() {
+  const dict = getDictionary(await getLocale());
+  return buildMetadata({ path: "/updates", title: dict.updatesTitle, description: dict.updatesSubtitle });
+}
+
+// A short, hand-checked list of changes in the law. It reads no database.
 const UpdatesPage = async () => {
   const locale = await getLocale();
   const dict = getDictionary(locale);
-  const updates = keepSafe(await prisma.lawArticle.findMany({
-    where: notHiddenWhere,
-    orderBy: { updatedAt: "desc" },
-    take: 30,
-    select: {
-      id: true,
-      code: true,
-      articleNumber: true,
-      language: true,
-      text: true,
-      updatedAt: true,
-      book: true,
-      chapter: true,
-    },
-  }));
 
   return (
     <>
-    <Container>
-      <div className="section space-y-8 max-w-4xl mx-auto">
-      <div className="text-center space-y-3">
-        <h1 className="text-3xl md:text-4xl font-bold text-slate-900">{dict.updatesTitle}</h1>
-        <p className="text-lg text-slate-600">{dict.updatesSubtitle}</p>
-      </div>
-      <div className="space-y-3">
-        {updates.map((article) => (
-          <Link
-            key={article.id}
-            href={`/laws/${article.code}/articles/${article.articleNumber}?lang=${locale}`}
-            className="block card hover:border-green-200 hover:shadow-md transition-all group"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-3">
-                <span className="inline-flex items-center rounded-md bg-green-50 px-2 py-1 text-xs font-semibold text-green-700 border border-green-200">
-                  {article.code.toUpperCase()}
-                </span>
-                <h2 className="text-base font-semibold text-slate-800 group-hover:text-green-700 transition-colors">
-                  {dict.articleLabel} {article.articleNumber}
-                </h2>
-              </div>
-              <span className="text-xs text-slate-500">
-                {dict.updatedLabel} {article.updatedAt.toLocaleDateString(localeDateMap[locale])}
-              </span>
-            </div>
-            {article.book && (
-              <p className="mt-1 text-xs text-slate-400">{article.book}</p>
-            )}
-            <p className="mt-2 text-sm text-slate-600 line-clamp-2">
-              {article.text.slice(0, 200)}...
-            </p>
-          </Link>
-        ))}
-      </div>
-    </div>
-    </Container>
-    <Footer labels={dict} />
+      <Container>
+        <div className="section mx-auto max-w-3xl space-y-6">
+          <div className="space-y-2 text-center">
+            <h1 className="text-3xl font-bold text-slate-900">{dict.updatesTitle}</h1>
+            <p className="text-slate-600">{dict.updatesSubtitle}</p>
+          </div>
+          <ul className="space-y-3">
+            {LEGAL_CHANGES.map(({ code, text }) => {
+              const meta = getLawMetadata(code);
+              const pdf = outdatedCodes[code]?.pdf;
+              if (!meta) return null;
+              return (
+                <li key={code} className="card space-y-2">
+                  <h2 className="text-sm font-semibold text-amber-700">{meta.name[locale]}</h2>
+                  <p className="font-medium leading-relaxed text-slate-800">{text[locale]}</p>
+                  {pdf && (
+                    <a href={officialPdfUrl(pdf)} target="_blank" rel="noopener noreferrer" className="inline-block text-sm font-semibold text-green-700 hover:underline">
+                      {dict.updatesOfficialText} (PDF)
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <p className="text-center text-sm text-slate-500">
+            {dict.disclaimer} <Link href="/laws" className="font-semibold text-green-700 hover:underline">{dict.lawsTitle}</Link>
+          </p>
+        </div>
+      </Container>
+      <Footer labels={dict} />
     </>
   );
 };

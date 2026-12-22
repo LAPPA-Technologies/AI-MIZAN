@@ -1,26 +1,20 @@
 "use client";
 
+import { createContext, createElement, useContext, type ReactNode } from "react";
 import type { Locale } from "./i18nData";
-import { dictionaries, locales } from "./i18nData";
+import { dictionaries } from "./i18nData";
 
-export const getClientLocale = (): Locale => {
-  if (typeof document === "undefined") {
-    return "ar";
-  }
+// The server decides the language once per request (lib/i18n.ts) and hands it
+// down here, so client components render in the right language from the start.
+const LocaleContext = createContext<Locale>("ar");
 
-  const match = document.cookie.match(/(?:^|; )locale=([^;]+)/);
-  const value = match?.[1];
-  if (value && locales.includes(value as Locale)) {
-    return value as Locale;
-  }
+export function LocaleProvider({ locale, children }: { locale: Locale; children: ReactNode }) {
+  return createElement(LocaleContext.Provider, { value: locale }, children);
+}
 
-  return "ar";
-};
+export const useLocale = () => useContext(LocaleContext);
 
-export const getClientDictionary = (): Record<string, string> & { language: Locale } => {
-  const locale = getClientLocale();
-  return {
-    ...dictionaries[locale],
-    language: locale
-  };
+export const useClientDictionary = (): Record<string, string> & { language: Locale } => {
+  const locale = useLocale();
+  return { ...dictionaries[locale], language: locale };
 };

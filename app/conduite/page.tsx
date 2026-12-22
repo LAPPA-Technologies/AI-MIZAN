@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buildMetadata } from "../../lib/seo";
 import Container from "../../components/Container";
 import Footer from "../../components/Footer";
 import { getDictionary, getLocale } from "../../lib/i18n";
@@ -299,7 +300,7 @@ const AFTER_ACCIDENT: { title: T; body: T; ref?: T }[] = [
 export async function generateMetadata() {
   const locale = await getLocale();
   const i = I[(["ar", "fr", "en"].includes(locale) ? locale : "fr") as Lang];
-  return { title: `${S.metaTitle[i]} — AI-Mizan`, description: S.metaDesc[i] };
+  return buildMetadata({ path: "/conduite", title: S.metaTitle[i], description: S.metaDesc[i] });
 }
 
 function Ref({ r, i }: { r: T; i: 0 | 1 | 2 }) {

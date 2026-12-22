@@ -4,11 +4,14 @@ import { makeArticleLinksClickable } from "../../lib/articleLinks";
 import { GUIDES } from "../../lib/guidesData";
 import Container from "../../components/Container";
 import Footer from "../../components/Footer";
+import { pageMetadata } from "../../lib/seo";
+
+export const generateMetadata = () => pageMetadata("/guides");
 
 const GuidesPage = async () => {
   const locale = await getLocale();
   const dict = getDictionary(locale);
-  const isAr = locale === "ar";
+  const pick = (ar: string, fr: string, en: string) => (locale === "ar" ? ar : locale === "fr" ? fr : en);
 
   // Guides published within the last 30 days get a "new" badge
   const now = Date.now();
@@ -136,12 +139,12 @@ const GuidesPage = async () => {
       {featuredGuides.length > 0 && (
         <div className="space-y-3">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-400">
-            {isAr ? "أدلة شاملة" : "Guides complets"}
+            {pick("أدلة شاملة", "Guides complets", "Full guides")}
           </h2>
           <div className="grid gap-4">
             {featuredGuides.map((guide) => {
-              const title = isAr ? guide.titleAr : guide.titleFr;
-              const desc  = isAr ? guide.descriptionAr : guide.descriptionFr;
+              const title = pick(guide.titleAr, guide.titleFr, guide.titleEn);
+              const desc  = pick(guide.descriptionAr, guide.descriptionFr, guide.descriptionEn);
               return (
                 <Link
                   key={guide.slug}
@@ -154,15 +157,15 @@ const GuidesPage = async () => {
                   <div className="flex-1 min-w-0 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="rounded-full border border-green-300 bg-green-100 px-2.5 py-0.5 text-[11px] font-bold text-green-800">
-                        {isAr ? "دليل شامل" : "Guide complet"}
+                        {pick("دليل شامل", "Guide complet", "Full guide")}
                       </span>
                       {guide.isNew && (
                         <span className="rounded-full bg-emerald-500 px-2.5 py-0.5 text-[11px] font-bold text-white">
-                          {isAr ? "جديد" : "Nouveau"}
+                          {pick("جديد", "Nouveau", "New")}
                         </span>
                       )}
                       <span className="text-xs text-slate-400">
-                        {isAr ? `${guide.readingTimeMinutes} دقائق` : `${guide.readingTimeMinutes} min`}
+                        {`${guide.readingTimeMinutes} ${pick("دقائق", "min", "min")}`}
                       </span>
                     </div>
                     <p className="font-bold text-slate-900 leading-snug group-hover:text-green-800 transition-colors">
@@ -187,7 +190,7 @@ const GuidesPage = async () => {
       {/* Guide cards — 2-column responsive grid */}
       <div className="space-y-3">
       <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-400">
-        {isAr ? "مسارات إجرائية" : "Guides procéduraux"}
+        {pick("مسارات إجرائية", "Guides procéduraux", "Step-by-step procedures")}
       </h2>
       <div className="grid gap-5 md:grid-cols-2">
         {legalGuides.map((guide) => {
