@@ -25,7 +25,7 @@ type TranslationKey =
 
 export const formTranslations: Record<TranslationKey, I18nString> = {
   pageTitle:           { ar: "مولّد الوثائق القانونية", fr: "Générateur de Documents Juridiques", en: "Legal Document Generator" },
-  pageSubtitle:        { ar: "أنشئ وثائق قانونية مهنية جاهزة للتقديم بجميع اللغات", fr: "Créez des documents juridiques professionnels prêts à soumettre", en: "Create professional legal documents ready for submission" },
+  pageSubtitle:        { ar: "نماذج وثائق تعبئها وتراجعها قبل الاستعمال", fr: "Des modèles à remplir et à vérifier avant toute utilisation", en: "Templates to fill in and check before you use them" },
   disclaimer:          { ar: "⚠️ هذه الوثائق نماذج عامة، وليست استشارة قانونية، ولا تعوض استشارة محام. AI-Mizan غير مسؤول عن استخدام هذه النماذج.", fr: "⚠️ Ces documents sont des modèles généraux, pas un conseil juridique. Ils ne remplacent pas la consultation d'un avocat. AI-Mizan décline toute responsabilité.", en: "⚠️ These are general templates, not legal advice. They do not replace consulting a lawyer. AI-Mizan is not liable for their use." },
 
   stepOf:              { ar: "الخطوة {current} من {total}", fr: "Étape {current} sur {total}", en: "Step {current} of {total}" },
