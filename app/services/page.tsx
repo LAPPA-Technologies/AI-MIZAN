@@ -129,13 +129,18 @@ const RESOURCES: { title: T; description: T; icon: string; link: string }[] = [
 
 // Checked Dec. 2026 against press and helpline directories (L'Economiste, findahelpline,
 // ICMEC 2025 report, Le Matin 2025, Medias24 Apr. 2026).
+const CONTACTS_CHECKED: T = {
+  ar: "تم التحقق من هذه الأرقام في 21 دجنبر 2026 من مصادر عمومية. في حالة الخطر، اتصل بالشرطة (19) أو الدرك (177).",
+  fr: "Numéros vérifiés le 21 décembre 2026 auprès de sources publiques. En cas de danger, appelez la police (19) ou la gendarmerie (177).",
+  en: "Numbers checked on 21 December 2026 against public sources. In danger, call the police (19) or the gendarmerie (177).",
+};
 const CONTACTS: { name: T; number: string; icon: string }[] = [
   { name: { ar: "الشرطة", fr: "Police", en: "Police" }, number: "19", icon: "🚔" },
   { name: { ar: "الدرك الملكي", fr: "Gendarmerie royale", en: "Royal Gendarmerie" }, number: "177", icon: "🛡️" },
   { name: { ar: "الوقاية المدنية", fr: "Protection civile (pompiers)", en: "Civil protection (fire)" }, number: "15", icon: "🚒" },
   { name: { ar: "الإسعاف الطبي المستعجل", fr: "SAMU", en: "Medical emergency (SAMU)" }, number: "141", icon: "🚑" },
-  { name: { ar: "النساء ضحايا العنف (24/24)", fr: "Femmes victimes de violence (24h/24)", en: "Women facing violence (24/7)" }, number: "8350", icon: "📞" },
-  { name: { ar: "الأطفال ضحايا العنف", fr: "Enfants victimes de violence", en: "Children facing violence" }, number: "0800 00 25 11", icon: "👶" },
+  { name: { ar: "النساء ضحايا العنف (الاتحاد الوطني لنساء المغرب، 24/24)", fr: "Femmes victimes de violence (UNFM, 24h/24)", en: "Women facing violence (UNFM, 24/7)" }, number: "8350", icon: "📞" },
+  { name: { ar: "الأطفال ضحايا العنف (المرصد الوطني لحقوق الطفل)", fr: "Enfants victimes de violence (ONDE)", en: "Children facing violence (ONDE)" }, number: "2511", icon: "👶" },
   { name: { ar: "التبليغ عن الرشوة (النيابة العامة)", fr: "Signaler la corruption (ministère public)", en: "Report bribery (public prosecution)" }, number: "0537 71 88 88", icon: "🔍" },
   { name: { ar: "التبليغ عن الرشوة (هيئة النزاهة)", fr: "Signaler la corruption (INPPLC)", en: "Report corruption (INPPLC)" }, number: "3003", icon: "⚖️" },
 ];
@@ -212,6 +217,7 @@ const ServicesPage = async () => {
               </a>
             ))}
           </div>
+          <p className="mt-2 text-xs text-slate-500">{CONTACTS_CHECKED[lang]}</p>
         </section>
 
         {/* ── Court System ── */}
