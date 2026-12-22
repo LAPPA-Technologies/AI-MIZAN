@@ -1,56 +1,109 @@
 import Link from "next/link";
-import SubmitProgress from "../components/ui/SubmitProgress";
 import type { ReactNode } from "react";
-import Container from "../components/Container";
 import Footer from "../components/Footer";
+import SubmitProgress from "../components/ui/SubmitProgress";
 import { prisma } from "../lib/prisma";
 import { cachedRead } from "../lib/cachedRead";
 import { getDictionary, getLocale } from "../lib/i18n";
 import { getLawMetadata } from "../lib/lawMetadata";
 import { outdatedCodes } from "../lib/lawCatalogue";
-import { LEGAL_CHANGES } from "../lib/legalChanges";
+import { abusiveDamages, noticeIndemnity, severance } from "../lib/calculators/rules";
+import { distribute, fracStr, HEIR_LABELS } from "../lib/inheritance";
+import { AREAS, AREA_STYLE, SITUATIONS, type Area } from "../lib/lifeAreas";
 import { jsonLd, pageMetadata, SITE_URL } from "../lib/seo";
 
 export const generateMetadata = () => pageMetadata("/");
 
-// Home page, tools first: the header leads to the calculators, then entry
-// points by situation, all tools, legal news, and the library last.
-// "Free" is said once, in the closing line.
+// Home page, problem first: search and common situations, the six life areas with
+// their calculators and guides, two worked examples, then documents and the library.
+// Each item appears once. Everything links to a page that exists today; no AI chat is
+// promised and nothing is called official or verified unless it is.
 
 type Lang = "ar" | "fr" | "en";
 type T = Record<Lang, string>;
 
 const L = {
-  quickTitle: { ar: "وصول سريع", fr: "Accès rapide", en: "Quick access" },
-  moreLaws: { ar: "+ قوانين أخرى قريبا", fr: "+ autres lois bientôt", en: "+ more laws coming" },
-  eyebrow: { ar: "AI-Mizan", fr: "AI-Mizan", en: "AI-Mizan" },
-  title: { ar: "اعرف حقوقك، واحسبها في دقائق", fr: "Vos droits, calculés et expliqués", en: "Your rights, calculated and explained" },
+  eyebrow: { ar: "مرجع قانوني مجاني للمواطن", fr: "Repère juridique gratuit pour les citoyens", en: "Free legal reference for citizens" },
+  title: { ar: "ماذا وقع لك؟", fr: "Que vous arrive-t-il ?", en: "What happened to you?" },
   subtitle: {
-    ar: "حاسبات قانونية، أدلة عملية، والنصوص الرسمية للقانون المغربي، في مكان واحد.",
-    fr: "Calculateurs juridiques, guides pratiques et textes officiels du droit marocain, au même endroit.",
-    en: "Legal calculators, practical guides and the official texts of Moroccan law, in one place.",
+    ar: "اختر الجملة الأقرب إلى وضعيتك، وسنريك حقوقك والمادة القانونية التي تستند إليها.",
+    fr: "Choisissez la phrase la plus proche de votre situation : nous vous montrons vos droits et l'article de loi derrière.",
+    en: "Pick the sentence closest to your situation: we show you your rights and the article of law behind them.",
   },
-  searchPlaceholder: { ar: "ابحث عن حاسبة أو دليل أو قانون", fr: "Chercher un calculateur, un guide ou une loi", en: "Find a calculator, guide or law" },
+  notHere: { ar: "وضعيتي ليست هنا: تصفح كل المجالات", fr: "Ma situation n'est pas là : voir tous les domaines", en: "My situation isn't here: see every area" },
+  orType: { ar: "أو اكتب وضعيتك بكلماتك", fr: "Ou décrivez-la avec vos mots", en: "Or describe it in your own words" },
+  searchPlaceholder: { ar: "مثال: طُردت من العمل، زيادة الكراء، الإرث…", fr: "Ex. : licencié, hausse du loyer, succession…", en: "E.g. fired from work, rent increase, inheritance…" },
   search: { ar: "بحث", fr: "Rechercher", en: "Search" },
-  situationsTitle: { ar: "تصفح حسب المجال", fr: "Parcourir par domaine", en: "Browse by topic" },
-  toolsTitle: { ar: "جميع الحاسبات", fr: "Tous les calculateurs", en: "All calculators" },
-  allTools: { ar: "عرض الكل", fr: "Tout voir", en: "See all" },
-  servicesTitle: { ar: "خدمات عملية", fr: "Services pratiques", en: "Practical services" },
+  trustFree: { ar: "مجاني ودون تسجيل", fr: "Gratuit, sans inscription", en: "Free, no sign-up" },
+  trustSource: { ar: "كل جواب مع مادته القانونية", fr: "Chaque réponse cite son article", en: "Every answer cites its article" },
+  trustEstimate: { ar: "نتائج تقديرية بحساب مفصل", fr: "Estimations détaillées pas à pas", en: "Step-by-step estimates" },
+  areasTitle: { ar: "كل المجالات", fr: "Tous les domaines", en: "Every area" },
+  areasSub: { ar: "لا حاجة لمعرفة اسم القانون: اختر المجال، ستجد فيه الحاسبات والأدلة المناسبة.", fr: "Inutile de connaître la loi : choisissez un domaine, vous y trouverez calculateurs et guides.", en: "No need to know the law: pick an area to find its calculators and guides." },
+  calculate: { ar: "احسب", fr: "Calculer", en: "Calculate" },
+  understand: { ar: "افهم", fr: "Comprendre", en: "Understand" },
+  examplesTitle: { ar: "هكذا يبدو الجواب", fr: "À quoi ressemble une réponse", en: "What an answer looks like" },
+  examplesSub: {
+    ar: "مثالان محسوبان بنفس قواعد الحاسبات: كل مبلغ مع طريقة حسابه ومادته.",
+    fr: "Deux exemples calculés avec les règles des calculateurs : chaque montant avec son calcul et son article.",
+    en: "Two examples worked out with the calculators' own rules: each amount with its method and article.",
+  },
+  exampleTag: { ar: "مثال · تقدير", fr: "Exemple · estimation", en: "Example · estimate" },
+  dh: { ar: "درهم", fr: "DH", en: "DH" },
+  upTo: { ar: "حتى", fr: "jusqu'à", en: "up to" },
+  // Dismissal
+  exWork: { ar: "الفصل من العمل", fr: "Licenciement", en: "Dismissal" },
+  exWorkCase: {
+    ar: "مستخدم، 6 سنوات أقدمية، أجر شهري 8,000 درهم، فُصل دون إخطار.",
+    fr: "Employé, 6 ans d'ancienneté, salaire de 8 000 DH, licencié sans préavis.",
+    en: "Employee, 6 years' service, 8,000 DH monthly wage, dismissed without notice.",
+  },
+  exSeverance: { ar: "تعويض الفصل", fr: "Indemnité de licenciement", en: "Severance pay" },
+  exSeveranceHow: { ar: "{h} ساعة × الأجر عن الساعة", fr: "{h} heures × salaire horaire", en: "{h} hours × hourly wage" },
+  exNotice: { ar: "تعويض عن مهلة الإخطار", fr: "Indemnité de préavis", en: "Notice pay" },
+  exNoticeHow: { ar: "شهران من الأجر", fr: "Deux mois de salaire", en: "Two months' wages" },
+  exDamages: { ar: "التعويض عن الضرر", fr: "Dommages-intérêts", en: "Damages" },
+  exDamagesHow: { ar: "إذا اعتبرت المحكمة الفصل تعسفيا", fr: "Si le tribunal juge le licenciement abusif", en: "If the court finds the dismissal unfair" },
+  exWorkNote: {
+    ar: "الأجل: ترفع الدعوى داخل 90 يوما من التوصل بقرار الفصل، وإلا سقط الحق فيها (المادة 65).",
+    fr: "Délai : action dans les 90 jours suivant la réception de la décision, sous peine de forclusion (art. 65).",
+    en: "Deadline: file within 90 days of receiving the decision, or the right is lost (art. 65).",
+  },
+  exWorkSource: { ar: "مدونة الشغل، المواد 41 و51 و52 و53 و65، والمرسوم 2.04.469", fr: "Code du travail, art. 41, 51, 52, 53, 65 et décret 2-04-469", en: "Labour Code, arts. 41, 51, 52, 53, 65 and decree 2-04-469" },
+  // Inheritance
+  exHeir: { ar: "قسمة الإرث", fr: "Succession", en: "Inheritance" },
+  exHeirCase: {
+    ar: "توفي رجل وترك زوجة وابنا وبنتا. التركة بعد المصاريف والديون: 600,000 درهم.",
+    fr: "Un homme décède et laisse une épouse, un fils et une fille. Succession après frais et dettes : 600 000 DH.",
+    en: "A man dies leaving a wife, a son and a daughter. Estate after costs and debts: 600,000 DH.",
+  },
+  fard: { ar: "فرض مقدر", fr: "Part fixe", en: "Fixed share" },
+  asaba: { ar: "تعصيب: للذكر مثل حظ الأنثيين", fr: "Reste : le fils reçoit le double de la fille", en: "Residue: a son takes twice a daughter's share" },
+  exHeirNote: {
+    ar: "قبل القسمة تُؤدى مصاريف الجنازة والديون، ثم الوصية في حدود الثلث.",
+    fr: "Avant le partage : frais funéraires et dettes, puis le legs dans la limite du tiers.",
+    en: "Before sharing: funeral costs and debts, then any bequest up to one third.",
+  },
+  exHeirSource: { ar: "مدونة الأسرة، المادتان 344 و351", fr: "Code de la famille, art. 344 et 351", en: "Family Code, arts. 344 and 351" },
+  source: { ar: "المصدر: ", fr: "Source : ", en: "Source: " },
+  tryIt: { ar: "احسب وضعيتك", fr: "Calculer mon cas", en: "Calculate my case" },
+  docsTitle: { ar: "نماذج الوثائق", fr: "Modèles de documents", en: "Document templates" },
+  docsSub: { ar: "أدخل معلوماتك واحصل على نموذج PDF منسق. راجعه جيدا قبل التوقيع.", fr: "Saisissez vos informations et obtenez un PDF mis en page. Relisez-le avant de signer.", en: "Enter your details and get a formatted PDF. Check it carefully before signing." },
   libraryTitle: { ar: "المكتبة القانونية", fr: "Bibliothèque juridique", en: "Legal library" },
-  allLaws: { ar: "جميع القوانين", fr: "Tous les textes", en: "All laws" },
+  librarySub: { ar: "النصوص الكاملة للقوانين، مع حالة مراجعتها.", fr: "Les textes complets, avec leur état de vérification.", en: "The full texts, with their review status." },
   underReview: { ar: "قيد التحقق", fr: "En vérification", en: "Under verification" },
   verified: { ar: "تم التحقق", fr: "Vérifié", en: "Verified" },
   updating: { ar: "التحيين جار", fr: "Mise à jour en cours", en: "Update in progress" },
-  changesTitle: { ar: "مستجدات تشريعية", fr: "Changements législatifs récents", en: "Recent legal changes" },
-  disclaimer: {
-    ar: "يقدم AI-Mizan معلومات قانونية عامة ونتائج تقديرية، ولا يعوض استشارة محام.",
-    fr: "AI-Mizan fournit une information juridique générale et des estimations. Il ne remplace pas la consultation d'un avocat.",
-    en: "AI-Mizan provides general legal information and estimates. It does not replace advice from a lawyer.",
+  servicesTitle: { ar: "خدمات أخرى", fr: "Autres services", en: "Other services" },
+  seeAll: { ar: "عرض الكل", fr: "Tout voir", en: "See all" },
+  noticeTitle: { ar: "تنبيه", fr: "À savoir", en: "Please note" },
+  notice: {
+    ar: "يقدم AI-Mizan معلومات قانونية عامة ونتائج تقديرية، ولا يعوض استشارة مهني قانوني. القانون قد يتغير: تحقق من النص الرسمي في الجريدة الرسمية قبل أي قرار مهم.",
+    fr: "AI-Mizan fournit une information juridique générale et des estimations. Il ne remplace pas l'avis d'un professionnel du droit. La loi peut changer : vérifiez le texte au Bulletin officiel avant toute décision importante.",
+    en: "AI-Mizan provides general legal information and estimates. It does not replace advice from a legal professional. The law can change: check the text in the Official Bulletin before any important decision.",
   },
-  access: { ar: "ولوج مجاني، دون تسجيل.", fr: "Accès libre, sans inscription.", en: "Free access, no sign-up." },
 } satisfies Record<string, T>;
 
-// Simple line icons (no emoji, no external images).
+// Line icons, drawn once.
 const icon = (d: string) => (
   <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d={d} />
@@ -61,84 +114,39 @@ const I = {
   work: icon("M4 8h16v11H4zM9 8V5h6v3M4 13h16"),
   home: icon("M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"),
   scale: icon("M12 4v16M6 20h12M4 8h16M7 8l-3 6a3 3 0 0 0 6 0zM17 8l-3 6a3 3 0 0 0 6 0z"),
-  shop: icon("M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6"),
   court: icon("M3 21h18M5 18h14M6 10v8M10 10v8M14 10v8M18 10v8M3 10l9-6 9 6z"),
   wallet: icon("M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4zM4 7l11-3v3M16 13h2"),
   doc: icon("M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"),
   key: icon("M14 7a4 4 0 1 1-3.5 6L4 19v2h3v-2h2v-2h2l1.5-1.5A4 4 0 0 1 14 7z"),
-  stamp: icon("M9 3h6v5l2 3H7l2-3zM5 14h14v3H5zM5 21h14"),
   book: icon("M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10"),
   search: icon("M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"),
+  clock: icon("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"),
+  calc: icon("M6 3h12v18H6zM9 7h6M9 11h.01M12 11h.01M15 11h.01M9 14h.01M12 14h.01M15 14h.01M9 17h.01M12 17h3"),
+  check: icon("M5 12l4 4L19 6"),
+  car: icon("M5 17h14M6 17l1.5-6h9L18 17M7 17v2M17 17v2M8 14h.01M16 14h.01"),
+  phone: icon("M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"),
+  arrow: icon("M5 12h14M13 6l6 6-6 6"),
+  pen: icon("M4 20h4L19 9l-4-4L4 16zM13 7l4 4"),
 };
 
-const TOOLS: { icon: ReactNode; href: string; tint: string; title: T; desc: T }[] = [
-  { icon: I.scale, href: "/simulateurs/heritage", tint: "from-emerald-500 to-green-700",
-    title: { ar: "تقدير الإرث", fr: "Succession", en: "Inheritance" },
-    desc: { ar: "تقدير أنصبة الورثة وفق مدونة الأسرة", fr: "Estimation des parts selon le Code de la famille", en: "Estimated heirs' shares under the Family Code" } },
-  { icon: I.wallet, href: "/simulateurs/salaire", tint: "from-sky-500 to-blue-700",
-    title: { ar: "الأجر الصافي", fr: "Salaire net", en: "Net salary" },
-    desc: { ar: "الضمان الاجتماعي، التأمين عن المرض والضريبة", fr: "CNSS, AMO et impôt sur le revenu", en: "CNSS, AMO and income tax" } },
-  { icon: I.doc, href: "/simulateurs/licenciement", tint: "from-rose-500 to-pink-600",
-    title: { ar: "تعويضات الفصل", fr: "Indemnités de licenciement", en: "Dismissal compensation" },
-    desc: { ar: "الفصل، الإخطار، والفصل التعسفي", fr: "Licenciement, préavis et licenciement abusif", en: "Severance, notice and unfair dismissal" } },
-  { icon: icon("M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"), href: "/simulateurs/delais", tint: "from-teal-500 to-cyan-700",
-    title: { ar: "الآجال القانونية", fr: "Délais légaux", en: "Legal deadlines" },
-    desc: { ar: "آخر أجل للطعن، العدة وتقادم الديون", fr: "Recours, viduité et prescription des dettes", en: "Appeals, waiting periods and debt time limits" } },
-  { icon: I.key, href: "/simulateurs/loyer", tint: "from-amber-400 to-orange-600",
-    title: { ar: "الزيادة في الكراء", fr: "Révision du loyer", en: "Rent increase" },
-    desc: { ar: "متى وبكم يمكن رفع الكراء", fr: "Quand et de combien le loyer peut augmenter", en: "When and by how much rent can rise" } },
-  { icon: I.stamp, href: "/simulateurs/notaire", tint: "from-slate-500 to-slate-700",
-    title: { ar: "مصاريف شراء عقار", fr: "Frais d'achat immobilier", en: "Property purchase costs" },
-    desc: { ar: "التسجيل، المحافظة العقارية وأتعاب الموثق", fr: "Enregistrement, conservation foncière et notaire", en: "Registration, land registry and notary" } },
-  { icon: I.shop, href: "/simulateurs/auto-entrepreneur", tint: "from-violet-500 to-indigo-700",
-    title: { ar: "المقاول الذاتي", fr: "Auto-entrepreneur", en: "Self-employed" },
-    desc: { ar: "الضريبة وسقوف رقم المعاملات", fr: "Impôt et plafonds de chiffre d'affaires", en: "Tax and turnover ceilings" } },
-  { icon: icon("M6 4v3M18 4v3M4 8h16v12H4zM4 12h16"), href: "/simulateurs/conges", tint: "from-emerald-500 to-teal-700",
-    title: { ar: "العطلة السنوية", fr: "Congés payés", en: "Paid leave" },
-    desc: { ar: "عدد أيام العطلة المستحقة", fr: "Nombre de jours de congé dus", en: "Days of leave you are owed" } },
-  { icon: icon("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"), href: "/simulateurs/heures-supplementaires", tint: "from-blue-500 to-indigo-700",
-    title: { ar: "الساعات الإضافية", fr: "Heures supplémentaires", en: "Overtime" },
-    desc: { ar: "تقدير أجر الساعات الإضافية", fr: "Estimation de la majoration", en: "Estimated overtime pay" } },
-  { icon: icon("M4 19V9M10 19V5M16 19v-7M21 19H3"), href: "/simulateurs/prime-anciennete", tint: "from-orange-500 to-amber-700",
-    title: { ar: "علاوة الأقدمية", fr: "Prime d'ancienneté", en: "Seniority bonus" },
-    desc: { ar: "النسبة حسب سنوات العمل", fr: "Taux selon les années de travail", en: "Rate by years of work" } },
+const AREA_ICON: Record<Area["key"], ReactNode> = {
+  work: I.work, family: I.family, inheritance: I.scale, housing: I.home, money: I.wallet, courts: I.court,
+};
+
+const DOCS: { href: string; icon: ReactNode; title: T }[] = [
+  { href: "/services/documents/lease-contract", icon: I.key, title: { ar: "عقد الكراء", fr: "Contrat de location", en: "Lease contract" } },
+  { href: "/services/documents/power-of-attorney", icon: I.pen, title: { ar: "توكيل", fr: "Procuration", en: "Power of attorney" } },
+  { href: "/services/documents/custody-request", icon: I.family, title: { ar: "طلب حضانة", fr: "Demande de garde", en: "Custody request" } },
+  { href: "/services/documents/divorce-petition", icon: I.doc, title: { ar: "طلب تطليق", fr: "Requête de divorce", en: "Divorce petition" } },
 ];
 
-const SITUATIONS: { icon: ReactNode; href: string; tint: string; title: T }[] = [
-  { icon: I.family, href: "/laws/family_code", tint: "text-rose-600 bg-rose-50", title: { ar: "الأسرة", fr: "Famille", en: "Family" } },
-  { icon: I.scale, href: "/simulateurs/heritage", tint: "text-emerald-700 bg-emerald-50", title: { ar: "الإرث", fr: "Succession", en: "Inheritance" } },
-  { icon: I.work, href: "/laws/labor_code", tint: "text-sky-700 bg-sky-50", title: { ar: "الشغل", fr: "Travail", en: "Work" } },
-  { icon: I.home, href: "/simulateurs/loyer", tint: "text-amber-700 bg-amber-50", title: { ar: "السكن", fr: "Logement", en: "Housing" } },
-  { icon: I.shop, href: "/simulateurs/auto-entrepreneur", tint: "text-violet-700 bg-violet-50", title: { ar: "المقاولة", fr: "Entreprise", en: "Business" } },
-  { icon: I.court, href: "/services#courts", tint: "text-slate-700 bg-slate-100", title: { ar: "المحاكم", fr: "Tribunaux", en: "Courts" } },
+const SERVICES: { href: string; icon: ReactNode; title: T }[] = [
+  { href: "/conduite", icon: I.car, title: { ar: "رخصة السياقة والمخالفات", fr: "Permis et amendes", en: "Driving licence and fines" } },
+  { href: "/parlement", icon: I.court, title: { ar: "البرلمان والحكومة", fr: "Parlement et gouvernement", en: "Parliament and Government" } },
+  { href: "/services#contacts", icon: I.phone, title: { ar: "أرقام الطوارئ", fr: "Numéros d'urgence", en: "Emergency numbers" } },
 ];
 
-const SERVICES: { icon: ReactNode; href: string; tint: string; title: T; desc: T }[] = [
-  { icon: icon("M5 17h14M6 17l1.5-6h9L18 17M7 17v2M17 17v2M8 14h.01M16 14h.01"), href: "/conduite", tint: "text-amber-700 bg-amber-50",
-    title: { ar: "رخصة السياقة والمخالفات", fr: "Permis et amendes", en: "Driving licence and fines" },
-    desc: { ar: "النقط، الغرامات، وما تفعله بعد مخالفة أو حادثة", fr: "Points, amendes, démarches après une infraction ou un accident", en: "Points, fines, what to do after a ticket or accident" } },
-  { icon: icon("M3 21h18M4 10h16M12 3l8 5H4l8-5M6 10v8M10 10v8M14 10v8M18 10v8"), href: "/parlement", tint: "text-emerald-700 bg-emerald-50",
-    title: { ar: "البرلمان والحكومة", fr: "Parlement et gouvernement", en: "Parliament and Government" },
-    desc: { ar: "مقاعد مجلس النواب وأعضاء الحكومة", fr: "Sièges de la Chambre et membres du gouvernement", en: "House seats and Government members" } },
-  { icon: I.court, href: "/services#courts", tint: "text-slate-700 bg-slate-100",
-    title: { ar: "المحاكم", fr: "Tribunaux", en: "Courts" },
-    desc: { ar: "أنواع المحاكم واختصاصاتها", fr: "Types de tribunaux et compétences", en: "Types of courts and what they handle" } },
-  { icon: icon("M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"), href: "/services#contacts", tint: "text-rose-600 bg-rose-50",
-    title: { ar: "أرقام الطوارئ", fr: "Numéros d'urgence", en: "Emergency numbers" },
-    desc: { ar: "الشرطة، الدرك، الإسعاف، خطوط الاستماع", fr: "Police, gendarmerie, secours, lignes d'écoute", en: "Police, gendarmerie, ambulance, helplines" } },
-  { icon: I.book, href: "/services#resources", tint: "text-sky-700 bg-sky-50",
-    title: { ar: "مؤسسات ومواقع رسمية", fr: "Institutions et sites officiels", en: "Official institutions" },
-    desc: { ar: "الجريدة الرسمية، وزارة العدل، الوسيط", fr: "Bulletin officiel, ministère de la Justice, Médiateur", en: "Official Bulletin, Ministry of Justice, Ombudsman" } },
-];
-
-const QUICK: { href: string; emoji: string; label: T }[] = [
-  { href: "/conduite", emoji: "🚗", label: { ar: "السياقة", fr: "Conduite", en: "Driving" } },
-  { href: "/laws", emoji: "📚", label: { ar: "القوانين", fr: "Les lois", en: "Laws" } },
-  { href: "/parlement", emoji: "🏛️", label: { ar: "البرلمان والحكومة", fr: "Parlement", en: "Parliament" } },
-  { href: "/services#contacts", emoji: "🚨", label: { ar: "الطوارئ", fr: "Urgences", en: "Emergency" } },
-];
-
-const LIBRARY = ["family_code", "labor_code", "obligations_contracts", "penal_code", "criminal_procedure", "civil_procedure", "commerce_code", "urbanism_code"];
+const LIBRARY = ["family_code", "labor_code", "obligations_contracts", "penal_code", "criminal_procedure", "commerce_code"];
 
 // Codes rebuilt from the official PDF carry a review status.
 const getReviewStatuses = cachedRead("home-review-status", () =>
@@ -146,6 +154,71 @@ const getReviewStatuses = cachedRead("home-review-status", () =>
     where: { legacyCode: { in: LIBRARY } },
     select: { legacyCode: true, versions: { select: { status: true }, orderBy: { createdAt: "desc" }, take: 1 } },
   }));
+
+const fmt = (n: number, lang: Lang) => Math.round(n).toLocaleString(lang === "fr" ? "fr-FR" : "en-US");
+const art = (lang: Lang, nums: string) => (lang === "ar" ? `المادة ${nums}` : `art. ${nums}`);
+
+// Eight-point star lattice (zellige), in gold on the green hero.
+const ZELLIGE = `url("data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><g fill="none" stroke="#e2b65e" stroke-opacity=".16" stroke-width="1.1"><path d="M32 8l7 17 17 7-17 7-7 17-7-17-17-7 17-7z"/><rect x="20" y="20" width="24" height="24" transform="rotate(45 32 32)"/></g></svg>',
+)}")`;
+
+function SectionHead({ title, sub, href, more }: { title: string; sub?: string; href?: string; more?: string }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+      <div className="space-y-1.5">
+        <h2 className="text-2xl sm:text-[30px] font-extrabold text-[#0c2b20]">{title}</h2>
+        {sub && <p className="max-w-2xl text-[15px] leading-relaxed text-slate-600">{sub}</p>}
+      </div>
+      {href && more && (
+        <Link href={href} className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-800 hover:text-emerald-950">
+          {more}<span className="rtl:rotate-180 [&_svg]:h-4 [&_svg]:w-4">{I.arrow}</span>
+        </Link>
+      )}
+    </div>
+  );
+}
+
+type ExRow = { label: string; how: string; art: string; amount: string; upTo?: boolean };
+
+function ExampleCard({ lang, title, accent, caseText, rows, note, noteIcon, source, href }: {
+  lang: Lang; title: string; accent: string; caseText: string; rows: ExRow[]; note: string; noteIcon: ReactNode; source: string; href: string;
+}) {
+  return (
+    <article className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_10px_30px_-12px_rgba(12,43,32,.18)]">
+      <header className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
+        <span className="inline-flex items-center gap-2 font-bold text-slate-900"><span className={`h-2.5 w-2.5 rounded-full ${accent}`} />{title}</span>
+        <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-600/20">{L.exampleTag[lang]}</span>
+      </header>
+      <div className="flex flex-1 flex-col gap-4 p-5">
+        <p className="rounded-xl bg-slate-50 px-4 py-3 text-[15px] leading-relaxed text-slate-700">{caseText}</p>
+        <dl className="divide-y divide-slate-100">
+          {rows.map((r) => (
+            <div key={r.label} className="flex items-start justify-between gap-4 py-3">
+              <div className="min-w-0">
+                <dt className="font-semibold text-slate-900">{r.label}</dt>
+                <dd className="mt-0.5 text-[13px] text-slate-500">{r.how} · <span className="font-medium text-emerald-800">{r.art}</span></dd>
+              </div>
+              <dd className="shrink-0 text-end">
+                {r.upTo && <span className="block text-[11px] text-slate-500">{L.upTo[lang]}</span>}
+                <bdi className="text-lg font-extrabold tabular-nums text-[#0c2b20]">{r.amount}</bdi> <span className="text-xs text-slate-500">{L.dh[lang]}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="flex gap-2.5 rounded-xl bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-950">
+          <span className="mt-0.5 shrink-0 text-amber-700 [&_svg]:h-4 [&_svg]:w-4">{noteIcon}</span>{note}
+        </p>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-1">
+          <p className="text-[13px] text-slate-500">{L.source[lang]}{source}</p>
+          <Link href={href} className="inline-flex items-center gap-1.5 rounded-xl bg-[#0f4c36] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0c3d2b]">
+            {L.tryIt[lang]}<span className="rtl:rotate-180 [&_svg]:h-4 [&_svg]:w-4">{I.arrow}</span>
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}
 
 const HomePage = async () => {
   const locale = await getLocale();
@@ -155,7 +228,23 @@ const HomePage = async () => {
 
   const v2 = await getReviewStatuses();
   const v2ByCode = new Map(v2.map((l) => [l.legacyCode!, l.versions[0]]));
-  const big = TOOLS.slice(0, 4);
+
+  // Both examples use the calculators' own rules, so the page and the tools never disagree.
+  const sev = severance(8000, 6);
+  const notice = noticeIndemnity(8000, "employe", 6);
+  const damages = abusiveDamages(8000, 6);
+  const workRows: ExRow[] = [
+    { label: L.exSeverance[lang], how: L.exSeveranceHow[lang].replace("{h}", fmt(sev.hours, lang)), art: art(lang, "52-53"), amount: fmt(sev.amount, lang) },
+    { label: L.exNotice[lang], how: L.exNoticeHow[lang], art: art(lang, "51"), amount: fmt(notice.amount, lang) },
+    { label: L.exDamages[lang], how: L.exDamagesHow[lang], art: art(lang, "41"), amount: fmt(damages.amount, lang), upTo: true },
+  ];
+  const estate = 600000;
+  const heirRows: ExRow[] = distribute({ wife: 1, son: 1, daughter: 1 }).rows.map((r) => ({
+    label: HEIR_LABELS[r.key][lang],
+    how: `${fracStr(r.share)} · ${r.basis === "fard" ? L.fard[lang] : L.asaba[lang]}`,
+    art: art(lang, r.article),
+    amount: fmt((estate * r.share.n) / r.share.d, lang),
+  }));
 
   return (
     <>
@@ -169,152 +258,165 @@ const HomePage = async () => {
           ],
         })}
       />
-      <Container>
-        <div className="section space-y-10">
-          {/* Header: the calculators come first */}
-          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-green-700 via-emerald-700 to-emerald-900 px-4 py-7 sm:px-10 sm:py-12 text-white shadow-lg">
-            <div className="pointer-events-none absolute -top-24 -end-24 h-64 w-64 rounded-full bg-white/10" />
-            <div className="pointer-events-none absolute -bottom-24 -start-16 h-56 w-56 rounded-full bg-white/10" />
-            <div className="relative space-y-6">
-              <div className="text-center space-y-3 max-w-2xl mx-auto">
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1 text-sm font-semibold">
-                  {I.scale}{L.eyebrow[lang]}
-                </span>
-                <h1 className="text-3xl sm:text-5xl font-bold leading-tight">{L.title[lang]}</h1>
-                <p className="text-base sm:text-lg text-green-50/90">{L.subtitle[lang]}</p>
-              </div>
-              <nav aria-label={L.quickTitle[lang]} className="flex flex-wrap justify-center gap-2">
-                {QUICK.map((q) => (
-                  <Link key={q.href} href={q.href}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-white/25 transition-colors">
-                    <span aria-hidden>{q.emoji}</span>{q.label[lang]}
-                  </Link>
-                ))}
-              </nav>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                {big.map((t) => (
-                  <Link key={t.href} href={t.href}
-                    className="group rounded-2xl bg-white p-4 text-slate-900 shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all">
-                    <span className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${t.tint} text-white shadow [&_svg]:h-6 [&_svg]:w-6`}>{t.icon}</span>
-                    <span className="mt-3 block text-[15px] font-bold leading-tight">{t.title[lang]}</span>
-                    <span className="mt-1 block text-xs leading-snug text-slate-500">{t.desc[lang]}</span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </section>
 
-          {/* Situations */}
-          <section className="space-y-4">
-            <h2 className="section-title">{L.situationsTitle[lang]}</h2>
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
-              {SITUATIONS.map((s) => (
-                <Link key={s.href + s.title.en} href={s.href}
-                  className="flex flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white py-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
-                  <span className={`flex h-12 w-12 items-center justify-center rounded-full ${s.tint} [&_svg]:h-6 [&_svg]:w-6`}>{s.icon}</span>
-                  <span className="text-sm font-semibold text-slate-900">{s.title[lang]}</span>
-                </Link>
+      {/* ── Hero ── */}
+      <section className="relative overflow-hidden bg-[#0b2a1f] text-white">
+        <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: ZELLIGE }} aria-hidden />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(18,81,58,.95),transparent_70%)]" aria-hidden />
+        <div className="relative mx-auto max-w-4xl px-4 sm:px-6 pt-10 pb-12 sm:pt-20 sm:pb-20 text-center">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#e2b65e]/40 bg-[#e2b65e]/10 px-3.5 py-1 text-[13px] font-semibold text-[#f3d79c]">
+            <span className="[&_svg]:h-4 [&_svg]:w-4">{I.scale}</span>{L.eyebrow[lang]}
+          </span>
+          <h1 className="mt-5 text-[34px] leading-[1.2] sm:text-[54px] sm:leading-[1.1] font-extrabold tracking-tight">{L.title[lang]}</h1>
+          <p className="mx-auto mt-3 max-w-2xl text-base sm:text-lg leading-relaxed text-emerald-50/80">{L.subtitle[lang]}</p>
+
+          {/* The visitor's own sentences: a short list to tap, not a grid of cards. */}
+          <nav aria-label={L.title[lang]} className="mx-auto mt-7 max-w-3xl overflow-hidden rounded-2xl bg-white text-start shadow-[0_20px_50px_-10px_rgba(0,0,0,.5)]">
+            <ul className="grid sm:grid-cols-2 sm:divide-x sm:divide-x-reverse divide-slate-100">
+              {[SITUATIONS.slice(0, Math.ceil(SITUATIONS.length / 2)), SITUATIONS.slice(Math.ceil(SITUATIONS.length / 2))].map((col, c) => (
+                <li key={c}>
+                  <ul className="divide-y divide-slate-100">
+                    {col.map((s) => (
+                      <li key={s.href + s.label.en}>
+                        <Link href={s.href} className="group flex items-center gap-3 px-4 py-3 text-[15px] sm:text-base text-slate-800 hover:bg-emerald-50/70">
+                          <span className={`h-2 w-2 shrink-0 rounded-full ${AREA_STYLE[s.area].bar}`} aria-hidden />
+                          <span className="min-w-0 flex-1 font-medium group-hover:text-emerald-900">{s.label[lang]}</span>
+                          <span className="shrink-0 text-slate-300 group-hover:text-emerald-700 rtl:rotate-180 [&_svg]:h-4 [&_svg]:w-4">{I.arrow}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
               ))}
-            </div>
-          </section>
+            </ul>
+            <a href="#areas" className="flex items-center justify-center gap-2 border-t border-slate-100 bg-slate-50 px-4 py-3 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">
+              {L.notHere[lang]}<span className="rotate-90 [&_svg]:h-4 [&_svg]:w-4">{I.arrow}</span>
+            </a>
+          </nav>
 
-          {/* All calculators */}
-          <section className="space-y-4">
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 className="section-title">{L.toolsTitle[lang]}</h2>
-              <Link href="/simulateurs" className="text-sm font-semibold text-green-700 hover:text-green-800">{L.allTools[lang]}</Link>
+          <form action="/laws/search" role="search" className="mx-auto mt-5 max-w-3xl text-start">
+            <label htmlFor="home-q" className="mb-2 block text-center text-sm text-emerald-50/75">{L.orType[lang]}</label>
+            <div className="flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 p-1 focus-within:border-[#e2b65e]/70 focus-within:bg-white/15">
+              <span className="ps-2.5 text-emerald-50/60">{I.search}</span>
+              <input id="home-q" name="q" required placeholder={L.searchPlaceholder[lang]} autoComplete="off"
+                className="min-w-0 flex-1 bg-transparent py-2.5 text-[15px] text-white placeholder-emerald-50/50 outline-none" />
+              <SubmitProgress mode="navigate" className="shrink-0 rounded-lg bg-[#d9a94e] px-4 py-2 text-sm font-bold text-[#0b2a1f] hover:bg-[#e8bd66]">{L.search[lang]}</SubmitProgress>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {TOOLS.map((t) => (
-                <Link key={t.href} href={t.href}
-                  className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:shadow-md hover:border-green-200 transition-all">
-                  <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${t.tint} text-white [&_svg]:h-6 [&_svg]:w-6`}>{t.icon}</span>
-                  <span className="min-w-0">
-                    <span className="block text-[15px] font-semibold text-slate-900">{t.title[lang]}</span>
-                    <span className="block text-xs text-slate-500">{t.desc[lang]}</span>
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </section>
+          </form>
 
-          {/* Practical services */}
-          <section className="space-y-4">
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 className="section-title">{L.servicesTitle[lang]}</h2>
-              <Link href="/services" className="text-sm font-semibold text-green-700 hover:text-green-800">{L.allTools[lang]}</Link>
-            </div>
-            <div className="grid gap-3 grid-cols-2 lg:grid-cols-5">
-              {SERVICES.map((s, n) => (
-                <Link key={s.href} href={s.href}
-                  className={`${n === 0 ? "col-span-2 lg:col-span-1 " : ""}rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:shadow-md hover:border-green-200 transition-all`}>
-                  <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${s.tint} [&_svg]:h-5 [&_svg]:w-5`}>{s.icon}</span>
-                  <span className="mt-3 block text-sm font-semibold text-slate-900 leading-tight">{s.title[lang]}</span>
-                  <span className="mt-1 block text-xs leading-snug text-slate-500">{s.desc[lang]}</span>
-                </Link>
-              ))}
-            </div>
-          </section>
-
-          {/* Legal news */}
-          <section className="space-y-4">
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 className="section-title">{L.changesTitle[lang]}</h2>
-              <Link href="/updates" className="text-sm font-semibold text-green-700 hover:text-green-800">{L.allTools[lang]}</Link>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {LEGAL_CHANGES.map(({ code, text }) => {
-                const meta = getLawMetadata(code);
-                if (!meta) return null;
-                return (
-                  <Link key={code} href={`/laws/${code}?lang=${contentLang}`}
-                    className="block rounded-2xl border border-slate-200 border-s-4 border-s-amber-400 bg-white p-4 shadow-sm hover:shadow-md transition-all space-y-1">
-                    <span className="block text-xs font-semibold text-amber-700">{meta.name[lang]}</span>
-                    <span className="block text-sm font-medium text-slate-800 leading-relaxed">{text[lang]}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Library, compact */}
-          <section className="space-y-4">
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 className="section-title">{L.libraryTitle[lang]}</h2>
-              <Link href="/laws" className="text-sm font-semibold text-green-700 hover:text-green-800">{L.allLaws[lang]}</Link>
-            </div>
-            <form action="/laws/search" className="flex gap-2 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
-              <span className="flex items-center ps-2 text-slate-400">{I.search}</span>
-              <input name="q" required placeholder={L.searchPlaceholder[lang]} aria-label={L.search[lang]}
-                className="flex-1 min-w-0 bg-transparent px-1 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none" />
-              <SubmitProgress mode="navigate" className="rounded-lg bg-green-700 px-4 text-sm font-semibold text-white hover:bg-green-800">{L.search[lang]}</SubmitProgress>
-            </form>
-            <div className="flex flex-wrap gap-2">
-              {LIBRARY.map((code) => {
-                const meta = getLawMetadata(code);
-                if (!meta) return null;
-                const v = v2ByCode.get(code);
-                const status = v ? (v.status === "PUBLISHED" ? L.verified[lang] : L.underReview[lang]) : outdatedCodes[code] ? L.updating[lang] : null;
-                return (
-                  <Link key={code} href={`/laws/${code}?lang=${contentLang}`}
-                    className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-800 shadow-sm hover:border-green-300">
-                    <span className="text-green-700 [&_svg]:h-4 [&_svg]:w-4">{I.book}</span>
-                    {meta.shortName[lang].length > 6 ? meta.shortName[lang] : meta.name[lang]}
-                    {status && <span className="text-[11px] text-slate-500">· {status}</span>}
-                  </Link>
-                );
-              })}
-              <Link href="/laws#bientot"
-                className="inline-flex items-center rounded-full border border-dashed border-green-300 bg-green-50 px-3.5 py-2 text-sm font-semibold text-green-700 hover:bg-green-100">
-                {L.moreLaws[lang]}
-              </Link>
-            </div>
-          </section>
-
-          {/* Closing line */}
-          <p className="text-center text-sm text-slate-500">{L.disclaimer[lang]} {L.access[lang]}</p>
+          <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[13px] sm:text-sm text-emerald-50/75">
+            {[L.trustFree, L.trustSource, L.trustEstimate].map((t) => (
+              <li key={t.en} className="inline-flex items-center gap-1.5">
+                <span className="text-[#e2b65e] [&_svg]:h-4 [&_svg]:w-4">{I.check}</span>{t[lang]}
+              </li>
+            ))}
+          </ul>
         </div>
-      </Container>
+      </section>
+
+      <div className="bg-gradient-to-b from-[#f4f7f5] to-white">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-16 space-y-16 sm:space-y-20">
+          {/* ── Life areas with their calculators and guides ── */}
+          <section id="areas" className="scroll-mt-20 space-y-7">
+            <SectionHead title={L.areasTitle[lang]} sub={L.areasSub[lang]} />
+            <div className="gap-5 sm:columns-2 lg:columns-3 [&>*]:mb-5 [&>*]:break-inside-avoid">
+              {AREAS.map((a) => {
+                const st = AREA_STYLE[a.key];
+                const links = [...a.tools.map((l) => ({ ...l, tool: true })), ...a.guides.map((l) => ({ ...l, tool: false }))];
+                return (
+                  <div key={a.key} className="relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,.05)]">
+                    <span className={`absolute inset-x-0 top-0 h-1 ${st.bar}`} aria-hidden />
+                    <div className="flex items-center gap-3.5 px-5 pt-6 pb-3">
+                      {/* Arch-shaped tile, a nod to Moroccan doorways. */}
+                      <span className={`flex h-12 w-11 shrink-0 items-center justify-center rounded-t-full rounded-b-lg ${st.tile} [&_svg]:h-[22px] [&_svg]:w-[22px]`}>{AREA_ICON[a.key]}</span>
+                      <div className="min-w-0">
+                        <h3 className="text-lg font-extrabold text-slate-900">{a.title[lang]}</h3>
+                        <p className="text-[13px] text-slate-500">{a.desc[lang]}</p>
+                      </div>
+                    </div>
+                    <ul className="flex-1 space-y-0.5 px-3 pb-3">
+                      {links.map((l) => (
+                        <li key={l.href}>
+                          <Link href={l.href} className={`group flex items-center gap-3 rounded-xl px-2.5 py-2 text-[15px] text-slate-700 ${st.soft}`}>
+                            <span className={`shrink-0 [&_svg]:h-[18px] [&_svg]:w-[18px] ${l.tool ? st.text : "text-slate-400"}`}>{l.tool ? I.calc : I.book}</span>
+                            <span className="min-w-0 flex-1 font-medium group-hover:text-slate-950">{l.label[lang]}</span>
+                            <span className="shrink-0 text-[11px] font-semibold text-slate-400">{l.tool ? L.calculate[lang] : L.understand[lang]}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* ── Worked examples ── */}
+          <section className="space-y-7">
+            <SectionHead title={L.examplesTitle[lang]} sub={L.examplesSub[lang]} />
+            <div className="grid gap-5 lg:grid-cols-2">
+              <ExampleCard lang={lang} title={L.exWork[lang]} accent="bg-sky-500" caseText={L.exWorkCase[lang]} rows={workRows}
+                note={L.exWorkNote[lang]} noteIcon={I.clock} source={L.exWorkSource[lang]} href="/simulateurs/licenciement" />
+              <ExampleCard lang={lang} title={L.exHeir[lang]} accent="bg-amber-500" caseText={L.exHeirCase[lang]} rows={heirRows}
+                note={L.exHeirNote[lang]} noteIcon={I.scale} source={L.exHeirSource[lang]} href="/simulateurs/heritage" />
+            </div>
+          </section>
+
+          {/* ── Documents and library ── */}
+          <section className="grid gap-5 lg:grid-cols-2">
+            <div className="rounded-2xl bg-[#0f4c36] p-6 text-white space-y-5 shadow-[0_10px_30px_-12px_rgba(12,43,32,.4)]">
+              <div className="space-y-1.5">
+                <h2 className="text-2xl font-extrabold">{L.docsTitle[lang]}</h2>
+                <p className="text-[15px] leading-relaxed text-emerald-50/80">{L.docsSub[lang]}</p>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                {DOCS.map((d) => (
+                  <Link key={d.href} href={d.href}
+                    className="flex items-center gap-2.5 rounded-xl bg-white/10 px-3 py-3.5 text-sm font-semibold text-white ring-1 ring-white/10 hover:bg-white/20">
+                    <span className="text-[#e2b65e] [&_svg]:h-[18px] [&_svg]:w-[18px]">{d.icon}</span>{d.title[lang]}
+                  </Link>
+                ))}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+              <SectionHead title={L.libraryTitle[lang]} sub={L.librarySub[lang]} href="/laws" more={L.seeAll[lang]} />
+              <ul>
+                {LIBRARY.map((code) => {
+                  const meta = getLawMetadata(code);
+                  if (!meta) return null;
+                  const v = v2ByCode.get(code);
+                  const status = v ? (v.status === "PUBLISHED" ? L.verified[lang] : L.underReview[lang]) : outdatedCodes[code] ? L.updating[lang] : null;
+                  return (
+                    <li key={code} className="border-b border-slate-100">
+                      <Link href={`/laws/${code}?lang=${contentLang}`} className="flex items-center justify-between gap-3 py-2.5 text-[15px] text-slate-800 hover:text-emerald-900">
+                        <span className="inline-flex min-w-0 items-center gap-2"><span className="shrink-0 text-[#b07d2a] [&_svg]:h-4 [&_svg]:w-4">{I.book}</span><span className="truncate">{meta.name[lang]}</span></span>
+                        {status && <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] text-slate-600">{status}</span>}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </section>
+
+          {/* ── Other services and notice ── */}
+          <section className="space-y-4">
+            <h2 className="text-lg font-extrabold text-[#0c2b20]">{L.servicesTitle[lang]}</h2>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {SERVICES.map((s) => (
+                <Link key={s.href} href={s.href}
+                  className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-[15px] font-semibold text-slate-800 hover:border-emerald-700/30">
+                  <span className="text-emerald-800 [&_svg]:h-5 [&_svg]:w-5">{s.icon}</span>{s.title[lang]}
+                </Link>
+              ))}
+            </div>
+            <aside className="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 px-5 py-4 text-sm leading-relaxed text-amber-950">
+              <span className="mt-0.5 shrink-0 text-amber-700 [&_svg]:h-5 [&_svg]:w-5">{I.scale}</span>
+              <p><strong className="font-bold">{L.noticeTitle[lang]}: </strong>{L.notice[lang]}</p>
+            </aside>
+          </section>
+        </div>
+      </div>
       <Footer labels={dict} />
     </>
   );

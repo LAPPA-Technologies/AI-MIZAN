@@ -41,6 +41,8 @@ const nextConfig = {
           },
           {
             key: "Permissions-Policy",
+            // Voice search is kept for the phone app; switch to microphone=(self) if it
+            // returns to the website, together with the privacy page's voice section.
             value: "camera=(), microphone=(), geolocation=(), browsing-topics=()"
           },
           {
