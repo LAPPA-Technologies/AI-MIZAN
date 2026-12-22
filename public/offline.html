@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>AI-Mizan · غير متصل</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background: #f8fafc; color: #0f172a; }
+    main { max-width: 22rem; padding: 2rem 1.5rem; text-align: center; }
+    img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 8px 24px rgba(15,23,42,.12); }
+    h1 { font-size: 1.35rem; margin: 1.25rem 0 .5rem; }
+    p { margin: .25rem 0; color: #475569; line-height: 1.6; }
+    button { margin-top: 1.5rem; border: 0; border-radius: 999px; padding: .8rem 1.8rem; font-size: 1rem;
+      font-weight: 600; background: #157347; color: #fff; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/icons/icon-192.png" alt="AI-Mizan" />
+    <h1 id="t">لا يوجد اتصال بالإنترنت</h1>
+    <p id="b">الصفحات التي فتحتها من قبل تبقى متاحة. تحقق من الاتصال ثم أعد المحاولة.</p>
+    <button id="r" onclick="location.reload()">إعادة المحاولة</button>
+  </main>
+  <script>
+    // One language at a time: the address first, then the visitor's saved choice.
+    var m = /^\/(fr|en)(\/|$)/.exec(location.pathname) || /(?:^|; )locale=(fr|en)/.exec(document.cookie);
+    var L = {
+      fr: ["AI-Mizan · Hors ligne", "Pas de connexion Internet", "Les pages déjà consultées restent disponibles. Vérifiez la connexion, puis réessayez.", "Réessayer"],
+      en: ["AI-Mizan · Offline", "No internet connection", "Pages you have already opened stay available. Check your connection, then try again.", "Try again"]
+    }[m && m[1]];
+    if (L) {
+      document.documentElement.lang = m[1];
+      document.documentElement.dir = "ltr";
+      document.title = L[0];
+      document.getElementById("t").textContent = L[1];
+      document.getElementById("b").textContent = L[2];
+      document.getElementById("r").textContent = L[3];
+    }
+  </script>
+</body>
+</html>

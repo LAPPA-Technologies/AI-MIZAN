@@ -1,160 +1,111 @@
 "use client";
 
-import type { Locale } from "../../lib/forms/types";
-import { renderDocumentText } from "../../lib/forms/documentTemplates";
-import { t as tr } from "../../lib/forms/translations";
+import { buildDocument, documentToText } from "../../lib/forms/documentLayout";
+import { layoutPages, pageCss, PAGE_H, PAGE_W } from "../../lib/forms/documentPages";
+import type { DocumentFormConfig, Locale } from "../../lib/forms/types";
 
-/* ─── Dynamic import to avoid SSR issues with jsPDF ──────────── */
-async function getJsPDF() {
-  const { default: jsPDF } = await import("jspdf");
-  return jsPDF;
-}
+export const EMBLEM_URL = "/document-emblem.png";
 
-/* ─── Public API ─────────────────────────────────────────────── */
-
-export async function generatePDF(
-  docId: string,
-  docTitle: string,
+/**
+ * Renders the document on A4 pages (the same pages as the preview) and turns
+ * each page into one PDF page.
+ */
+export async function createPdfBlob(
+  config: DocumentFormConfig,
   locale: Locale,
   data: Record<string, unknown>,
   refNumber: string,
-): Promise<void> {
-  const isRTL = locale === "ar";
-  const text = renderDocumentText(docId, locale, data, refNumber);
+): Promise<Blob> {
+  const doc = buildDocument(config, locale, data, refNumber);
 
-  // Build a simple HTML fragment mirroring the preview styling so html2pdf
-  // can render it with correct fonts (including Arabic) via html2canvas.
-  const container = document.createElement("div");
-  container.style.maxWidth = "800px";
-  container.style.margin = "0 auto";
-  container.style.padding = "18px";
-  container.style.background = "white";
-  container.style.fontFamily = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Naskh Arabic', Arial, sans-serif";
-  container.style.direction = isRTL ? "rtl" : "ltr";
-
-  // Top accent
-  const accent = document.createElement("div");
-  accent.style.height = "6px";
-  accent.style.background = "#16a34a"; // green-600
-  accent.style.borderRadius = "2px";
-  accent.style.marginBottom = "12px";
-  container.appendChild(accent);
-
-  // Title block
-  const titleBlock = document.createElement("div");
-  titleBlock.style.textAlign = "center";
-  titleBlock.innerHTML = `<div style='font-size:14px;font-weight:700;color:#1f2937;'>${escapeHtml(docTitle)}</div><div style='font-size:11px;color:#64748b;margin-top:6px;'>${escapeHtml(refNumber)}</div>`;
-  container.appendChild(titleBlock);
-
-  // Content
-  const content = document.createElement("div");
-  content.style.marginTop = "14px";
-  content.style.color = "#374151";
-  content.style.fontSize = "12px";
-  content.innerHTML = textToHtml(text);
-  container.appendChild(content);
-
-  // Watermark
-  container.style.position = "relative";
-  const watermark = document.createElement("div");
-  watermark.style.position = "absolute";
-  watermark.style.inset = "0";
-  watermark.style.display = "flex";
-  watermark.style.alignItems = "center";
-  watermark.style.justifyContent = "center";
-  watermark.style.pointerEvents = "none";
-  watermark.innerHTML = `<div style="font-size:72px;color:rgba(203,213,225,0.55);transform:rotate(-12deg);font-weight:700;">AI-MIZAN</div>`;
-  container.appendChild(watermark);
-
-  // Attach to DOM for html2pdf to render
-  document.body.appendChild(container);
+  // Off-screen, unscaled copy of the pages.
+  const host = document.createElement("div");
+  host.style.cssText = `position:fixed;top:0;left:-${PAGE_W + 200}px;width:${PAGE_W}px;pointer-events:none`;
+  const style = document.createElement("style");
+  style.textContent = pageCss;
+  host.appendChild(style);
+  const pagesHost = document.createElement("div");
+  host.appendChild(pagesHost);
+  document.body.appendChild(host);
 
   try {
-    if ("fonts" in document) {
-      try { await (document as any).fonts.ready; } catch {}
+    try { await document.fonts.ready; } catch {}
+    const pages = layoutPages(pagesHost, doc, locale, EMBLEM_URL);
+    await Promise.all([...pagesHost.querySelectorAll("img")].map((img) => img.decode().catch(() => {})));
+
+    const [{ default: html2pdf }, { jsPDF }] = await Promise.all([import("html2pdf.js"), import("jspdf")]);
+    const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+    pdf.setProperties({ title: doc.title, subject: doc.refNumber, creator: "AI-Mizan" });
+
+    for (let i = 0; i < pages.length; i++) {
+      const canvas: HTMLCanvasElement = await (html2pdf as any)()
+        .set({ html2canvas: { scale: 2, useCORS: true, logging: false, width: PAGE_W, height: PAGE_H, windowWidth: PAGE_W } })
+        .from(pages[i])
+        .toCanvas()
+        .get("canvas");
+      if (i > 0) pdf.addPage();
+      pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 210, 297);
     }
-
-    const html2pdfModule = await import("html2pdf.js");
-    const html2pdf = (html2pdfModule as any).default ?? html2pdfModule;
-
-    const filename = `${docId}-${locale}-${refNumber}.pdf`;
-
-    await html2pdf()
-      .set({
-        filename,
-        margin: [10, 12, 14, 12],
-        pagebreak: { mode: ["css", "legacy"] },
-        image: { type: "jpeg", quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, logging: false },
-        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-      })
-      .from(container)
-      .save();
+    return pdf.output("blob");
   } finally {
-    // cleanup
-    document.body.removeChild(container);
+    host.remove();
   }
 }
 
-// Convert plain document text into simple HTML with headings, separators and paragraphs
-function textToHtml(raw: string) {
-  const lines = raw.split("\n");
-  let out = "";
-  let para: string[] = [];
-  const flush = () => {
-    if (para.length) {
-      out += `<p style=\"margin:0 0 10px;line-height:1.6;\">${escapeHtml(para.join(' '))}</p>`;
-      para = [];
-    }
-  };
-
-  for (let l of lines) {
-    const line = l.trim();
-    if (!line) { flush(); continue; }
-    if (line === '---') { flush(); out += '<hr style="border:none;border-top:1px solid #e6e6e6;margin:10px 0;" />'; continue; }
-    if (/^(Ref|Date|المرجع|التاريخ)[:\s]/i.test(line)) { flush(); out += `<div style=\"font-size:12px;color:#64748b;margin-bottom:6px;\">${escapeHtml(line)}</div>`; continue; }
-    const isHeading = line === line.toUpperCase() && line.length > 3 && !/^\d/.test(line);
-    if (isHeading) { flush(); out += `<h3 style=\"margin:12px 0 6px;font-size:13px;color:#111827;\">${escapeHtml(line)}</h3>`; continue; }
-    para.push(line);
-  }
-  flush();
-  return out;
+export function pdfFileName(config: DocumentFormConfig, locale: Locale, refNumber: string): string {
+  return `${config.slug}-${locale}-${refNumber}.pdf`;
 }
 
-function escapeHtml(s: string) {
-  return String(s).replace(/[&<>\"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":"&#39;" }[c] as string));
+export async function generatePDF(
+  config: DocumentFormConfig, locale: Locale, data: Record<string, unknown>, refNumber: string,
+): Promise<void> {
+  const blob = await createPdfBlob(config, locale, data, refNumber);
+  saveBlob(blob, pdfFileName(config, locale, refNumber));
+}
+
+/** Opens the PDF in the browser's own viewer (a new tab), or downloads it where tabs are blocked. */
+export async function viewPDF(
+  config: DocumentFormConfig, locale: Locale, data: Record<string, unknown>, refNumber: string,
+): Promise<void> {
+  // Open the tab now, while the click still counts as a user action.
+  const tab = window.open("", "_blank");
+  const blob = await createPdfBlob(config, locale, data, refNumber);
+  const url = URL.createObjectURL(blob);
+  if (tab) tab.location.href = url;
+  else saveBlob(blob, pdfFileName(config, locale, refNumber));
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+function saveBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+export function documentText(
+  config: DocumentFormConfig, locale: Locale, data: Record<string, unknown>, refNumber: string,
+): string {
+  return documentToText(buildDocument(config, locale, data, refNumber), locale);
 }
 
 /* ─── Download as TXT ────────────────────────────────────────── */
 export function downloadAsTxt(
-  docId: string,
-  locale: Locale,
-  data: Record<string, unknown>,
-  refNumber: string,
+  config: DocumentFormConfig, locale: Locale, data: Record<string, unknown>, refNumber: string,
 ): void {
-  const text = renderDocumentText(docId, locale, data, refNumber);
-  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `${docId}-${locale}-${refNumber}.txt`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  const text = documentText(config, locale, data, refNumber);
+  saveBlob(new Blob([text], { type: "text/plain;charset=utf-8" }), `${config.slug}-${locale}-${refNumber}.txt`);
 }
 
 /* ─── Share via WhatsApp ─────────────────────────────────────── */
 export function shareViaWhatsApp(
-  docId: string,
-  docTitle: string,
-  locale: Locale,
-  data: Record<string, unknown>,
-  refNumber: string,
+  config: DocumentFormConfig, locale: Locale, data: Record<string, unknown>, refNumber: string,
 ): void {
-  const text = renderDocumentText(docId, locale, data, refNumber);
-  // WhatsApp has a ~65k char limit, truncate if needed
+  const text = documentText(config, locale, data, refNumber);
   const truncated = text.length > 4000 ? text.slice(0, 4000) + "\n\n..." : text;
-  const encoded = encodeURIComponent(`📄 ${docTitle}\n${refNumber}\n\n${truncated}`);
-  window.open(`https://wa.me/?text=${encoded}`, "_blank");
+  window.open(`https://wa.me/?text=${encodeURIComponent(truncated)}`, "_blank");
 }

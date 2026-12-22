@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import PillTabs from "../../../components/ui/PillTabs";
 import { useMemo, useState } from "react";
 import { useClientDictionary } from "../../../lib/i18nClient";
 import { localizeBasis } from "../../../lib/forms/legalBasis";
@@ -77,36 +78,32 @@ const DocumentsPage = () => {
         </div>
 
         {/* Tab switcher — Category A / Category B */}
-        <div className="flex gap-2 p-1 bg-slate-100 rounded-xl w-fit mx-auto">
-          <button
-            type="button"
-            onClick={() => switchTab("forms")}
-            className={`rounded-lg px-5 py-2.5 text-sm font-semibold transition-all ${
-              activeTab === "forms"
-                ? "bg-white text-green-700 shadow-sm"
-                : "text-slate-500 hover:text-slate-700"
-            }`}
-          >
-            <span className="inline-flex items-center gap-2">
-              📝 {dict.categoryFillableForms || "Fillable Forms"}
-              <span className="bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-full font-bold">{forms.length}</span>
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => switchTab("guides")}
-            className={`rounded-lg px-5 py-2.5 text-sm font-semibold transition-all ${
-              activeTab === "guides"
-                ? "bg-white text-green-700 shadow-sm"
-                : "text-slate-500 hover:text-slate-700"
-            }`}
-          >
-            <span className="inline-flex items-center gap-2">
-              📋 {dict.categoryProcedureGuides || "Procedure Guides"}
-              <span className="bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded-full font-bold">{guides.length}</span>
-            </span>
-          </button>
-        </div>
+        <PillTabs
+          className="mx-auto"
+          label={tr("pageTitle", locale)}
+          value={activeTab}
+          onChange={switchTab}
+          options={[
+            {
+              value: "forms",
+              label: (
+                <span className="inline-flex items-center gap-2">
+                  📝 {dict.categoryFillableForms || "Fillable Forms"}
+                  <span className="bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-full font-bold">{forms.length}</span>
+                </span>
+              ),
+            },
+            {
+              value: "guides",
+              label: (
+                <span className="inline-flex items-center gap-2">
+                  📋 {dict.categoryProcedureGuides || "Procedure Guides"}
+                  <span className="bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded-full font-bold">{guides.length}</span>
+                </span>
+              ),
+            },
+          ]}
+        />
 
         {/* Tab description */}
         <div className={`text-center text-sm max-w-xl mx-auto rounded-xl px-4 py-3 ${

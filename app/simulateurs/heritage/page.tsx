@@ -1,20 +1,19 @@
 import Link from "next/link";
 import { getDictionary, getLocale } from "../../../lib/i18n";
-import { buildMetadata } from "../../../lib/seo";
+import { calculatorMetadata } from "../../../lib/share/metadata";
+import { heritageInputs } from "../../../lib/share/resultSummary";
 import HeritageCalculator from "../../../components/simulators/HeritageCalculator";
 import { getV2ArticleRange } from "../../../lib/lawV2";
 
-export async function generateMetadata() {
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }) {
   const locale = await getLocale();
   const dict = getDictionary(locale);
-  return buildMetadata({
-    path: "/simulateurs/heritage",
-    title: dict.simInheritanceTitle,
-    description: dict.simInheritanceDescription,
-  });
+  return calculatorMetadata("heritage", { title: dict.simInheritanceTitle, description: dict.simInheritanceDescription }, searchParams);
 }
 
-export default async function HeritagePage() {
+export default async function HeritagePage({ searchParams }: { searchParams: SearchParams }) {
   const locale = await getLocale();
   const dict = getDictionary(locale);
   // The inheritance articles of the Family Code, shown under each result as its legal basis.
@@ -33,7 +32,8 @@ export default async function HeritagePage() {
         <h1 className="text-3xl font-bold text-slate-900 leading-tight">{dict.simInheritanceTitle}</h1>
         <p className="mt-2 text-slate-500 leading-relaxed">{dict.simInheritanceDescription}</p>
       </div>
-      <HeritageCalculator dict={dict} lang={locale} cited={cited} />
+      {/* A shared link reopens the same estimate. */}
+      <HeritageCalculator dict={dict} lang={locale} cited={cited} initial={heritageInputs(await searchParams)} />
 
       {/* Guide cross-link */}
       <Link

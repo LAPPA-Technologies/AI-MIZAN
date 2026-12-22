@@ -31,9 +31,11 @@ const OG_LOCALE: Text = { ar: "ar_MA", fr: "fr_MA", en: "en_US" };
 
 export const NOINDEX: Metadata["robots"] = { index: false, follow: true };
 
-type PageSeo = { path: string; title: string; description: string; index?: boolean };
+/** A picture made for this exact address (a shared result); the logo otherwise. */
+type SeoImage = { url: string; width: number; height: number; alt: string };
+type PageSeo = { path: string; title: string; description: string; index?: boolean; image?: SeoImage };
 
-export async function buildMetadata({ path, title, description, index = true }: PageSeo): Promise<Metadata> {
+export async function buildMetadata({ path, title, description, index = true, image }: PageSeo): Promise<Metadata> {
   const urlLocale = await getUrlLocale();
   const url = localizedPath(path, urlLocale);
   const fullTitle = title.includes("AI-Mizan") ? title : `${title} — AI-Mizan`;
@@ -48,9 +50,11 @@ export async function buildMetadata({ path, title, description, index = true }: 
       siteName: "AI-Mizan",
       type: "website",
       locale: OG_LOCALE[urlLocale],
-      images: [{ url: "/ai-mizan-logo.png", width: 1024, height: 1024, alt: "AI-Mizan" }],
+      images: [image ?? { url: "/ai-mizan-logo.png", width: 1024, height: 1024, alt: "AI-Mizan" }],
     },
-    twitter: { card: "summary", title: fullTitle, description, images: ["/ai-mizan-logo.png"] },
+    twitter: image
+      ? { card: "summary_large_image", title: fullTitle, description, images: [image.url] }
+      : { card: "summary", title: fullTitle, description, images: ["/ai-mizan-logo.png"] },
   };
 }
 

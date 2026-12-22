@@ -1,4 +1,5 @@
 import { PROCEDURE_GUIDES } from "./guidesProcedures";
+import { PRACTICAL_GUIDES } from "./guidesPractical";
 
 export interface GuideSection {
   id: string;
@@ -14,6 +15,8 @@ export interface GuideSection {
     labelAr: string;
     labelFr?: string;
     labelEn?: string;
+    /** Page of the official PDF; opens it instead of the stored text. */
+    url?: string;
   }>;
 }
 
@@ -427,22 +430,22 @@ Note: If the sum of shares exceeds one, the principle of awl (proportional reduc
     keyPoints: {
       ar: [
         "الفصل التعسفي يخوّلك التعويض وفق مدونة الشغل المادة 41",
-        "التعويض = راتب × سنوات الأقدمية × معامل قانوني",
-        "لديك 90 يوماً لرفع شكوى لدى مفتش الشغل — لا تفوّت هذا الأجل",
+        "التعويض عن الضرر: أجر شهر ونصف عن كل سنة عمل أو جزء منها، في حدود 36 شهراً (المادة 41)",
+        "لديك 90 يوماً من التوصل بمقرر الفصل لرفع الدعوى أمام المحكمة (المادة 65)",
         "يحق لك الاحتفاظ بشهادة العمل وتسوية جميع الحقوق",
         "الفصل بدون سبب مشروع = فصل تعسفي حتى لو أُعطيت مهلة إشعار",
       ],
       fr: [
         "Le licenciement abusif ouvre droit à indemnisation (Art. 41 CT)",
-        "Indemnité = salaire × années d'ancienneté × coefficient légal",
-        "Vous avez 90 jours pour saisir l'Inspecteur du Travail",
+        "Dommages-intérêts : 1,5 mois de salaire par année ou fraction d'année, plafonnés à 36 mois (art. 41)",
+        "Vous avez 90 jours après réception de la décision pour saisir le tribunal (art. 65)",
         "Droit au certificat de travail et solde de tout compte complet",
         "Licenciement sans motif valable = abusif même avec préavis respecté",
       ],
       en: [
         "Unfair dismissal entitles you to compensation under Labor Code Art. 41",
-        "Compensation = salary × years of service × legal coefficient",
-        "You have 90 days to file a complaint with the Labor Inspector",
+        "Damages: 1.5 months' wages per year or part of a year, capped at 36 months (art. 41)",
+        "You have 90 days from receiving the decision to go to court (art. 65)",
         "You have the right to a work certificate and full final settlement",
         "Dismissal without valid reason = unfair dismissal even with notice",
       ],
@@ -496,8 +499,8 @@ Under Article 35 of the Labor Code, an employer can only dismiss an employee for
 Disciplinary dismissal is legitimate if the employee committed a documented serious fault. Without proof, or with a disproportionate sanction, it becomes unfair dismissal.`,
         articleRefs: [
           { number: "35", code: "labor_code", labelAr: "أسباب الفصل المشروع", labelFr: "Motifs légaux de licenciement", labelEn: "Legal grounds for dismissal" },
-          { number: "36", code: "labor_code", labelAr: "إجراءات الفصل التأديبي", labelFr: "Procédure disciplinaire", labelEn: "Disciplinary procedure" },
-          { number: "37", code: "labor_code", labelAr: "حق الأجير في الدفاع عن نفسه", labelFr: "Droit de défense du salarié", labelEn: "Employee's right of defense" },
+          { number: "36", code: "labor_code", labelAr: "مبررات غير مقبولة للفصل", labelFr: "Motifs interdits", labelEn: "Prohibited grounds" },
+          { number: "37", code: "labor_code", labelAr: "العقوبات التأديبية", labelFr: "Sanctions disciplinaires", labelEn: "Disciplinary sanctions" },
         ],
       },
       {
@@ -622,52 +625,52 @@ Estimate your compensation with the calculator:`,
 **الخطوة 1 — اجمع الوثائق فوراً**
 قبل أي شيء: احتفظ بنسخ من عقد العمل، كشوف الراتب، أي رسائل أو إشعارات من صاحب العمل، وسجل كل المحادثات الهاتفية أو الإلكترونية ذات الصلة.
 
-**الخطوة 2 — تقدم بشكوى لمفتش الشغل (90 يوماً)**
-هذا الأجل إلزامي ولا يقبل التمديد. توجه إلى مفتش الشغل في المنطقة التي تعمل فيها. الشكوى مجانية. سيستدعي المفتش صاحب العمل لجلسة استماع.
+**الخطوة 2 — الصلح التمهيدي لدى مفتش الشغل**
+يمكنك طلب الصلح للرجوع إلى شغلك أو الحصول على تعويض (المادتان 41 و532). انتبه: أجل 90 يوماً لرفع الدعوى يبدأ من التوصل بمقرر الفصل (المادة 65)، ولا تنص هذه المادة على توقفه خلال الصلح.
 
-**الخطوة 3 — مرحلة الصلح**
-يحاول مفتش الشغل التوفيق بين الطرفين. إذا قبل صاحب العمل التعويض العادل، انتهت القضية. إذا رفض، يحرر المفتش محضراً بعجز الصلح.
+**الخطوة 3 — نتيجة الصلح**
+يحرر محضر بمحاولة الصلح. الاتفاق الذي يتم التوصل إليه نهائي ولا يقبل الطعن أمام المحاكم (المادة 41)، فاقرأه جيداً قبل التوقيع.
 
-**الخطوة 4 — محكمة الشغل**
-بناءً على محضر عجز الصلح، ترفع دعوى أمام محكمة الشغل. لا تشترط المحكمة وجود محامٍ في المرحلة الأولى.
+**الخطوة 4 — المحكمة المختصة**
+ترفع الدعوى داخل 90 يوماً من التوصل بمقرر الفصل، وإلا سقط الحق (المادة 65).
 
 **الخطوة 5 — الاستئناف**
-إذا لم يُنصفك الحكم الابتدائي، يمكن الطعن في محكمة الاستئناف خلال 30 يوماً.`,
+إذا لم يُنصفك الحكم الابتدائي، تحقق من أجل الاستئناف المذكور عند تبليغ الحكم.`,
         contentFr: `En cas de licenciement abusif, suivez ces étapes dans l'ordre:
 
 **Étape 1 — Rassemblez les documents immédiatement**
 Conservez: contrat de travail, bulletins de paie, courriers de l'employeur, échanges écrits pertinents.
 
-**Étape 2 — Saisir l'Inspecteur du Travail (90 jours)**
-Délai impératif, non extensible. Rendez-vous à l'Inspection du Travail de votre zone. Gratuit. L'inspecteur convoquera l'employeur.
+**Étape 2 — Conciliation préliminaire à l'inspection du travail**
+Vous pouvez la demander pour reprendre votre poste ou obtenir une indemnité (art. 41 et 532). Attention : les 90 jours pour saisir le tribunal courent dès la réception de la décision (art. 65), et cet article ne prévoit pas de suspension pendant la conciliation.
 
-**Étape 3 — Conciliation**
-L'inspecteur tente de concilier les parties. Si accord: affaire réglée. Sinon: procès-verbal de non-conciliation.
+**Étape 3 — Résultat de la conciliation**
+Un procès-verbal est dressé. L'accord obtenu est définitif et sans recours devant les tribunaux (art. 41) : lisez-le bien avant de signer.
 
-**Étape 4 — Tribunal du Travail**
-Sur base du PV de non-conciliation, saisir le Tribunal. Pas d'avocat obligatoire en première instance.
+**Étape 4 — Tribunal compétent**
+L'action doit être engagée dans les 90 jours suivant la réception de la décision, sous peine de déchéance (art. 65).
 
 **Étape 5 — Appel**
-Si le jugement est défavorable: appel dans les 30 jours.`,
+Si le jugement est défavorable, vérifiez le délai d'appel indiqué lors de la notification.`,
         contentEn: `If you face unfair dismissal, follow these steps in order:
 
 **Step 1 — Gather documents immediately**
 Keep copies of: employment contract, pay slips, employer letters, any relevant written communications.
 
-**Step 2 — File complaint with Labor Inspector (90 days)**
-This deadline is mandatory and cannot be extended. Go to the Labor Inspection office in your work area. Free of charge. The inspector will summon your employer.
+**Step 2 — Preliminary conciliation at the labor inspection**
+You can request it to get your job back or obtain compensation (arts. 41 and 532). Note: the 90 days to go to court run from receipt of the decision (art. 65), and that article provides no pause during conciliation.
 
-**Step 3 — Conciliation attempt**
-The inspector tries to reconcile both parties. If the employer agrees to fair compensation: case closed. If not: a non-conciliation report is issued.
+**Step 3 — Conciliation result**
+A report is drawn up. An agreement reached is final and cannot be challenged in court (art. 41), so read it carefully before signing.
 
-**Step 4 — Labor Court**
-Based on the non-conciliation report, file a case at the Labor Court. No lawyer required at first instance.
+**Step 4 — Competent court**
+The claim must be filed within 90 days of receiving the decision, or the right is lost (art. 65).
 
 **Step 5 — Appeal**
-If the judgment is unfavorable: appeal within 30 days.`,
+If the judgment is unfavorable, check the appeal deadline given when it is notified.`,
         articleRefs: [
           { number: "532", code: "labor_code", labelAr: "الشكوى لدى مفتش الشغل", labelFr: "Plainte auprès de l'Inspecteur", labelEn: "Labor Inspector complaint" },
-          { number: "533", code: "labor_code", labelAr: "مسطرة الصلح", labelFr: "Procédure de conciliation", labelEn: "Conciliation procedure" },
+          { number: "65", code: "labor_code", labelAr: "أجل 90 يوماً لرفع الدعوى", labelFr: "Délai de 90 jours pour agir", labelEn: "90-day limit to go to court" },
         ],
       },
     ],
@@ -684,9 +687,9 @@ If the judgment is unfavorable: appeal within 30 days.`,
         questionAr: "كم مدة التقادم لرفع دعوى الفصل التعسفي؟",
         questionFr: "Quel est le délai de prescription?",
         questionEn: "What is the statute of limitations?",
-        answerAr: "90 يوماً للشكوى لدى مفتش الشغل من تاريخ الفصل — هذا الأجل إلزامي لا يقبل التمديد. أما رفع الدعوى أمام محكمة الشغل مباشرة فالتقادم سنتان.",
-        answerFr: "90 jours pour saisir l'Inspecteur du Travail — délai impératif. Pour saisir directement le Tribunal du Travail: 2 ans.",
-        answerEn: "90 days to file with the Labor Inspector from dismissal date — mandatory, cannot be extended. To file directly with the Labor Court: 2 years.",
+        answerAr: "90 يوماً من تاريخ التوصل بمقرر الفصل لرفع الدعوى أمام المحكمة، تحت طائلة سقوط الحق (المادة 65). أما باقي الحقوق الناتجة عن عقد الشغل فتتقادم بمرور سنتين (المادة 395).",
+        answerFr: "90 jours après réception de la décision de licenciement pour saisir le tribunal, sous peine de déchéance (art. 65). Les autres droits issus du contrat de travail se prescrivent par deux ans (art. 395).",
+        answerEn: "90 days from receiving the dismissal decision to go to court, or the right is lost (art. 65). Other rights under the employment contract lapse after two years (art. 395).",
       },
       {
         questionAr: "هل أستحق تعويضاً إذا استقلت أنا؟",
@@ -1102,6 +1105,7 @@ If the urgent procedure is insufficient or the amount is significant, file a ful
     ],
   },
   ...PROCEDURE_GUIDES,
+  ...PRACTICAL_GUIDES,
 ];
 
 export const getGuide = (slug: string): Guide | undefined =>
