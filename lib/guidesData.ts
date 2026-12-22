@@ -1,3 +1,4 @@
+import { PROCEDURE_GUIDES } from "./guidesProcedures";
 import { PRACTICAL_GUIDES } from "./guidesPractical";
 
 export interface GuideSection {
@@ -1103,6 +1104,7 @@ If the urgent procedure is insufficient or the amount is significant, file a ful
       },
     ],
   },
+  ...PROCEDURE_GUIDES,
   ...PRACTICAL_GUIDES,
 ];
 

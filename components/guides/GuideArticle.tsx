@@ -13,6 +13,7 @@ import type { Guide } from "../../lib/guidesData";
 import type { ArticleRef } from "../../lib/calculatorArticles";
 import ArticleModal from "../laws/ArticleModal";
 import ShareButton from "../ShareButton";
+import OfficialProcedure from "./OfficialProcedure";
 
 const HeritageCalculator = lazy(
   () => import("../simulators/HeritageCalculator")
@@ -350,6 +351,9 @@ export default function GuideArticle({ guide, lang, dict }: Props) {
           </Suspense>
         </section>
       )}
+
+      {/* ── ZONE 4b: Official step, where the citizen acts ── */}
+      <OfficialProcedure slug={guide.slug} lang={lang} />
 
       {/* ── ZONE 5: FAQ ── */}
       {guide.faqs.length > 0 && (
