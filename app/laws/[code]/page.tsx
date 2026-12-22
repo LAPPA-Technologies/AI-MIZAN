@@ -77,7 +77,7 @@ const LawChaptersPage = async ({
 
   return (
     <Container>
-      <div className="section space-y-8">
+      <div className="handoff section space-y-8">
       <div>
         <div className="flex items-center justify-between mb-4">
           <div>

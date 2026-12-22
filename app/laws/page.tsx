@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Container from "../../components/Container";
 import Footer from "../../components/Footer";
+import SubmitProgress from "../../components/ui/SubmitProgress";
 import { getDictionary, getLocale } from "../../lib/i18n";
 import { gazetteLabel, lawNumberLabel } from "../../lib/lawLabels";
 import { getLawName, getLawShortName, getLawMetadata } from "../../lib/lawMetadata";
@@ -49,7 +50,7 @@ const LawsPage = async () => {
   return (
     <>
     <Container>
-      <div className="section space-y-8">
+      <div className="handoff section space-y-8">
         {/* Header */}
         <div className="text-center space-y-3">
           <h1 className="text-3xl sm:text-4xl font-bold text-slate-900">{dict.lawsTitle}</h1>
@@ -66,7 +67,7 @@ const LawsPage = async () => {
               className="input-shell flex-1"
               required
             />
-            <button className="btn-primary whitespace-nowrap">{dict.searchButton}</button>
+            <SubmitProgress mode="navigate" className="btn-primary whitespace-nowrap">{dict.searchButton}</SubmitProgress>
           </form>
         </div>
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SubmitProgress from "../../../../components/ui/SubmitProgress";
 import Container from "../../../../components/Container";
 import { prisma } from "../../../../lib/prisma";
 import { getChapters, getLanguageCounts } from "../../../../lib/lawReads";
@@ -61,7 +62,7 @@ const ArticlesPage = async ({ params, searchParams }: Props) => {
 
   return (
     <Container>
-      <div className="section space-y-6">
+      <div className="handoff section space-y-6">
         {/* Header */}
         <div className="space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -108,7 +109,7 @@ const ArticlesPage = async ({ params, searchParams }: Props) => {
               <label htmlFor="article" className="block text-xs font-medium text-slate-500 mb-1">{dict.searchArticleNumber}</label>
               <input id="article" name="article" defaultValue={articleNumber} placeholder={dict.searchArticleNumber} className="input-shell" />
             </div>
-            <button className="btn-primary w-full sm:w-auto shrink-0">{dict.searchButton}</button>
+            <SubmitProgress mode="navigate" className="btn-primary w-full sm:w-auto shrink-0">{dict.searchButton}</SubmitProgress>
           </div>
           <details className="mt-3" open={Boolean(chapter)}>
             <summary className="cursor-pointer text-sm font-medium text-slate-600">{MORE_FILTERS[uiLang(locale)]}</summary>
