@@ -41,7 +41,8 @@ const nextConfig = {
           },
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=(), browsing-topics=()"
+            // The site's own voice search needs the microphone; no embedded page gets it.
+            value: "camera=(), microphone=(self), geolocation=(), browsing-topics=()"
           },
           {
             key: "Content-Security-Policy",

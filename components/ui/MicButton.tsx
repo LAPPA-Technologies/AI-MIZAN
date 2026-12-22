@@ -54,6 +54,7 @@ type Recognition = {
   maxAlternatives: number;
   start: () => void;
   stop: () => void;
+  abort?: () => void;
   onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null;
   onend: (() => void) | null;
   onerror: ((e: { error?: string }) => void) | null;
@@ -150,6 +151,16 @@ export default function MicButton({ lang, className = "" }: { lang: Lang; classN
       let failed = "";
       r.onsoundstart = () => { level.current = Math.max(level.current, 0.5); };
       r.onspeechstart = () => { level.current = Math.max(level.current, 0.7); };
+      // Some browsers never start or never answer; don't leave the bar open forever.
+      const watchdog = setTimeout(() => {
+        if (rec.current === r && !heard) {
+          failed = failed || "no-speech";
+          try { r.abort?.(); r.stop(); } catch {}
+          rec.current = null;
+          setListening(false);
+          setProblem(problemFor(failed));
+        }
+      }, 10000);
       r.onresult = (e) => {
         heard = true;
         level.current = 1;
@@ -159,6 +170,8 @@ export default function MicButton({ lang, className = "" }: { lang: Lang; classN
       };
       r.onerror = (e) => { failed = e?.error || "unknown"; };
       r.onend = () => {
+        clearTimeout(watchdog);
+        if (rec.current !== r) return; // closed with ✓ or ✕
         if (failed && processLocally && !heard) return run(false, speechLang);
         if (failed === "language-not-supported" && speechLang === "ar-MA") return run(false, "ar");
         setListening(false);
@@ -177,15 +190,23 @@ export default function MicButton({ lang, className = "" }: { lang: Lang; classN
     run(local);
   };
 
+  // ✓ and ✕ act at once, even if the browser never answers.
   const finish = (search: boolean) => {
-    submitOnEnd.current = search;
+    const form = ref.current?.form;
+    const input = form?.elements.namedItem("q") as HTMLInputElement | null;
+    submitOnEnd.current = false;
+    const r = rec.current;
+    rec.current = null;
+    try {
+      if (r?.abort) r.abort(); else r?.stop();
+    } catch {}
+    setListening(false);
     if (!search) {
-      const input = ref.current?.form?.elements.namedItem("q") as HTMLInputElement | null;
       if (input) input.value = "";
       setText("");
+    } else if (form && input?.value.trim()) {
+      form.requestSubmit();
     }
-    rec.current?.stop();
-    if (!rec.current) setListening(false);
   };
 
   return (
