@@ -56,10 +56,30 @@ export function pdfFileName(config: DocumentFormConfig, locale: Locale, refNumbe
   return `${config.slug}-${locale}-${refNumber}.pdf`;
 }
 
+// The last PDF made, so that download, view and share reuse it.
+let last: { key: string; blob: Promise<Blob> } | null = null;
+
+/**
+ * The PDF for these answers, made once. Call it ahead of time (when the
+ * document is ready) so that sharing can start while the tap still counts as
+ * the user's action: phones refuse to open the share menu after a long wait.
+ */
+export function pdfFor(
+  config: DocumentFormConfig, locale: Locale, data: Record<string, unknown>, refNumber: string,
+): Promise<Blob> {
+  const key = JSON.stringify([config.id, locale, refNumber, data]);
+  if (last?.key !== key) {
+    const blob = createPdfBlob(config, locale, data, refNumber);
+    last = { key, blob };
+    blob.catch(() => { if (last?.blob === blob) last = null; });
+  }
+  return last.blob;
+}
+
 export async function generatePDF(
   config: DocumentFormConfig, locale: Locale, data: Record<string, unknown>, refNumber: string,
 ): Promise<void> {
-  const blob = await createPdfBlob(config, locale, data, refNumber);
+  const blob = await pdfFor(config, locale, data, refNumber);
   saveBlob(blob, pdfFileName(config, locale, refNumber));
 }
 
@@ -69,7 +89,7 @@ export async function viewPDF(
 ): Promise<void> {
   // Open the tab now, while the click still counts as a user action.
   const tab = window.open("", "_blank");
-  const blob = await createPdfBlob(config, locale, data, refNumber);
+  const blob = await pdfFor(config, locale, data, refNumber);
   const url = URL.createObjectURL(blob);
   if (tab) tab.location.href = url;
   else saveBlob(blob, pdfFileName(config, locale, refNumber));
@@ -101,11 +121,27 @@ export function downloadAsTxt(
   saveBlob(new Blob([text], { type: "text/plain;charset=utf-8" }), `${config.slug}-${locale}-${refNumber}.txt`);
 }
 
-/* ─── Share via WhatsApp ─────────────────────────────────────── */
-export function shareViaWhatsApp(
+/* ─── Share the PDF ──────────────────────────────────────────── */
+/**
+ * Opens the phone's share menu (WhatsApp, Gmail, Drive…) with the PDF file
+ * attached. Computers, and phones that cannot share files, download it instead.
+ */
+export async function sharePDF(
   config: DocumentFormConfig, locale: Locale, data: Record<string, unknown>, refNumber: string,
-): void {
-  const text = documentText(config, locale, data, refNumber);
-  const truncated = text.length > 4000 ? text.slice(0, 4000) + "\n\n..." : text;
-  window.open(`https://wa.me/?text=${encodeURIComponent(truncated)}`, "_blank");
+): Promise<"shared" | "saved" | "cancelled"> {
+  const blob = await pdfFor(config, locale, data, refNumber);
+  const name = pdfFileName(config, locale, refNumber);
+  const file = new File([blob], name, { type: "application/pdf" });
+  // Same rule as the calculators' share buttons: share menus are for touch screens.
+  const touch = window.matchMedia("(pointer: coarse)").matches;
+  if (touch && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: config.title[locale] });
+      return "shared";
+    } catch (e) {
+      if ((e as Error).name === "AbortError") return "cancelled"; // the user closed the menu
+    }
+  }
+  saveBlob(blob, name);
+  return "saved";
 }
