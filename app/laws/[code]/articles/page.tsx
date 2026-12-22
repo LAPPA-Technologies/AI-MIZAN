@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Container from "../../../../components/Container";
 import { prisma } from "../../../../lib/prisma";
+import { getChapters, getLanguageCounts } from "../../../../lib/lawReads";
 import { getDictionary, getLocale } from "../../../../lib/i18n";
 import { articleSourceLabel } from "../../../../lib/lawLabels";
 import { getLawMetadata } from "../../../../lib/lawMetadata";
@@ -15,6 +16,8 @@ type Props = {
   searchParams: Promise<{ q?: string; article?: string; chapter?: string; book?: string; title?: string; lang?: string }>;
 };
 
+const MORE_FILTERS = { ar: "تصفية حسب الباب أو اللغة", fr: "Filtrer par chapitre ou langue", en: "Filter by chapter or language" };
+
 const ArticlesPage = async ({ params, searchParams }: Props) => {
   const locale = await getLocale();
   const dict = getDictionary(locale);
@@ -25,21 +28,6 @@ const ArticlesPage = async ({ params, searchParams }: Props) => {
   const chapter = sp.chapter?.trim();
   const rawLang = sp.lang || locale;
   const selectedLang = rawLang === 'en' ? 'fr' : rawLang;
-
-  const languageCounts = await prisma.lawArticle.groupBy({
-    by: ["language"],
-    where: { code },
-    _count: { id: true },
-  });
-
-  // Always fetch ALL chapters for this code+language so the dropdown is never stale
-  const allChapters = await prisma.lawArticle.findMany({
-    where: { code, language: selectedLang },
-    select: { chapter: true },
-    distinct: ["chapter"],
-    orderBy: { chapter: "asc" },
-  });
-  const chapterList = allChapters.map((c) => c.chapter).filter(Boolean) as string[];
 
   // Fetch filtered articles. A section (book/title/chapter) is shown whole and in
   // article order; an unfiltered list is capped.
@@ -56,7 +44,14 @@ const ArticlesPage = async ({ params, searchParams }: Props) => {
     ...(query ? { text: { contains: query, mode: "insensitive" as const } } : {}),
   };
   const hidden = hiddenText(code, selectedLang);
-  const articles = keepSafe(hidden ? [] : await prisma.lawArticle.findMany({ where, take: inSection || query ? 500 : 2000 }), code)
+  const [languageCounts, allChapters, rows] = await Promise.all([
+    getLanguageCounts(code),
+    // Always ALL chapters of this code+language, so the dropdown is complete
+    getChapters(code, selectedLang),
+    hidden ? [] : prisma.lawArticle.findMany({ where, take: inSection || query ? 500 : 2000 }),
+  ]);
+  const chapterList = allChapters.map((c) => c.chapter).filter(Boolean) as string[];
+  const articles = keepSafe(rows, code)
     .sort((a, b) => compareArticleNumbers(a.articleNumber, b.articleNumber))
     .slice(0, inSection ? 500 : 50);
   const chapterLabel = chapter === NONE ? dict.generalProvisions : chapter;
@@ -113,6 +108,11 @@ const ArticlesPage = async ({ params, searchParams }: Props) => {
               <label htmlFor="article" className="block text-xs font-medium text-slate-500 mb-1">{dict.searchArticleNumber}</label>
               <input id="article" name="article" defaultValue={articleNumber} placeholder={dict.searchArticleNumber} className="input-shell" />
             </div>
+            <button className="btn-primary w-full sm:w-auto shrink-0">{dict.searchButton}</button>
+          </div>
+          <details className="mt-3" open={Boolean(chapter)}>
+            <summary className="cursor-pointer text-sm font-medium text-slate-600">{MORE_FILTERS[uiLang(locale)]}</summary>
+            <div className="mt-3 flex flex-col sm:flex-row sm:items-end gap-3">
             <div className="flex-1 min-w-0">
               <label htmlFor="chapter" className="block text-xs font-medium text-slate-500 mb-1">{dict.allChapters}</label>
               <select id="chapter" name="chapter" defaultValue={chapter || ""} className="input-shell">
@@ -130,8 +130,8 @@ const ArticlesPage = async ({ params, searchParams }: Props) => {
                 <option value="fr">{dict.languageFrench}</option>
               </select>
             </div>
-            <button className="btn-primary w-full sm:w-auto shrink-0">{dict.searchButton}</button>
-          </div>
+            </div>
+          </details>
         </form>
 
         {/* Results */}
@@ -163,9 +163,6 @@ const ArticlesPage = async ({ params, searchParams }: Props) => {
                     </div>
                   </div>
                   <p className="text-sm text-slate-600 leading-relaxed line-clamp-3">{article.text.slice(0, 250)}...</p>
-                  {articleSourceLabel(article.source, locale) && (
-                    <div className="mt-2 text-xs text-slate-400">{dict.sourceLabel}: {articleSourceLabel(article.source, locale)}</div>
-                  )}
                 </Link>
               ))}
             </div>

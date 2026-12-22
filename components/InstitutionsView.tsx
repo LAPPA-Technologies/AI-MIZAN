@@ -43,6 +43,7 @@ const L = {
   source: { ar: "المصدر", fr: "Source", en: "Source" },
   close: { ar: "إغلاق", fr: "Fermer", en: "Close" },
   photo: { ar: "الصورة", fr: "Photo", en: "Photo" },
+  photoCredits: { ar: "مصادر الصور وتراخيصها", fr: "Crédits et licences des photos", en: "Photo credits and licences" },
   inArabic: { ar: "بالعربية", fr: "en arabe", en: "in Arabic" },
   inEnglish: { ar: "بالإنجليزية", fr: "en anglais", en: "in English" },
   noPhoto: {
@@ -78,7 +79,7 @@ function Avatar({ member, size, lang }: { member: Member; size: "sm" | "lg"; lan
   const photo = PHOTOS[member.id];
   if (photo) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={photo.src} alt="" loading="lazy" className={`${cls} shrink-0 rounded-full object-cover object-top bg-slate-100`} />;
+    return <img src={photo.src} alt={member.name[lang]} loading="lazy" className={`${cls} shrink-0 rounded-full object-cover object-top bg-slate-100`} />;
   }
   return (
     <span className={`${cls} ${AVATAR[i]} inline-flex shrink-0 items-center justify-center rounded-full font-bold text-white`} aria-hidden>
@@ -242,6 +243,17 @@ export default function InstitutionsView({ lang }: { lang: Lang }) {
           <a href={SOURCES.houseSite} target="_blank" rel="noopener noreferrer" className="underline">{L.officialHouse[lang]}</a> ·{" "}
           <a href={SOURCES.governmentSite} target="_blank" rel="noopener noreferrer" className="underline">{L.officialGov[lang]}</a>
         </p>
+        <details>
+          <summary className="cursor-pointer font-medium">{L.photoCredits[lang]}</summary>
+          <ul className="mt-2 space-y-1">
+            {GOVERNMENT.filter((g) => PHOTOS[g.id]).map((g) => (
+              <li key={g.id}>
+                {g.name[lang]}: {PHOTOS[g.id].author},{" "}
+                <a href={PHOTOS[g.id].page} target="_blank" rel="noopener noreferrer" className="underline">{PHOTOS[g.id].license}</a>, Wikimedia Commons
+              </li>
+            ))}
+          </ul>
+        </details>
       </footer>
 
       {/* Person sheet */}

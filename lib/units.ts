@@ -1,9 +1,9 @@
 // Amounts and percentages, written the way each language expects:
-//   ar 9.346,35 درهم   fr 9 346,35 DH   en 9,346.35 DH
+//   ar 9 346,35 درهم   fr 9 346,35 DH   en 9,346.35 DH
 // Digit grouping is done by hand so the server and every browser print the same thing.
 
 const SEPARATORS: Record<string, [group: string, decimal: string]> = {
-  ar: [".", ","],
+  ar: ["\u00a0", ","],
   fr: ["\u00a0", ","],
   en: [",", "."],
 };

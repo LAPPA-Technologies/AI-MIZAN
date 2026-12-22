@@ -19,13 +19,13 @@ type TranslationKey =
   | "cityPlaceholder" | "courtPlaceholder" | "selectPlaceholder" | "selectCityFirst"
   | "addItem" | "removeItem" | "remove"
   | "reviewConfirmTitle" | "reviewConfirmDesc"
-  | "pdfTitle" | "pdfSubtitle" | "pdfPage" | "pdfSignature"
+  | "pdfPage" | "pdfSignature"
   | "today" | "livePreview" | "documentGenerated" | "startForm" | "serviceCta" | "serviceCtaBody" | "paymentDayInvalid";
 
 export const formTranslations: Record<TranslationKey, I18nString> = {
   pageTitle:           { ar: "مولّد الوثائق القانونية", fr: "Générateur de Documents Juridiques", en: "Legal Document Generator" },
   pageSubtitle:        { ar: "أنشئ وثائق قانونية مهنية جاهزة للتقديم بجميع اللغات", fr: "Créez des documents juridiques professionnels prêts à soumettre", en: "Create professional legal documents ready for submission" },
-  disclaimer:          { ar: "⚠️ هذه الوثائق نموذجية فقط ولا تغني عن استشارة محامٍ مرخص. Al-Mizan غير مسؤول عن استخدام هذه النماذج.", fr: "⚠️ Ces documents sont des modèles uniquement. Consultez un avocat agréé avant toute soumission. Al-Mizan décline toute responsabilité.", en: "⚠️ These are template documents only. Consult a licensed lawyer before submission. Al-Mizan is not liable for their use." },
+  disclaimer:          { ar: "⚠️ هذه الوثائق نماذج عامة، وليست استشارة قانونية، ولا تعوض استشارة محام. AI-Mizan غير مسؤول عن استخدام هذه النماذج.", fr: "⚠️ Ces documents sont des modèles généraux, pas un conseil juridique. Ils ne remplacent pas la consultation d'un avocat. AI-Mizan décline toute responsabilité.", en: "⚠️ These are general templates, not legal advice. They do not replace consulting a lawyer. AI-Mizan is not liable for their use." },
 
   stepOf:              { ar: "الخطوة {current} من {total}", fr: "Étape {current} sur {total}", en: "Step {current} of {total}" },
   next:                { ar: "التالي", fr: "Suivant", en: "Next" },
@@ -47,7 +47,7 @@ export const formTranslations: Record<TranslationKey, I18nString> = {
 
   documentRef:         { ar: "المرجع", fr: "Référence", en: "Reference" },
   generatedOn:         { ar: "أُنشئ بتاريخ", fr: "Créé le", en: "Generated on" },
-  pdfDisclaimer:       { ar: "هذه الوثيقة نموذجية فقط، يرجى استشارة محامٍ مرخص قبل أي استعمال قانوني", fr: "Ce document est un modèle uniquement. Consultez un avocat agréé avant tout usage juridique.", en: "This document is a template only. Consult a licensed lawyer before any legal use." },
+  pdfDisclaimer:       { ar: "هذه الوثيقة نموذج عام وليست استشارة قانونية", fr: "Ce document est un modèle général, pas un conseil juridique.", en: "This document is a general template, not legal advice." },
 
   selectDocument:      { ar: "اختر نوع الوثيقة", fr: "Choisissez un type de document", en: "Select a document type" },
   selectDocumentDesc:  { ar: "اختر الوثيقة التي تريد إنشاءها من القائمة أدناه", fr: "Sélectionnez le document à créer dans la liste ci-dessous", en: "Select the document to create from the list below" },
@@ -79,8 +79,6 @@ export const formTranslations: Record<TranslationKey, I18nString> = {
   reviewConfirmTitle:  { ar: "تأكيد المعلومات", fr: "Confirmation des informations", en: "Confirm Information" },
   reviewConfirmDesc:   { ar: "يرجى مراجعة جميع المعلومات المدخلة والتأكد من صحتها قبل توليد الوثيقة.", fr: "Veuillez vérifier toutes les informations saisies avant de générer le document.", en: "Please verify all entered information before generating the document." },
 
-  pdfTitle:            { ar: "المملكة المغربية", fr: "Royaume du Maroc", en: "Kingdom of Morocco" },
-  pdfSubtitle:         { ar: "وزارة العدل", fr: "Ministère de la Justice", en: "Ministry of Justice" },
   pdfPage:             { ar: "صفحة", fr: "Page", en: "Page" },
   pdfSignature:        { ar: "التوقيع", fr: "Signature", en: "Signature" },
 
@@ -96,7 +94,7 @@ export const formTranslations: Record<TranslationKey, I18nString> = {
   documentGenerated:   { ar: "تم توليد الوثيقة بنجاح!", fr: "Document généré avec succès !", en: "Document generated successfully!" },
   startForm:           { ar: "ابدأ الإنشاء", fr: "Commencer", en: "Start" },
   serviceCta:          { ar: "تحتاج استشارة قانونية؟", fr: "Besoin d'aide juridique ?", en: "Need legal guidance?" },
-  serviceCtaBody:      { ar: "اسأل الميزان عن وضعيتك القانونية واحصل على أجوبة مسندة بالمواد.", fr: "Posez vos questions juridiques et obtenez des réponses fondées sur les articles de loi.", en: "Ask AI-Mizan about your legal situation and get article-backed answers." },
+  serviceCtaBody:      { ar: "تصفح القوانين المغربية ونماذج الوثائق المتوفرة على الموقع.", fr: "Parcourez les lois marocaines et les modèles de documents du site.", en: "Browse the Moroccan laws and document templates on the site." },
   paymentDayInvalid:   { ar: "يرجى إدخال يوم صالح (1-31).", fr: "Veuillez entrer un jour valide (1-31).", en: "Please enter a valid day (1-31)." },
 };
 

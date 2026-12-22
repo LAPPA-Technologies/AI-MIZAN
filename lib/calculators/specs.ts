@@ -124,9 +124,9 @@ const salaire: Spec = {
       headline: { label: ["الأجر الصافي التقديري", "Salaire net estimé", "Estimated net salary"], value: dh(s.net) },
       lines: [
         { label: ["الأجر الإجمالي", "Salaire brut", "Gross salary"], value: dh(g) },
-        { label: ["الضمان الاجتماعي 4,48% (في حدود 6.000 درهم)", "CNSS 4,48 % (plafond 6 000 DH)", "CNSS 4.48% (capped at 6,000 DH)"], value: `− ${dh(s.cnss)}`, tone: "minus" },
+        { label: ["الضمان الاجتماعي 4,48% (في حدود 6 000 درهم)", "CNSS 4,48 % (plafond 6 000 DH)", "CNSS 4.48% (capped at 6,000 DH)"], value: `− ${dh(s.cnss)}`, tone: "minus" },
         { label: ["التأمين الإجباري عن المرض 2,26%", "AMO 2,26 %", "AMO 2.26%"], value: `− ${dh(s.amo)}`, tone: "minus" },
-        { label: ["المصاريف المهنية (خصم جزافي)", "Frais professionnels (forfait)", "Professional expenses (flat)"], value: dh(s.prof), tone: "muted", refs: [{ code: "cgi", n: "59" }] },
+        { label: ["المصاريف المهنية الجزافية (تخصم من الوعاء الضريبي فقط، لا من الأجر)", "Frais professionnels forfaitaires (retirés de la base imposable, pas du salaire)", "Flat professional expenses (taken off the tax base, not off pay)"], value: dh(s.prof), tone: "muted", refs: [{ code: "cgi", n: "59" }] },
         { label: ["الدخل الصافي الخاضع للضريبة", "Revenu net imposable", "Net taxable income"], value: dh(s.netTaxable), tone: "muted" },
         { label: [`الضريبة على الدخل (السعر الهامشي ${pct(s.marginalRate)})`, `IR (taux marginal ${pct(s.marginalRate)})`, `Income tax (marginal rate ${pct(s.marginalRate)})`], value: `− ${dh(s.ir)}`, tone: "minus", refs: [{ code: "cgi", n: "73" }] },
         ...(s.family > 0 ? [{ label: ["منها خصم التكاليف العائلية", "dont réduction pour charges de famille", "of which family reduction"] as Tri, value: dh(s.family), tone: "muted" as const, refs: [{ code: "cgi", n: "74" } as Ref] }] : []),

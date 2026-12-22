@@ -12,8 +12,8 @@ const Footer = ({ labels }: FooterProps) => {
     ["/guides", labels.navGuides],
     ["/laws", labels.navLaws],
     ["/about", labels.navAbout],
-    ["/about", labels.footerPrivacy],
-    ["/about", labels.footerTerms],
+    ["/confidentialite", labels.footerPrivacy],
+    ["/conditions", labels.footerTerms],
   ];
 
   return (

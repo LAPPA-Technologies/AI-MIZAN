@@ -129,7 +129,7 @@ export default function DocumentPreview({
       <div className="flex-1 overflow-auto rounded-lg border border-slate-200 bg-white shadow-inner relative">
         {/* Watermark */}
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <span className="text-6xl font-semibold text-slate-200/70 rotate-12 opacity-60">AL-MIZAN</span>
+          <span className="text-6xl font-semibold text-slate-200/70 rotate-12 opacity-60">AI-MIZAN</span>
         </div>
 
         <div className="p-6 min-h-[420px] relative bg-white" dir={isPreviewRTL ? "rtl" : "ltr"}>

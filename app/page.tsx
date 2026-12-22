@@ -3,9 +3,11 @@ import type { ReactNode } from "react";
 import Container from "../components/Container";
 import Footer from "../components/Footer";
 import { prisma } from "../lib/prisma";
+import { cachedRead } from "../lib/cachedRead";
 import { getDictionary, getLocale } from "../lib/i18n";
 import { getLawMetadata } from "../lib/lawMetadata";
 import { outdatedCodes } from "../lib/lawCatalogue";
+import { LEGAL_CHANGES } from "../lib/legalChanges";
 import { jsonLd, pageMetadata, SITE_URL } from "../lib/seo";
 
 export const generateMetadata = () => pageMetadata("/");
@@ -18,14 +20,14 @@ type Lang = "ar" | "fr" | "en";
 type T = Record<Lang, string>;
 
 const L = {
-  eyebrow: { ar: "الميزان", fr: "Al-Mizan", en: "Al-Mizan" },
+  eyebrow: { ar: "AI-Mizan", fr: "AI-Mizan", en: "AI-Mizan" },
   title: { ar: "اعرف حقوقك، واحسبها في دقائق", fr: "Vos droits, calculés et expliqués", en: "Your rights, calculated and explained" },
   subtitle: {
     ar: "حاسبات قانونية، أدلة عملية، والنصوص الرسمية للقانون المغربي، في مكان واحد.",
     fr: "Calculateurs juridiques, guides pratiques et textes officiels du droit marocain, au même endroit.",
     en: "Legal calculators, practical guides and the official texts of Moroccan law, in one place.",
   },
-  searchPlaceholder: { ar: "ابحث في القوانين: النفقة، الحضانة…", fr: "Rechercher dans les lois : pension, garde…", en: "Search the laws: alimony, custody…" },
+  searchPlaceholder: { ar: "ابحث عن حاسبة أو دليل أو قانون", fr: "Chercher un calculateur, un guide ou une loi", en: "Find a calculator, guide or law" },
   search: { ar: "بحث", fr: "Rechercher", en: "Search" },
   situationsTitle: { ar: "تصفح حسب المجال", fr: "Parcourir par domaine", en: "Browse by topic" },
   toolsTitle: { ar: "جميع الحاسبات", fr: "Tous les calculateurs", en: "All calculators" },
@@ -38,9 +40,9 @@ const L = {
   updating: { ar: "التحيين جار", fr: "Mise à jour en cours", en: "Update in progress" },
   changesTitle: { ar: "مستجدات تشريعية", fr: "Changements législatifs récents", en: "Recent legal changes" },
   disclaimer: {
-    ar: "الميزان منصة للمعلومة القانونية، ولا تعوض استشارة محام أو مهني مختص.",
-    fr: "Al-Mizan fournit une information juridique et ne remplace pas le conseil d'un avocat ou d'un professionnel.",
-    en: "Al-Mizan provides legal information and does not replace advice from a lawyer or qualified professional.",
+    ar: "يقدم AI-Mizan معلومات قانونية عامة ونتائج تقديرية، ولا يعوض استشارة محام.",
+    fr: "AI-Mizan fournit une information juridique générale et des estimations. Il ne remplace pas la consultation d'un avocat.",
+    en: "AI-Mizan provides general legal information and estimates. It does not replace advice from a lawyer.",
   },
   access: { ar: "ولوج مجاني، دون تسجيل.", fr: "Accès libre, sans inscription.", en: "Free access, no sign-up." },
 } satisfies Record<string, T>;
@@ -76,9 +78,6 @@ const TOOLS: { icon: ReactNode; href: string; tint: string; title: T; desc: T }[
   { icon: I.doc, href: "/simulateurs/licenciement", tint: "from-rose-500 to-pink-600",
     title: { ar: "تعويضات الفصل", fr: "Indemnités de licenciement", en: "Dismissal compensation" },
     desc: { ar: "الفصل، الإخطار، والفصل التعسفي", fr: "Licenciement, préavis et licenciement abusif", en: "Severance, notice and unfair dismissal" } },
-  { icon: I.family, href: "/simulateurs/divorce", tint: "from-fuchsia-500 to-purple-700",
-    title: { ar: "حقوق الطلاق", fr: "Droits en cas de divorce", en: "Divorce rights" },
-    desc: { ar: "ما يترتب عن الطلاق حسب وضعك", fr: "Ce que prévoit la loi selon votre situation", en: "What the law provides in your situation" } },
   { icon: icon("M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"), href: "/simulateurs/delais", tint: "from-teal-500 to-cyan-700",
     title: { ar: "الآجال القانونية", fr: "Délais légaux", en: "Legal deadlines" },
     desc: { ar: "آخر أجل للطعن، العدة وتقادم الديون", fr: "Recours, viduité et prescription des dettes", en: "Appeals, waiting periods and debt time limits" } },
@@ -91,6 +90,15 @@ const TOOLS: { icon: ReactNode; href: string; tint: string; title: T; desc: T }[
   { icon: I.shop, href: "/simulateurs/auto-entrepreneur", tint: "from-violet-500 to-indigo-700",
     title: { ar: "المقاول الذاتي", fr: "Auto-entrepreneur", en: "Self-employed" },
     desc: { ar: "الضريبة وسقوف رقم المعاملات", fr: "Impôt et plafonds de chiffre d'affaires", en: "Tax and turnover ceilings" } },
+  { icon: icon("M6 4v3M18 4v3M4 8h16v12H4zM4 12h16"), href: "/simulateurs/conges", tint: "from-emerald-500 to-teal-700",
+    title: { ar: "العطلة السنوية", fr: "Congés payés", en: "Paid leave" },
+    desc: { ar: "عدد أيام العطلة المستحقة", fr: "Nombre de jours de congé dus", en: "Days of leave you are owed" } },
+  { icon: icon("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"), href: "/simulateurs/heures-supplementaires", tint: "from-blue-500 to-indigo-700",
+    title: { ar: "الساعات الإضافية", fr: "Heures supplémentaires", en: "Overtime" },
+    desc: { ar: "تقدير أجر الساعات الإضافية", fr: "Estimation de la majoration", en: "Estimated overtime pay" } },
+  { icon: icon("M4 19V9M10 19V5M16 19v-7M21 19H3"), href: "/simulateurs/prime-anciennete", tint: "from-orange-500 to-amber-700",
+    title: { ar: "علاوة الأقدمية", fr: "Prime d'ancienneté", en: "Seniority bonus" },
+    desc: { ar: "النسبة حسب سنوات العمل", fr: "Taux selon les années de travail", en: "Rate by years of work" } },
 ];
 
 const SITUATIONS: { icon: ReactNode; href: string; tint: string; title: T }[] = [
@@ -106,41 +114,25 @@ const SERVICES: { icon: ReactNode; href: string; tint: string; title: T; desc: T
   { icon: icon("M5 17h14M6 17l1.5-6h9L18 17M7 17v2M17 17v2M8 14h.01M16 14h.01"), href: "/conduite", tint: "text-amber-700 bg-amber-50",
     title: { ar: "رخصة السياقة والمخالفات", fr: "Permis et amendes", en: "Driving licence and fines" },
     desc: { ar: "النقط، الغرامات، وما تفعله بعد مخالفة أو حادثة", fr: "Points, amendes, démarches après une infraction ou un accident", en: "Points, fines, what to do after a ticket or accident" } },
-  { icon: I.doc, href: "/services/documents", tint: "text-green-700 bg-green-50",
-    title: { ar: "نماذج الوثائق", fr: "Modèles de documents", en: "Document templates" },
-    desc: { ar: "عقود ونماذج جاهزة للتعبئة والتحميل", fr: "Contrats et formulaires à remplir et télécharger", en: "Contracts and forms to fill in and download" } },
-  { icon: I.court, href: "/services/courts", tint: "text-slate-700 bg-slate-100",
-    title: { ar: "دليل المحاكم", fr: "Annuaire des tribunaux", en: "Courts directory" },
-    desc: { ar: "عناوين المحاكم واختصاصاتها", fr: "Adresses et compétences des juridictions", en: "Court addresses and jurisdiction" } },
+  { icon: I.court, href: "/services#courts", tint: "text-slate-700 bg-slate-100",
+    title: { ar: "المحاكم", fr: "Tribunaux", en: "Courts" },
+    desc: { ar: "أنواع المحاكم واختصاصاتها", fr: "Types de tribunaux et compétences", en: "Types of courts and what they handle" } },
   { icon: icon("M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"), href: "/services#contacts", tint: "text-rose-600 bg-rose-50",
     title: { ar: "أرقام الطوارئ", fr: "Numéros d'urgence", en: "Emergency numbers" },
     desc: { ar: "الشرطة، الدرك، الإسعاف، خطوط الاستماع", fr: "Police, gendarmerie, secours, lignes d'écoute", en: "Police, gendarmerie, ambulance, helplines" } },
   { icon: I.book, href: "/services#resources", tint: "text-sky-700 bg-sky-50",
     title: { ar: "مؤسسات ومواقع رسمية", fr: "Institutions et sites officiels", en: "Official institutions" },
-    desc: { ar: "هيئات المحامين، الجريدة الرسمية، الوسيط", fr: "Barreaux, Bulletin officiel, Médiateur", en: "Bar associations, Official Bulletin, Ombudsman" } },
+    desc: { ar: "الجريدة الرسمية، وزارة العدل، الوسيط", fr: "Bulletin officiel, ministère de la Justice, Médiateur", en: "Official Bulletin, Ministry of Justice, Ombudsman" } },
 ];
 
 const LIBRARY = ["family_code", "labor_code", "obligations_contracts", "penal_code", "criminal_procedure", "civil_procedure", "commerce_code", "urbanism_code"];
 
-// Facts as recorded in lib/lawCatalogue.ts (checked against adala.justice.gov.ma).
-const CHANGES: { code: string; text: T }[] = [
-  { code: "criminal_procedure", text: {
-    ar: "القانون 03.23 المغير لقانون المسطرة الجنائية دخل حيز التنفيذ في 8 دجنبر 2025.",
-    fr: "La loi 03.23 modifiant la procédure pénale est entrée en vigueur le 8 décembre 2025.",
-    en: "Law 03.23 amending criminal procedure came into force on 8 December 2025." } },
-  { code: "civil_procedure", text: {
-    ar: "قانون المسطرة المدنية الجديد 58.25 دخل حيز التنفيذ في 24 غشت 2026.",
-    fr: "Le nouveau code de procédure civile (loi 58.25) est entré en vigueur le 24 août 2026.",
-    en: "The new civil procedure law (58.25) came into force on 24 August 2026." } },
-  { code: "labor_code", text: {
-    ar: "صيغة محينة جديدة لمدونة الشغل بتاريخ 16 يوليوز 2026.",
-    fr: "Nouvelle version consolidée du Code du travail au 16 juillet 2026.",
-    en: "New consolidated version of the Labour Code, 16 July 2026." } },
-  { code: "penal_code", text: {
-    ar: "إدراج العقوبات البديلة في القانون الجنائي (القانون 43.22).",
-    fr: "Introduction des peines alternatives dans le Code pénal (loi 43.22).",
-    en: "Alternative sanctions added to the Penal Code (law 43.22)." } },
-];
+// Codes rebuilt from the official PDF carry a review status.
+const getReviewStatuses = cachedRead("home-review-status", () =>
+  prisma.law.findMany({
+    where: { legacyCode: { in: LIBRARY } },
+    select: { legacyCode: true, versions: { select: { status: true }, orderBy: { createdAt: "desc" }, take: 1 } },
+  }));
 
 const HomePage = async () => {
   const locale = await getLocale();
@@ -148,11 +140,7 @@ const HomePage = async () => {
   const lang: Lang = locale === "ar" || locale === "fr" || locale === "en" ? locale : "fr";
   const contentLang = lang === "en" ? "fr" : lang;
 
-  // Codes rebuilt from the official PDF carry a review status.
-  const v2 = await prisma.law.findMany({
-    where: { legacyCode: { in: LIBRARY } },
-    select: { legacyCode: true, versions: { select: { status: true }, orderBy: { createdAt: "desc" }, take: 1 } },
-  });
+  const v2 = await getReviewStatuses();
   const v2ByCode = new Map(v2.map((l) => [l.legacyCode!, l.versions[0]]));
   const big = TOOLS.slice(0, 4);
 
@@ -235,10 +223,10 @@ const HomePage = async () => {
               <h2 className="section-title">{L.servicesTitle[lang]}</h2>
               <Link href="/services" className="text-sm font-semibold text-green-700 hover:text-green-800">{L.allTools[lang]}</Link>
             </div>
-            <div className="grid gap-3 grid-cols-2 lg:grid-cols-5">
-              {SERVICES.map((s, n) => (
+            <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
+              {SERVICES.map((s) => (
                 <Link key={s.href} href={s.href}
-                  className={`${n === 0 ? "col-span-2 lg:col-span-1 " : ""}rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:shadow-md hover:border-green-200 transition-all`}>
+                  className={`rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:shadow-md hover:border-green-200 transition-all`}>
                   <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${s.tint} [&_svg]:h-5 [&_svg]:w-5`}>{s.icon}</span>
                   <span className="mt-3 block text-sm font-semibold text-slate-900 leading-tight">{s.title[lang]}</span>
                   <span className="mt-1 block text-xs leading-snug text-slate-500">{s.desc[lang]}</span>
@@ -249,9 +237,12 @@ const HomePage = async () => {
 
           {/* Legal news */}
           <section className="space-y-4">
-            <h2 className="section-title">{L.changesTitle[lang]}</h2>
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="section-title">{L.changesTitle[lang]}</h2>
+              <Link href="/updates" className="text-sm font-semibold text-green-700 hover:text-green-800">{L.allTools[lang]}</Link>
+            </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              {CHANGES.map(({ code, text }) => {
+              {LEGAL_CHANGES.map(({ code, text }) => {
                 const meta = getLawMetadata(code);
                 if (!meta) return null;
                 return (
@@ -275,7 +266,6 @@ const HomePage = async () => {
               <span className="flex items-center ps-2 text-slate-400">{I.search}</span>
               <input name="q" required placeholder={L.searchPlaceholder[lang]} aria-label={L.search[lang]}
                 className="flex-1 min-w-0 bg-transparent px-1 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none" />
-              <input type="hidden" name="lang" value={contentLang} />
               <button type="submit" className="rounded-lg bg-green-700 px-4 text-sm font-semibold text-white hover:bg-green-800">{L.search[lang]}</button>
             </form>
             <div className="flex flex-wrap gap-2">

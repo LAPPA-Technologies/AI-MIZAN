@@ -74,9 +74,9 @@ const RESOURCES: { title: T; description: T; icon: string; link: string }[] = [
   {
     title: { ar: "هيئات المحامين بالمغرب", fr: "Barreaux du Maroc", en: "Moroccan bar associations" },
     description: {
-      ar: "للعثور على محام مسجل عبر هيئة المحامين في جهتك. كل محام ممارس مسجل في جدول هيئة.",
-      fr: "Trouvez un avocat inscrit auprès du barreau de votre région. Tout avocat en exercice y est inscrit.",
-      en: "Find a registered lawyer through your regional bar. Every practising lawyer is registered with one.",
+      ar: "موقع هيئات المحامين. كل محام ممارس مسجل في جدول إحدى الهيئات.",
+      fr: "Site des barreaux. Tout avocat en exercice est inscrit au tableau d'un barreau.",
+      en: "Website of the bar associations. Every practising lawyer is registered with one.",
     },
     icon: "👨‍⚖️", link: "https://www.barreaumaroc.ma",
   },
@@ -129,13 +129,18 @@ const RESOURCES: { title: T; description: T; icon: string; link: string }[] = [
 
 // Checked Dec. 2026 against press and helpline directories (L'Economiste, findahelpline,
 // ICMEC 2025 report, Le Matin 2025, Medias24 Apr. 2026).
+const CONTACTS_CHECKED: T = {
+  ar: "تم التحقق من هذه الأرقام في 21 دجنبر 2026 من مصادر عمومية. في حالة الخطر، اتصل بالشرطة (19) أو الدرك (177).",
+  fr: "Numéros vérifiés le 21 décembre 2026 auprès de sources publiques. En cas de danger, appelez la police (19) ou la gendarmerie (177).",
+  en: "Numbers checked on 21 December 2026 against public sources. In danger, call the police (19) or the gendarmerie (177).",
+};
 const CONTACTS: { name: T; number: string; icon: string }[] = [
   { name: { ar: "الشرطة", fr: "Police", en: "Police" }, number: "19", icon: "🚔" },
   { name: { ar: "الدرك الملكي", fr: "Gendarmerie royale", en: "Royal Gendarmerie" }, number: "177", icon: "🛡️" },
   { name: { ar: "الوقاية المدنية", fr: "Protection civile (pompiers)", en: "Civil protection (fire)" }, number: "15", icon: "🚒" },
   { name: { ar: "الإسعاف الطبي المستعجل", fr: "SAMU", en: "Medical emergency (SAMU)" }, number: "141", icon: "🚑" },
-  { name: { ar: "النساء ضحايا العنف (24/24)", fr: "Femmes victimes de violence (24h/24)", en: "Women facing violence (24/7)" }, number: "8350", icon: "📞" },
-  { name: { ar: "الأطفال ضحايا العنف", fr: "Enfants victimes de violence", en: "Children facing violence" }, number: "0800 00 25 11", icon: "👶" },
+  { name: { ar: "النساء ضحايا العنف (الاتحاد الوطني لنساء المغرب، 24/24)", fr: "Femmes victimes de violence (UNFM, 24h/24)", en: "Women facing violence (UNFM, 24/7)" }, number: "8350", icon: "📞" },
+  { name: { ar: "الأطفال ضحايا العنف (المرصد الوطني لحقوق الطفل)", fr: "Enfants victimes de violence (ONDE)", en: "Children facing violence (ONDE)" }, number: "2511", icon: "👶" },
   { name: { ar: "التبليغ عن الرشوة (النيابة العامة)", fr: "Signaler la corruption (ministère public)", en: "Report bribery (public prosecution)" }, number: "0537 71 88 88", icon: "🔍" },
   { name: { ar: "التبليغ عن الرشوة (هيئة النزاهة)", fr: "Signaler la corruption (INPPLC)", en: "Report corruption (INPPLC)" }, number: "3003", icon: "⚖️" },
 ];
@@ -212,6 +217,7 @@ const ServicesPage = async () => {
               </a>
             ))}
           </div>
+          <p className="mt-2 text-xs text-slate-500">{CONTACTS_CHECKED[lang]}</p>
         </section>
 
         {/* ── Court System ── */}
@@ -220,10 +226,9 @@ const ServicesPage = async () => {
             <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
               🏛️ {dict.courtSystemTitle || "Moroccan Court System"}
             </h2>
-            <Link href="/services/courts" className="btn-primary text-xs py-1.5 px-4 inline-flex items-center gap-2">
-              📍 {dict.serviceCourts || "Full Courts Directory"}
-              <svg className="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
-            </Link>
+            <a href="https://www.justice.gov.ma" target="_blank" rel="noopener noreferrer" className="btn-outline text-xs py-1.5 px-4">
+              {lang === "ar" ? "موقع وزارة العدل" : lang === "fr" ? "Site du ministère de la Justice" : "Ministry of Justice website"}
+            </a>
           </div>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {COURTS.map((court) => (

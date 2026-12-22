@@ -63,7 +63,7 @@ export async function generatePDF(
   watermark.style.alignItems = "center";
   watermark.style.justifyContent = "center";
   watermark.style.pointerEvents = "none";
-  watermark.innerHTML = `<div style="font-size:72px;color:rgba(203,213,225,0.55);transform:rotate(-12deg);font-weight:700;">AL-MIZAN</div>`;
+  watermark.innerHTML = `<div style="font-size:72px;color:rgba(203,213,225,0.55);transform:rotate(-12deg);font-weight:700;">AI-MIZAN</div>`;
   container.appendChild(watermark);
 
   // Attach to DOM for html2pdf to render
