@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import Footer from "../components/Footer";
 import SubmitProgress from "../components/ui/SubmitProgress";
+import MicButton from "../components/ui/MicButton";
 import { prisma } from "../lib/prisma";
 import { cachedRead } from "../lib/cachedRead";
 import { getDictionary, getLocale } from "../lib/i18n";
@@ -277,6 +278,7 @@ const HomePage = async () => {
             <span className="ps-3 text-slate-400">{I.search}</span>
             <input name="q" required placeholder={L.searchPlaceholder[lang]} aria-label={L.search[lang]} autoComplete="off"
               className="min-w-0 flex-1 bg-transparent py-3 text-base text-slate-900 placeholder-slate-400 outline-none" />
+            <MicButton lang={lang} />
             <SubmitProgress mode="navigate" className="shrink-0 rounded-xl bg-[#d9a94e] px-5 sm:px-7 py-3 text-sm sm:text-base font-bold text-[#0b2a1f] hover:bg-[#e8bd66]">{L.search[lang]}</SubmitProgress>
           </form>
 
