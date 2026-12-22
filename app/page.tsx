@@ -21,6 +21,8 @@ type Lang = "ar" | "fr" | "en";
 type T = Record<Lang, string>;
 
 const L = {
+  quickTitle: { ar: "وصول سريع", fr: "Accès rapide", en: "Quick access" },
+  moreLaws: { ar: "+ قوانين أخرى قريبا", fr: "+ autres lois bientôt", en: "+ more laws coming" },
   eyebrow: { ar: "AI-Mizan", fr: "AI-Mizan", en: "AI-Mizan" },
   title: { ar: "اعرف حقوقك، واحسبها في دقائق", fr: "Vos droits, calculés et expliqués", en: "Your rights, calculated and explained" },
   subtitle: {
@@ -115,6 +117,9 @@ const SERVICES: { icon: ReactNode; href: string; tint: string; title: T; desc: T
   { icon: icon("M5 17h14M6 17l1.5-6h9L18 17M7 17v2M17 17v2M8 14h.01M16 14h.01"), href: "/conduite", tint: "text-amber-700 bg-amber-50",
     title: { ar: "رخصة السياقة والمخالفات", fr: "Permis et amendes", en: "Driving licence and fines" },
     desc: { ar: "النقط، الغرامات، وما تفعله بعد مخالفة أو حادثة", fr: "Points, amendes, démarches après une infraction ou un accident", en: "Points, fines, what to do after a ticket or accident" } },
+  { icon: icon("M3 21h18M4 10h16M12 3l8 5H4l8-5M6 10v8M10 10v8M14 10v8M18 10v8"), href: "/parlement", tint: "text-emerald-700 bg-emerald-50",
+    title: { ar: "البرلمان والحكومة", fr: "Parlement et gouvernement", en: "Parliament and Government" },
+    desc: { ar: "مقاعد مجلس النواب وأعضاء الحكومة", fr: "Sièges de la Chambre et membres du gouvernement", en: "House seats and Government members" } },
   { icon: I.court, href: "/services#courts", tint: "text-slate-700 bg-slate-100",
     title: { ar: "المحاكم", fr: "Tribunaux", en: "Courts" },
     desc: { ar: "أنواع المحاكم واختصاصاتها", fr: "Types de tribunaux et compétences", en: "Types of courts and what they handle" } },
@@ -124,6 +129,13 @@ const SERVICES: { icon: ReactNode; href: string; tint: string; title: T; desc: T
   { icon: I.book, href: "/services#resources", tint: "text-sky-700 bg-sky-50",
     title: { ar: "مؤسسات ومواقع رسمية", fr: "Institutions et sites officiels", en: "Official institutions" },
     desc: { ar: "الجريدة الرسمية، وزارة العدل، الوسيط", fr: "Bulletin officiel, ministère de la Justice, Médiateur", en: "Official Bulletin, Ministry of Justice, Ombudsman" } },
+];
+
+const QUICK: { href: string; emoji: string; label: T }[] = [
+  { href: "/conduite", emoji: "🚗", label: { ar: "السياقة", fr: "Conduite", en: "Driving" } },
+  { href: "/laws", emoji: "📚", label: { ar: "القوانين", fr: "Les lois", en: "Laws" } },
+  { href: "/parlement", emoji: "🏛️", label: { ar: "البرلمان والحكومة", fr: "Parlement", en: "Parliament" } },
+  { href: "/services#contacts", emoji: "🚨", label: { ar: "الطوارئ", fr: "Urgences", en: "Emergency" } },
 ];
 
 const LIBRARY = ["family_code", "labor_code", "obligations_contracts", "penal_code", "criminal_procedure", "civil_procedure", "commerce_code", "urbanism_code"];
@@ -171,6 +183,14 @@ const HomePage = async () => {
                 <h1 className="text-3xl sm:text-5xl font-bold leading-tight">{L.title[lang]}</h1>
                 <p className="text-base sm:text-lg text-green-50/90">{L.subtitle[lang]}</p>
               </div>
+              <nav aria-label={L.quickTitle[lang]} className="flex flex-wrap justify-center gap-2">
+                {QUICK.map((q) => (
+                  <Link key={q.href} href={q.href}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-white/25 transition-colors">
+                    <span aria-hidden>{q.emoji}</span>{q.label[lang]}
+                  </Link>
+                ))}
+              </nav>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 {big.map((t) => (
                   <Link key={t.href} href={t.href}
@@ -224,10 +244,10 @@ const HomePage = async () => {
               <h2 className="section-title">{L.servicesTitle[lang]}</h2>
               <Link href="/services" className="text-sm font-semibold text-green-700 hover:text-green-800">{L.allTools[lang]}</Link>
             </div>
-            <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-              {SERVICES.map((s) => (
+            <div className="grid gap-3 grid-cols-2 lg:grid-cols-5">
+              {SERVICES.map((s, n) => (
                 <Link key={s.href} href={s.href}
-                  className={`rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:shadow-md hover:border-green-200 transition-all`}>
+                  className={`${n === 0 ? "col-span-2 lg:col-span-1 " : ""}rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:shadow-md hover:border-green-200 transition-all`}>
                   <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${s.tint} [&_svg]:h-5 [&_svg]:w-5`}>{s.icon}</span>
                   <span className="mt-3 block text-sm font-semibold text-slate-900 leading-tight">{s.title[lang]}</span>
                   <span className="mt-1 block text-xs leading-snug text-slate-500">{s.desc[lang]}</span>
@@ -284,6 +304,10 @@ const HomePage = async () => {
                   </Link>
                 );
               })}
+              <Link href="/laws#bientot"
+                className="inline-flex items-center rounded-full border border-dashed border-green-300 bg-green-50 px-3.5 py-2 text-sm font-semibold text-green-700 hover:bg-green-100">
+                {L.moreLaws[lang]}
+              </Link>
             </div>
           </section>
 
