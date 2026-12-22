@@ -15,9 +15,9 @@ export const PRIVACY: LegalPageText = {
     {
       title: ["ما يبقى في جهازك", "Ce qui reste sur votre appareil", "What stays on your device"],
       body: [
-        "نحفظ ملف تعريف ارتباط واحدا لتذكر لغتك لمدة سنة. عندما تملأ وثيقة، تحفظ المسودة في متصفحك وينشأ ملف PDF في جهازك. يمكنك حذف ذلك بمسح بيانات الموقع من المتصفح. إذا كان الجهاز مشتركا، امسح هذه البيانات بعد الاستعمال.",
-        "Un cookie retient votre langue pendant un an. Quand vous remplissez un document, le brouillon est gardé dans votre navigateur et le PDF est créé sur votre appareil. Vous pouvez tout effacer en supprimant les données du site dans le navigateur. Sur un appareil partagé, effacez-les après usage.",
-        "One cookie remembers your language for a year. When you fill in a document, the draft is kept in your browser and the PDF is made on your device. You can erase this by clearing the site's data in your browser. On a shared device, clear it after use.",
+        "نحفظ ملف تعريف ارتباط واحدا لتذكر لغتك لمدة سنة. عندما تملأ وثيقة، تحفظ المسودة في متصفحك وينشأ ملف PDF في جهازك. وتحفظ نسخة من الصفحات التي تفتحها في جهازك لتبقى متاحة دون اتصال. يمكنك حذف ذلك بمسح بيانات الموقع من المتصفح. إذا كان الجهاز مشتركا، امسح هذه البيانات بعد الاستعمال.",
+        "Un cookie retient votre langue pendant un an. Quand vous remplissez un document, le brouillon est gardé dans votre navigateur et le PDF est créé sur votre appareil. Une copie des pages que vous ouvrez y est aussi gardée, pour les relire sans connexion. Vous pouvez tout effacer en supprimant les données du site dans le navigateur. Sur un appareil partagé, effacez-les après usage.",
+        "One cookie remembers your language for a year. When you fill in a document, the draft is kept in your browser and the PDF is made on your device. A copy of the pages you open is also kept there, so you can read them offline. You can erase this by clearing the site's data in your browser. On a shared device, clear it after use.",
       ],
     },
     {
