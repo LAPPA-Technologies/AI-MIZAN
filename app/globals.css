@@ -17,10 +17,15 @@
   color-scheme: light;
 }
 
+/* Keep scroll targets clear of the sticky header (4rem tall) */
+html {
+  scroll-padding-top: 5rem;
+}
+
 body {
   background: #ffffff;
   color: #0b1724;
-  font-family: Cairo, "Source Sans 3", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-cairo), var(--font-source-sans), system-ui, -apple-system, sans-serif;
   margin: 0;
   padding: 0;
 }
@@ -196,7 +201,7 @@ html[dir="rtl"] select {
 }
 
 .prose-legal h1 {
-  font-family: 'Noto Serif Arabic', serif;
+  font-family: var(--font-serif-arabic), serif;
   font-size: 2rem;
   line-height: 1.2;
   margin-bottom: 0.5rem;

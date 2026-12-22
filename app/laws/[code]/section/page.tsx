@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Container from "../../../../components/Container";
 import { prisma } from "../../../../lib/prisma";
+import { getHierarchy } from "../../../../lib/lawReads";
 import { getDictionary, getLocale } from "../../../../lib/i18n";
 import { getLawMetadata } from "../../../../lib/lawMetadata";
 import { outdatedCodes, officialPdfUrl, catalogueLabels } from "../../../../lib/lawCatalogue";
@@ -47,10 +48,17 @@ const SectionPage = async ({ params, searchParams }: Props) => {
 
   // All sections of this law, ordered by their first article.
   if (hiddenText(code, lang)) notFound();
-  const rows: Row[] = keepSafe(await prisma.lawArticle.findMany({
-    where: { code, language: lang },
-    select: { book: true, title: true, chapter: true, articleNumber: true },
-  }), code);
+  const where = {
+    code, language: lang,
+    ...(sectionFilter(sp.book) !== undefined ? { book: sectionFilter(sp.book) } : {}),
+    ...(sectionFilter(sp.title) !== undefined ? { title: sectionFilter(sp.title) } : {}),
+    ...(sectionFilter(sp.chapter) !== undefined ? { chapter: sectionFilter(sp.chapter) } : {}),
+  };
+  const [allRows, sectionRows] = await Promise.all([
+    getHierarchy(code, lang),
+    prisma.lawArticle.findMany({ where }),
+  ]);
+  const rows: Row[] = keepSafe(allRows, code);
   if (rows.length === 0) notFound();
   rows.sort((a, b) => compareArticleNumbers(a.articleNumber, b.articleNumber));
   const order: Row[] = [];
@@ -60,13 +68,7 @@ const SectionPage = async ({ params, searchParams }: Props) => {
     if (!seen.has(k)) { seen.add(k); order.push(r); }
   }
 
-  const where = {
-    code, language: lang,
-    ...(sectionFilter(sp.book) !== undefined ? { book: sectionFilter(sp.book) } : {}),
-    ...(sectionFilter(sp.title) !== undefined ? { title: sectionFilter(sp.title) } : {}),
-    ...(sectionFilter(sp.chapter) !== undefined ? { chapter: sectionFilter(sp.chapter) } : {}),
-  };
-  const articles = keepSafe(await prisma.lawArticle.findMany({ where }), code)
+  const articles = keepSafe(sectionRows, code)
     .sort((a, b) => compareArticleNumbers(a.articleNumber, b.articleNumber));
   if (articles.length === 0) notFound();
 

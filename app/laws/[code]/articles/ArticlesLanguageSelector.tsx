@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import PillTabs from "../../../../components/ui/PillTabs";
+import { useClientDictionary } from "../../../../lib/i18nClient";
 
 type ArticlesLanguageSelectorProps = {
   code: string;
@@ -15,6 +16,7 @@ const ArticlesLanguageSelector = ({ code, selectedLang, languageCounts }: Articl
   // Move the pill at once; the page catches up when the new language loads.
   const [lang, setLang] = useState(selectedLang);
   useEffect(() => setLang(selectedLang), [selectedLang]); // back/forward buttons
+  const dict = useClientDictionary();
 
   const getCount = (l: string) => languageCounts.find((c) => c.language === l)?._count.id || 0;
 
@@ -27,12 +29,12 @@ const ArticlesLanguageSelector = ({ code, selectedLang, languageCounts }: Articl
   return (
     <PillTabs
       compact
-      label="FR / AR"
+      label={dict.languageLabel}
       value={lang as "fr" | "ar"}
       onChange={filterByLanguage}
       options={[
-        { value: "fr", label: `FR (${getCount("fr")})` },
-        { value: "ar", label: `AR (${getCount("ar")})` },
+        { value: "fr", label: `${dict.languageFrench} (${getCount("fr")})` },
+        { value: "ar", label: `${dict.languageArabic} (${getCount("ar")})` },
       ]}
     />
   );

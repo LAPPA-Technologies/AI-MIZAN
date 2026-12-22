@@ -1,6 +1,7 @@
 // What each simulator asks, computes and cites. The page and the form are generic
 // (components/simulators/LegalSimulator.tsx); the rules live in ./rules.ts.
 import * as R from "./rules";
+import { moneyMark as dh, percentMark as pct } from "../units";
 import type { Ref, Tri } from "./sources";
 
 export type Field = {
@@ -32,15 +33,21 @@ export type Spec = {
   compute: (v: Record<string, string>) => Output;
 };
 
-export const dh = (n: number) =>
-  `${n.toLocaleString("fr-MA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DH`;
-const pct = (r: number) => `${(r * 100).toLocaleString("fr-MA", { maximumFractionDigits: 2 })}%`;
 const num = (v: string | undefined) => {
   const n = parseFloat((v ?? "").replace(",", "."));
   return Number.isFinite(n) ? n : NaN;
 };
 const need: Tri = ["يرجى إدخال قيمة موجبة في الخانات المطلوبة.", "Veuillez saisir une valeur positive dans les champs requis.", "Please enter a positive value in the required fields."];
 const L = (n: string): Ref => ({ code: "labor_code", n });
+
+// The income year decides the tax rules; the form opens on the current one.
+const taxYearField = (): Field => ({
+  id: "annee", label: ["سنة الدخل", "Année du revenu", "Income year"], kind: "select",
+  get defaultValue() { return String(R.taxYearOn(new Date())); },
+  options: (Object.keys(R.TAX_RULES)).map((y) => ({ value: y, label: [y, y, y] })),
+});
+const taxYear = (v: Record<string, string>): R.TaxYear => (v.annee === "2027" ? 2027 : v.annee === "2026" ? 2026 : R.taxYearOn(new Date()));
+const LF2027: Ref = { code: "lf_2027" };
 
 const seniorityFields = (help?: Tri): Field[] => [
   { id: "annees", label: ["سنوات الأقدمية", "Années d'ancienneté", "Years of service"], kind: "number", placeholder: "5", help },
@@ -80,24 +87,26 @@ const salaire: Spec = {
   icon: "💰",
   title: ["تقدير الأجر الصافي", "Estimation du salaire net", "Net salary estimate"],
   description: [
-    "من الأجر الإجمالي الشهري إلى الصافي: اشتراكات الضمان الاجتماعي والتأمين الإجباري عن المرض والضريبة على الدخل، بأسعار 2026.",
-    "Du brut mensuel au net : CNSS, AMO et IR, aux taux 2026.",
-    "From monthly gross to net: CNSS, AMO and income tax, at 2026 rates.",
+    "من الأجر الإجمالي الشهري إلى الصافي: اشتراكات الضمان الاجتماعي والتأمين الإجباري عن المرض والضريبة على الدخل، حسب قواعد 2026 أو 2027.",
+    "Du brut mensuel au net : CNSS, AMO et IR, selon les règles de 2026 ou de 2027.",
+    "From monthly gross to net: CNSS, AMO and income tax, under the 2026 or 2027 rules.",
   ],
   button: ["تقدير الأجر الصافي", "Estimer le net", "Estimate net salary"],
   fields: [
     { id: "brut", label: ["الأجر الإجمالي الشهري (درهم)", "Salaire brut mensuel (DH)", "Monthly gross salary (DH)"], kind: "number", placeholder: "10000" },
+    taxYearField(),
     {
       id: "charges", label: ["عدد الأشخاص في الكفالة", "Personnes à charge", "Dependents"], kind: "number", placeholder: "0", optional: true,
       help: ["الزوج(ة) والأبناء في الكفالة، بحد أقصى 6.", "Conjoint et enfants à charge, 6 au maximum.", "Spouse and dependent children, 6 at most."],
     },
   ],
-  allRefs: [{ code: "cgi", n: "59" }, { code: "cgi", n: "73" }, { code: "cgi", n: "74" }, { code: "decree_smig" }, L("356")],
+  allRefs: [{ code: "cgi", n: "59" }, { code: "cgi", n: "73" }, { code: "cgi", n: "74" }, LF2027, { code: "decree_smig" }, L("356")],
   related: ["licenciement", "heures-supplementaires", "prime-anciennete"],
   compute(v) {
     const g = num(v.brut), d = num(v.charges);
     if (!(g > 0)) return { ok: false, error: need };
-    const s = R.salary(g, Number.isFinite(d) ? d : 0);
+    const year = taxYear(v);
+    const s = R.salary(g, Number.isFinite(d) ? d : 0, year);
     const notes: Note[] = [];
     if (s.belowSmig)
       notes.push({ tone: "warn", text: [
@@ -106,7 +115,7 @@ const salaire: Spec = {
         `This is below the full-time non-agricultural minimum wage (about ${dh(s.smigMonthly)} a month).`,
       ] });
     notes.push({ tone: "info", text: [
-      "تقدير لأجير في القطاع الخاص دون منح أو تعويضات معفاة أو تقاعد تكميلي (CIMR). الضريبة تحسب سنويا ثم تقسم على 12.",
+      "تقدير لأجير في القطاع الخاص دون منح أو تعويضات معفاة أو تقاعد تكميلي. الضريبة تحسب سنويا ثم تقسم على 12.",
       "Estimation pour un salarié du privé, sans primes, indemnités exonérées ni retraite complémentaire (CIMR). L'IR est calculé sur l'année puis divisé par 12.",
       "Estimate for a private-sector employee, without bonuses, exempt allowances or supplementary pension (CIMR). Tax is computed on the year, then divided by 12.",
     ] });
@@ -115,16 +124,16 @@ const salaire: Spec = {
       headline: { label: ["الأجر الصافي التقديري", "Salaire net estimé", "Estimated net salary"], value: dh(s.net) },
       lines: [
         { label: ["الأجر الإجمالي", "Salaire brut", "Gross salary"], value: dh(g) },
-        { label: ["الضمان الاجتماعي 4,48% (في حدود 6.000 درهم)", "CNSS 4,48 % (plafond 6 000 DH)", "CNSS 4.48% (capped at 6,000 DH)"], value: `− ${dh(s.cnss)}`, tone: "minus" },
+        { label: ["الضمان الاجتماعي 4,48% (في حدود 6 000 درهم)", "CNSS 4,48 % (plafond 6 000 DH)", "CNSS 4.48% (capped at 6,000 DH)"], value: `− ${dh(s.cnss)}`, tone: "minus" },
         { label: ["التأمين الإجباري عن المرض 2,26%", "AMO 2,26 %", "AMO 2.26%"], value: `− ${dh(s.amo)}`, tone: "minus" },
-        { label: ["المصاريف المهنية (خصم جزافي)", "Frais professionnels (forfait)", "Professional expenses (flat)"], value: dh(s.prof), tone: "muted", refs: [{ code: "cgi", n: "59" }] },
+        { label: ["المصاريف المهنية الجزافية (تخصم من الوعاء الضريبي فقط، لا من الأجر)", "Frais professionnels forfaitaires (retirés de la base imposable, pas du salaire)", "Flat professional expenses (taken off the tax base, not off pay)"], value: dh(s.prof), tone: "muted", refs: [{ code: "cgi", n: "59" }] },
         { label: ["الدخل الصافي الخاضع للضريبة", "Revenu net imposable", "Net taxable income"], value: dh(s.netTaxable), tone: "muted" },
         { label: [`الضريبة على الدخل (السعر الهامشي ${pct(s.marginalRate)})`, `IR (taux marginal ${pct(s.marginalRate)})`, `Income tax (marginal rate ${pct(s.marginalRate)})`], value: `− ${dh(s.ir)}`, tone: "minus", refs: [{ code: "cgi", n: "73" }] },
         ...(s.family > 0 ? [{ label: ["منها خصم التكاليف العائلية", "dont réduction pour charges de famille", "of which family reduction"] as Tri, value: dh(s.family), tone: "muted" as const, refs: [{ code: "cgi", n: "74" } as Ref] }] : []),
         { label: ["الأجر الصافي", "Salaire net", "Net salary"], value: dh(s.net), tone: "main" },
       ],
       notes,
-      refs: [{ code: "cgi", n: "59" }, { code: "cgi", n: "73" }, { code: "cgi", n: "74" }, ...(s.belowSmig ? [{ code: "decree_smig" } as Ref, L("356")] : [])],
+      refs: [{ code: "cgi", n: "59" }, { code: "cgi", n: "73" }, { code: "cgi", n: "74" }, ...(year === 2027 ? [LF2027] : []), ...(s.belowSmig ? [{ code: "decree_smig" } as Ref, L("356")] : [])],
     };
   },
 };
@@ -503,13 +512,13 @@ const notaire: Spec = {
       headline: { label: ["مجموع المصاريف التقديرية مع أتعاب الموثق", "Frais totaux estimés, honoraires compris", "Estimated total costs, notary included"], value: range(c.total + n.lowTtc, c.total + n.highTtc) },
       lines: [
         { label: [`رسوم التسجيل (${pct(c.registrationRate)})`, `Droits d'enregistrement (${pct(c.registrationRate)})`, `Registration duty (${pct(c.registrationRate)})`], value: dh(c.registration), refs: [{ code: "cgi", n: "133" }] },
-        { label: ["المحافظة العقارية (1,5% + 100 درهم)", "Conservation foncière (1,5 % + 100 DH)", "Land registry (1.5% + 100 DH)"], value: dh(c.landRegistry), refs: [{ code: "land_registry" }] },
+        { label: ["المحافظة العقارية (1,5% + 100 درهم، 500 درهم على الأقل)", "Conservation foncière (1,5 % + 100 DH, minimum 500 DH)", "Land registry (1.5% + 100 DH, 500 DH minimum)"], value: dh(c.landRegistry), refs: [{ code: "land_registry" }] },
         ...(c.cashSurtax > 0 ? [{
           label: [`رسم إضافي 2% على ${dh(c.cashBase)} مؤداة بوسيلة غير قابلة للتتبع`, `Droit supplémentaire 2 % sur ${dh(c.cashBase)} payés de façon non traçable`, `2% surcharge on ${dh(c.cashBase)} paid untraceably`] as Tri,
           value: dh(c.cashSurtax), tone: "minus" as const, refs: [surtaxRef],
         }] : []),
         { label: ["مجموع الرسوم", "Total des droits", "Total duties"], value: dh(c.total), tone: "main" },
-        { label: ["أتعاب الموثق التقديرية مع الضريبة على القيمة المضافة 10%", "Honoraires du notaire indicatifs, TVA 10 % incluse", "Indicative notary fees, incl. 10% VAT"], value: range(n.lowTtc, n.highTtc), tone: "muted", refs: [{ code: "notary_fees" }] },
+        { label: ["أتعاب الموثق التقديرية مع الضريبة على القيمة المضافة 20%", "Honoraires du notaire indicatifs, TVA 20 % incluse", "Indicative notary fees, incl. 20% VAT"], value: range(n.lowTtc, n.highTtc), tone: "muted", refs: [{ code: "notary_fees" }] },
         { label: ["المجموع التقديري مع أتعاب الموثق", "Total estimé avec honoraires", "Estimated total with notary fees"], value: range(c.total + n.lowTtc, c.total + n.highTtc), tone: "main" },
       ],
       notes: [
@@ -537,9 +546,9 @@ const autoEntrepreneur: Spec = {
   icon: "🧑‍💼",
   title: ["تقدير ضريبة المقاول الذاتي", "Estimation de l'impôt de l'auto-entrepreneur", "Auto-entrepreneur tax estimate"],
   description: [
-    "الضريبة النهائية على رقم المعاملات، سقف النظام، وقاعدة 80.000 درهم لنفس الزبون.",
-    "L'IR libératoire sur le chiffre d'affaires, le plafond du régime et la règle des 80 000 DH par client.",
-    "The final tax on turnover, the regime ceiling and the 80,000 DH per-client rule.",
+    "الضريبة النهائية على رقم المعاملات، سقف النظام، وقاعدة الزبون الواحد.",
+    "L'IR libératoire sur le chiffre d'affaires, le plafond du régime et la règle du client principal.",
+    "The final tax on turnover, the regime ceiling and the single-client rule.",
   ],
   button: ["تقدير الضريبة", "Estimer l'impôt", "Estimate tax"],
   fields: [
@@ -551,18 +560,27 @@ const autoEntrepreneur: Spec = {
       ],
     },
     { id: "ca", label: ["رقم المعاملات السنوي المحصل (درهم)", "Chiffre d'affaires annuel encaissé (DH)", "Annual turnover collected (DH)"], kind: "number", placeholder: "120000" },
+    taxYearField(),
     {
       id: "client", label: ["ما فوترته لأكبر زبون خلال السنة (درهم)", "Facturé au principal client sur l'année (DH)", "Billed to your largest client in the year (DH)"], kind: "number", placeholder: "0", optional: true,
-      help: ["للخدمات فقط: ما يتجاوز 80.000 درهم لنفس الزبون يقتطعه الزبون بنسبة 30%.", "Services uniquement : au-delà de 80 000 DH pour un même client, le client retient 30 %.", "Services only: above 80,000 DH for one client, the client withholds 30%."],
+      help: ["للخدمات فقط: ما يتجاوز 80.000 درهم لنفس الزبون يقتطع منه الزبون 30% (ابتداء من 2027: ما يتجاوز 100.000 درهم، بنسبة 20%).", "Services uniquement : au-delà de 80 000 DH pour un même client, le client retient 30 % (à partir de 2027 : au-delà de 100 000 DH, 20 %).", "Services only: above 80,000 DH for one client, the client withholds 30% (from 2027: above 100,000 DH, 20%)."],
     },
   ],
-  allRefs: [{ code: "cgi", n: "ae" }],
+  allRefs: [{ code: "cgi", n: "ae" }, LF2027],
   related: ["salaire"],
   compute(v) {
     const ca = num(v.ca), top = num(v.client);
     if (!(ca > 0)) return { ok: false, error: need };
-    const a = R.autoEntrepreneur(ca, v.type === "commerce" ? "commerce" : "services", Number.isFinite(top) ? top : 0);
+    const year = taxYear(v);
+    const withheld = pct(R.TAX_RULES[year].aeClient.withholding);
+    const a = R.autoEntrepreneur(ca, v.type === "commerce" ? "commerce" : "services", Number.isFinite(top) ? top : 0, year);
     const notes: Note[] = [];
+    if (year === 2027)
+      notes.push({ tone: "info", text: [
+        "من 2027 إلى 2031، يستفيد الجزء من رقم المعاملات المحصل بوسائل الأداء الإلكتروني من تخفيض بنسبة 50% من الأساس الخاضع للضريبة. هذا التقدير لا يحتسبه، لذلك قد تكون ضريبتك أقل.",
+        "De 2027 à 2031, la part du chiffre d'affaires encaissée par paiement électronique bénéficie d'une réduction de 50 % de la base imposable. Cette estimation n'en tient pas compte : votre impôt peut être plus bas.",
+        "From 2027 to 2031, turnover received by electronic payment gets a 50% reduction of the tax base. This estimate does not include it, so your tax may be lower.",
+      ] });
     if (a.overCap)
       notes.push({ tone: "warn", text: [
         `رقم المعاملات يتجاوز سقف ${dh(a.cap)}. تجاوز السقف خلال سنتين متتاليتين يفقد صفة المقاول الذاتي.`,
@@ -579,11 +597,11 @@ const autoEntrepreneur: Spec = {
       headline: { label: ["الضريبة السنوية التقديرية", "Impôt annuel estimé", "Estimated annual tax"], value: dh(a.total) },
       lines: [
         { label: [`الضريبة النهائية (${pct(a.rate)} من رقم المعاملات)`, `IR libératoire (${pct(a.rate)} du CA)`, `Final tax (${pct(a.rate)} of turnover)`], value: dh(a.flat), refs: [{ code: "cgi", n: "ae" }] },
-        ...(a.excess > 0 ? [{ label: [`حجز في المنبع 30% على ${dh(a.excess)}`, `Retenue à la source 30 % sur ${dh(a.excess)}`, `30% withholding on ${dh(a.excess)}`] as Tri, value: dh(a.withholding), refs: [{ code: "cgi", n: "ae" } as Ref] }] : []),
+        ...(a.excess > 0 ? [{ label: [`حجز في المنبع ${withheld} على ${dh(a.excess)}`, `Retenue à la source ${withheld} sur ${dh(a.excess)}`, `${withheld} withholding on ${dh(a.excess)}`] as Tri, value: dh(a.withholding), refs: [{ code: "cgi", n: "ae" } as Ref] }] : []),
         { label: ["المجموع", "Total", "Total"], value: dh(a.total), tone: "main" },
       ],
       notes,
-      refs: [{ code: "cgi", n: "ae" }],
+      refs: [{ code: "cgi", n: "ae" }, ...(year === 2027 ? [LF2027] : [])],
     };
   },
 };

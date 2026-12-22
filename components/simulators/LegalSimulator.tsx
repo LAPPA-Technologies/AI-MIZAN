@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { SPECS, type Output } from "../../lib/calculators/specs";
 import { OFFICIAL_URLS, SOURCE_NAMES, STATIC_TEXTS, articleWord, refKey, tr, type Ref, type Tri } from "../../lib/calculators/sources";
+import { fillUnits } from "../../lib/units";
 import type { CitedText } from "../../lib/calculators/legalTexts";
 import ShareButtons from "./ShareButtons";
 import SubmitProgress from "../ui/SubmitProgress";
@@ -28,7 +29,7 @@ export default function LegalSimulator({ slug, lang, dict, initial, texts }: Pro
   const spec = SPECS[slug];
   const router = useRouter();
   const pathname = usePathname();
-  const t = (x: Tri | string) => (typeof x === "string" ? x : tr(x, lang));
+  const t = (x: Tri | string) => (typeof x === "string" ? fillUnits(x, lang) : tr(x, lang));
   const isRtl = lang === "ar";
 
   const defaults = useMemo(() => {
@@ -82,7 +83,7 @@ export default function LegalSimulator({ slug, lang, dict, initial, texts }: Pro
               ) : (
                 <input
                   id={`f-${f.id}`} type="number" inputMode="decimal" min="0" step="any"
-                  value={values[f.id]} placeholder={f.placeholder}
+                  value={values[f.id]} placeholder={f.placeholder && `${t(["مثال:", "ex. :", "e.g."])} ${f.placeholder}`}
                   onChange={(e) => set(f.id, e.target.value)}
                   className="input-shell w-full"
                 />
@@ -168,12 +169,15 @@ function LegalBasis({ refs, texts, t, lang, slug }: { refs: Ref[]; texts?: Recor
                   <path fillRule="evenodd" d="M5.2 7.2a.75.75 0 011.06 0L10 10.94l3.74-3.74a.75.75 0 111.06 1.06l-4.27 4.27a.75.75 0 01-1.06 0L5.2 8.26a.75.75 0 010-1.06z" clipRule="evenodd" />
                 </svg>
               </summary>
+              {lang === "en" && (libText || stat?.textFr) && (
+                <p className="mt-2 text-xs text-slate-500">{libText?.ar ? "The official text is in Arabic." : "The official text is in French."}</p>
+              )}
               {libText ? (
                 <div dir={libText.ar ? "rtl" : "ltr"} lang={libText.ar ? "ar" : "fr"} className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-sm leading-7 text-slate-800 whitespace-pre-line">{libText.text}</div>
               ) : stat ? (
                 <div className="mt-2 space-y-2">
                   <p className="text-sm leading-relaxed text-slate-700">{t(stat.summary)}</p>
-                  {stat.textFr && (
+                  {stat.textFr && lang !== "ar" && (
                     <blockquote dir="ltr" lang="fr" className="rounded-lg bg-slate-50 px-3 py-2 text-sm leading-7 text-slate-800">« {stat.textFr} »</blockquote>
                   )}
                 </div>

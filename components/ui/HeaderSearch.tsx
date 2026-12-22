@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 
-type Props = { label: string; placeholder: string; lang: "ar" | "fr" };
+type Props = { label: string; placeholder: string };
 
-/** Magnifier that expands into a law search field. First tap opens, second submits. */
-export default function HeaderSearch({ label, placeholder, lang }: Props) {
+/** Magnifier that expands into a site search field. First tap opens, second submits. */
+export default function HeaderSearch({ label, placeholder }: Props) {
   const [open, setOpen] = useState(false);
   const form = useRef<HTMLFormElement | null>(null);
   const input = useRef<HTMLInputElement | null>(null);

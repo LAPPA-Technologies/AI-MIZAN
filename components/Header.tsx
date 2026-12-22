@@ -1,14 +1,14 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
+import Link from "./HoverLink";
 import LanguageDropdown from "./LanguageDropdown";
 import MobileNav from "./MobileNav";
 import HeaderSearch from "./ui/HeaderSearch";
+import { useLocale } from "../lib/i18nClient";
 
 const SEARCH = {
-  label: { ar: "البحث في القوانين", fr: "Rechercher dans les lois", en: "Search the laws" },
-  placeholder: { ar: "مادة، موضوع…", fr: "Article, sujet…", en: "Article, topic…" },
+  label: { ar: "البحث في الموقع", fr: "Rechercher sur le site", en: "Search the site" },
+  placeholder: { ar: "حاسبة، دليل، قانون…", fr: "Calculateur, guide, loi…", en: "Calculator, guide, law…" },
 };
 
 type HeaderProps = {
@@ -16,18 +16,7 @@ type HeaderProps = {
 };
 
 const Header = ({ labels }: HeaderProps) => {
-  const [isRTL, setIsRTL] = useState(false);
-  const [locale, setLocale] = useState<"ar" | "fr" | "en">("ar");
-
-  useEffect(() => {
-    const dir = document.documentElement.dir;
-    const lang = document.documentElement.lang;
-    const cookieMatch = document.cookie.match(/(?:^|; )locale=([^;]+)/);
-    const locale = cookieMatch?.[1] ? decodeURIComponent(cookieMatch[1]) : lang;
-    setIsRTL(dir === "rtl" || locale === "ar");
-    if (locale === "fr" || locale === "en" || locale === "ar") setLocale(locale);
-  }, []);
-
+  const locale = useLocale();
   const navItems = [
     { href: "/simulateurs", label: labels.navSimulators || "Simulators" },
     { href: "/laws", label: labels.navLaws },
@@ -49,13 +38,14 @@ const Header = ({ labels }: HeaderProps) => {
             dir="ltr"
           >
             <img
-              src="/ai-mizan-logo.png"
-              alt="Al-Mizan logo"
+              src="/logo-112.png"
+              alt="AI-Mizan"
               className="h-9 w-9 object-contain"
             />
             <div className="leading-tight">
-              <span className="block text-base font-bold text-slate-900 tracking-tight">
-                Al-Mizan
+              {/* Capitals, as on the logo: in lower case "AI" reads as "Al" in most fonts */}
+              <span className="block text-base font-bold text-slate-900 tracking-wide" dir="ltr">
+                AI-MIZAN
               </span>
               <span className="hidden sm:block text-[11px] text-green-700 font-medium tracking-wide uppercase">
                 {labels.headerTagline || "Moroccan Law Engine"}
@@ -79,8 +69,8 @@ const Header = ({ labels }: HeaderProps) => {
           {/* Right actions */}
           <div className="flex items-center gap-1 shrink-0">
 
-            {/* Law search — a magnifier that opens into a field */}
-            <HeaderSearch label={SEARCH.label[locale]} placeholder={SEARCH.placeholder[locale]} lang={locale === "ar" ? "ar" : "fr"} />
+            {/* Site search — a magnifier that opens into a field */}
+            <HeaderSearch label={SEARCH.label[locale]} placeholder={SEARCH.placeholder[locale]} />
 
             {/* Language — far right on desktop */}
             <div className="hidden lg:block ms-3">

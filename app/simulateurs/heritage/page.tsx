@@ -1,18 +1,19 @@
 import Link from "next/link";
 import { getDictionary, getLocale } from "../../../lib/i18n";
+import { calculatorMetadata } from "../../../lib/share/metadata";
+import { heritageInputs } from "../../../lib/share/resultSummary";
 import HeritageCalculator from "../../../components/simulators/HeritageCalculator";
 import { getV2ArticleRange } from "../../../lib/lawV2";
 
-export async function generateMetadata() {
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }) {
   const locale = await getLocale();
   const dict = getDictionary(locale);
-  return {
-    title: `${dict.simInheritanceTitle} — AI-Mizan`,
-    description: dict.simInheritanceDescription,
-  };
+  return calculatorMetadata("heritage", { title: dict.simInheritanceTitle, description: dict.simInheritanceDescription }, searchParams);
 }
 
-export default async function HeritagePage() {
+export default async function HeritagePage({ searchParams }: { searchParams: SearchParams }) {
   const locale = await getLocale();
   const dict = getDictionary(locale);
   // The inheritance articles of the Family Code, shown under each result as its legal basis.
@@ -31,7 +32,8 @@ export default async function HeritagePage() {
         <h1 className="text-3xl font-bold text-slate-900 leading-tight">{dict.simInheritanceTitle}</h1>
         <p className="mt-2 text-slate-500 leading-relaxed">{dict.simInheritanceDescription}</p>
       </div>
-      <HeritageCalculator dict={dict} lang={locale} cited={cited} />
+      {/* A shared link reopens the same estimate. */}
+      <HeritageCalculator dict={dict} lang={locale} cited={cited} initial={heritageInputs(await searchParams)} />
 
       {/* Guide cross-link */}
       <Link
@@ -45,12 +47,16 @@ export default async function HeritagePage() {
           <p className="text-sm font-bold text-slate-800 group-hover:text-green-800 transition-colors leading-snug">
             {locale === "ar"
               ? "اقرأ دليلنا الشامل: كيف يُحسب الإرث في المغرب؟"
-              : "Lire notre guide complet: Comment calculer l'héritage au Maroc ?"}
+              : locale === "fr"
+                ? "Lire notre guide complet : comment calculer l'héritage au Maroc ?"
+                : "Read our full guide: how is inheritance calculated in Morocco?"}
           </p>
           <p className="text-xs text-slate-500 mt-0.5">
             {locale === "ar"
               ? "جدول الفرائض، أمثلة عملية، الأسئلة الشائعة"
-              : "Tableau des Farâ'id, exemples pratiques, FAQ"}
+              : locale === "fr"
+                ? "Tableau des Farâ'id, exemples pratiques, FAQ"
+                : "Table of shares, worked examples, FAQ"}
           </p>
         </div>
         <svg

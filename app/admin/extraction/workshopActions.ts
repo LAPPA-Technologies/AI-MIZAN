@@ -7,8 +7,9 @@ import { existsSync } from "fs";
 import path from "path";
 import { promisify } from "util";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { getReviewUser } from "../../../lib/reviewAuth";
+import { LAWS_TAG } from "../../../lib/cachedRead";
 import { ROOT, isWorkComputer } from "../../../lib/lawWorkshop";
 
 const run = promisify(execFile);
@@ -37,5 +38,6 @@ export async function importDraft(form: FormData) {
     error = (e as { stderr?: string }).stderr?.trim().split("\n").slice(-2).join(" ") || (e as Error).message;
   }
   revalidatePath(BASE);
+  updateTag(LAWS_TAG);
   redirect(error ? `${BASE}?error=${encodeURIComponent(error.slice(0, 400))}` : `${BASE}?imported=${encodeURIComponent(file)}`);
 }

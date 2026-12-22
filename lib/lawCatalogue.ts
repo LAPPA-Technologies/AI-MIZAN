@@ -351,11 +351,11 @@ export const outdatedCodes: Record<string, { note: T; pdf: string }> = {
 };
 
 export const catalogueLabels = {
-  comingTitle: { fr: "Bientôt disponibles", ar: "قريبا", en: "Coming soon" },
+  comingTitle: { fr: "Autres textes officiels", ar: "نصوص رسمية أخرى", en: "More official texts" },
   comingSubtitle: {
-    fr: "Ces lois sont en cours d'extraction et de vérification. En attendant, consultez le texte officiel.",
-    ar: "هذه القوانين في طور الاستخراج والمراجعة. في انتظار ذلك، يمكنكم الاطلاع على النص الرسمي.",
-    en: "These laws are being extracted and checked. Meanwhile, read the official text.",
+    fr: "Consultez ces lois dans leur version officielle (PDF).",
+    ar: "اطلعوا على هذه القوانين في نسختها الرسمية (PDF).",
+    en: "Read these laws in their official version (PDF).",
   },
   domains: {
     personal: { fr: "Famille et identité", ar: "الأسرة والهوية", en: "Family and identity" },
