@@ -1,9 +1,40 @@
 import { getDictionary, getLocale } from "../../lib/i18n";
 import Container from "../../components/Container";
 import Footer from "../../components/Footer";
+import { pageMetadata } from "../../lib/seo";
+
+type T3 = { ar: string; fr: string; en: string };
+const HOW_WE_CHECK: { title: T3; steps: T3[] } = {
+  title: { ar: "كيف نتحقق من المعلومات", fr: "Comment nous vérifions", en: "How we check" },
+  steps: [
+    {
+      ar: "نعتمد فقط على النصوص الرسمية: الجريدة الرسمية وبوابة وزارة العدل (adala.justice.gov.ma). كل حاسبة ودليل يذكر المواد التي يستند إليها مع رابط النص.",
+      fr: "Nous partons uniquement des textes officiels : Bulletin officiel et portail du ministère de la Justice (adala.justice.gov.ma). Chaque calculateur et chaque guide cite ses articles, avec le lien vers le texte.",
+      en: "We start only from official texts: the Official Bulletin and the Ministry of Justice portal (adala.justice.gov.ma). Every calculator and guide names the articles it relies on, with a link to the text.",
+    },
+    {
+      ar: "نصوص القوانين تعرض أولا كملف PDF رسمي. نسختنا المكتوبة لا تعتبر موثوقة إلا بعد مقارنتها بالنص الرسمي، وقبل ذلك تحمل عبارة «غير مراجع بعد».",
+      fr: "Les lois sont d'abord proposées en PDF officiel. Notre version texte n'est présentée comme fiable qu'après comparaison avec le texte officiel ; avant, elle porte la mention « non encore vérifié ».",
+      en: "Laws are offered first as the official PDF. Our text version is only presented as reliable once it has been compared with the official text; until then it is marked “not yet checked”.",
+    },
+    {
+      ar: "الحاسبات تعطي تقديرا، وتذكر السنة والقواعد المطبقة (مثلا قانون المالية). القرار النهائي يعود دائما للإدارة أو المحكمة المختصة.",
+      fr: "Les calculateurs donnent une estimation et indiquent l'année et les règles appliquées (par exemple la loi de finances). La décision finale revient toujours à l'administration ou au tribunal compétent.",
+      en: "Calculators give an estimate and state the year and rules applied (for example the finance law). The final decision always rests with the administration or the competent court.",
+    },
+    {
+      ar: "في كل صفحة رابط للإبلاغ عن خطأ. نصحح ما يصلنا ونؤرخ التغييرات.",
+      fr: "Chaque page a un lien pour signaler une erreur. Nous corrigeons ce qui nous est signalé et datons les changements.",
+      en: "Every page has a link to report an error. We fix what is reported and date the changes.",
+    },
+  ],
+};
+
+export const generateMetadata = () => pageMetadata("/about");
 
 const AboutPage = async () => {
-  const dict = getDictionary(await getLocale());
+  const lang = await getLocale();
+  const dict = getDictionary(lang);
 
   return (
     <>
@@ -49,6 +80,14 @@ const AboutPage = async () => {
           <p className="text-sm text-slate-600">{dict.aboutTransparencyBody}</p>
         </div>
       </div>
+
+      {/* How we check */}
+      <section className="card space-y-3">
+        <h2 className="text-lg font-semibold text-slate-900">{HOW_WE_CHECK.title[lang]}</h2>
+        <ol className="list-decimal space-y-2 ps-5 text-sm text-slate-600">
+          {HOW_WE_CHECK.steps.map((s, i) => <li key={i}>{s[lang]}</li>)}
+        </ol>
+      </section>
 
       {/* Disclaimer banner */}
       <div className="rounded-xl border border-slate-200 bg-slate-50 p-6 text-center">

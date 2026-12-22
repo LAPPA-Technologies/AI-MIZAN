@@ -6,6 +6,7 @@ import { buildDocument, documentToText } from "../../lib/forms/documentLayout";
 import { layoutPages, pageCss, PAGE_H, PAGE_W } from "../../lib/forms/documentPages";
 import { t as tr } from "../../lib/forms/translations";
 import { EMBLEM_URL } from "./PDFGenerator";
+import { useClientDictionary } from "../../lib/i18nClient";
 
 interface DocumentPreviewProps {
   config: DocumentFormConfig;
@@ -20,6 +21,7 @@ const GAP = 16;
 
 /** Shows the document on the same A4 pages that go into the PDF, scaled to fit. */
 export default function DocumentPreview({ config, locale, data, refNumber, previewLang, onChangeLang }: DocumentPreviewProps) {
+  const dict = useClientDictionary();
   const isRTL = locale === "ar";
   const doc = useMemo(() => buildDocument(config, previewLang, data, refNumber), [config, previewLang, data, refNumber]);
 
@@ -80,7 +82,7 @@ export default function DocumentPreview({ config, locale, data, refNumber, previ
                 previewLang === lang ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-500 hover:bg-slate-200"
               }`}
             >
-              {lang === "ar" ? "عربي" : lang === "fr" ? "FR" : "EN"}
+              {lang === "ar" ? dict.languageArabic : lang === "fr" ? dict.languageFrench : dict.languageEnglish}
             </button>
           ))}
         </div>

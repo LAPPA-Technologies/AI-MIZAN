@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
+import Link from "./HoverLink";
 import LanguageDropdown from "./LanguageDropdown";
 import MobileNav from "./MobileNav";
 
@@ -10,16 +9,6 @@ type HeaderProps = {
 };
 
 const Header = ({ labels }: HeaderProps) => {
-  const [isRTL, setIsRTL] = useState(false);
-
-  useEffect(() => {
-    const dir = document.documentElement.dir;
-    const lang = document.documentElement.lang;
-    const cookieMatch = document.cookie.match(/(?:^|; )locale=([^;]+)/);
-    const locale = cookieMatch?.[1] ? decodeURIComponent(cookieMatch[1]) : lang;
-    setIsRTL(dir === "rtl" || locale === "ar");
-  }, []);
-
   const navItems = [
     { href: "/simulateurs", label: labels.navSimulators || "Simulators" },
     { href: "/laws", label: labels.navLaws },
@@ -41,13 +30,14 @@ const Header = ({ labels }: HeaderProps) => {
             dir="ltr"
           >
             <img
-              src="/ai-mizan-logo.png"
-              alt="Al-Mizan logo"
+              src="/logo-112.png"
+              alt="AI-Mizan"
               className="h-9 w-9 object-contain"
             />
             <div className="leading-tight">
-              <span className="block text-base font-bold text-slate-900 tracking-tight">
-                Al-Mizan
+              {/* Capitals, as on the logo: in lower case "AI" reads as "Al" in most fonts */}
+              <span className="block text-base font-bold text-slate-900 tracking-wide" dir="ltr">
+                AI-MIZAN
               </span>
               <span className="hidden sm:block text-[11px] text-green-700 font-medium tracking-wide uppercase">
                 {labels.headerTagline || "Moroccan Law Engine"}

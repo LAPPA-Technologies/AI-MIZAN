@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { getClientDictionary } from "../../lib/i18nClient";
+import { useClientDictionary } from "../../lib/i18nClient";
 
 export default function AdminLoginPage() {
   const [token, setToken] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-  const dict = getClientDictionary();
+  const dict = useClientDictionary();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();

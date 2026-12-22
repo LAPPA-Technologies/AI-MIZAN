@@ -10,6 +10,8 @@ const nextConfig = {
     "/api/admin/extraction/pdf/[sourceId]": ["./data/sources/**/*.pdf"]
   },
   experimental: {
+    // Seconds a visited page is kept in the browser, so going back to it is instant.
+    staleTimes: { dynamic: 60, static: 300 },
     serverActions: {
       bodySizeLimit: "2mb"
     }
@@ -18,6 +20,8 @@ const nextConfig = {
     return [
       { source: "/simulators", destination: "/simulateurs", permanent: false },
       { source: "/simulators/:path*", destination: "/simulateurs/:path*", permanent: false },
+      // data/courts.ts holds placeholder phone numbers and addresses: hidden until checked.
+      { source: "/services/courts/:path*", destination: "/services#courts", permanent: false },
     ];
   },
   async headers() {

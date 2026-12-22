@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Container from "../../../../components/Container";
-import { prisma } from "../../../../lib/prisma";
-import { V2_LABELS, getV2Tree, paragraphs, type UiLang } from "../../../../lib/lawV2";
+import { V2_LABELS, getV2NodeArticles, getV2Tree, paragraphs, type UiLang } from "../../../../lib/lawV2";
 
 // Reading view of one heading of a rebuilt law: its path, every article in
 // full with its official PDF page, and the previous/next heading.
@@ -14,18 +13,16 @@ type Props = {
 
 export default async function V2Section({ code, nodeId, ui, lawTitle, v2 }: Props) {
   const L = V2_LABELS;
-  const tree = await getV2Tree(v2.version.id);
+  const [tree, articles] = await Promise.all([
+    getV2Tree(v2.version.id),
+    getV2NodeArticles(v2.version.id, nodeId),
+  ]);
   const node = tree.find((n) => n.id === nodeId);
   if (!node) notFound();
   const byId = new Map(tree.map((n) => [n.id, n]));
   const path: typeof tree = [];
   for (let n = byId.get(node.parentId ?? ""); n; n = byId.get(n.parentId ?? "")) path.unshift(n);
 
-  const articles = await prisma.article.findMany({
-    where: { versionId: v2.version.id, nodeId },
-    orderBy: { position: "asc" },
-    include: { texts: { where: { language: "ar" } } },
-  });
   const readable = tree.filter((n) => n.articleCount > 0);
   const i = readable.findIndex((n) => n.id === nodeId);
   const prev = i > 0 ? readable[i - 1] : null;

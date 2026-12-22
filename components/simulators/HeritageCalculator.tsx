@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { fmt } from "../../lib/simulatorHelpers";
+import { formatMoney } from "../../lib/units";
 import ShareButtons from "./ShareButtons";
 import ArticleModal from "../laws/ArticleModal";
 import type { ArticleRef } from "../../lib/calculatorArticles";
@@ -76,6 +76,7 @@ function legalBasis(results: HeirResult[], awl: boolean, lang: string) {
 
 export default function HeritageCalculator({ dict, lang, cited }: HeritageCalculatorProps & { cited?: Cited }) {
   const t = (ar: string, fr: string, en: string) => lang === "ar" ? ar : lang === "fr" ? fr : en;
+  const money = (n: number) => formatMoney(n, lang);
   const isRtl = lang === "ar";
 
   const [deceasedGender, setDeceasedGender] = useState<DeceasedGender | null>(null);
@@ -86,6 +87,7 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
   const [calcResult, setCalcResult] = useState<ReturnType<typeof calcInheritance> | null>(null);
   const [modalArticle, setModalArticle] = useState<ArticleRef | null>(null);
   const [showBlocked, setShowBlocked] = useState(false);
+  const [showOthers, setShowOthers] = useState(false);
   const estateNum = parseFloat(estate) || 0;
   const bequestNum = parseFloat(bequest) || 0;
   const debtsNum = parseFloat(debts) || 0;
@@ -99,16 +101,44 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
     setCalcResult(null);
   }
 
-  // Heir fields grouped into logical Islamic inheritance sections
+  // Heir fields. The closest relatives come first; the rest are folded under
+  // "other relatives" so a family is not faced with 30 fields at once.
   type HeirField = { key: keyof Heirs; ar: string; fr: string; en: string; max?: number };
-  const heirGroups: Array<{ sectionAr: string; sectionFr: string; sectionEn: string; rows: HeirField[][] }> = [
+  type HeirGroup = { sectionAr: string; sectionFr: string; sectionEn: string; rows: HeirField[][] };
+  const mainGroups: HeirGroup[] = [
     {
-      sectionAr: "الأصول", sectionFr: "Ascendants", sectionEn: "Ascendants",
+      sectionAr: "الأبناء", sectionFr: "Enfants", sectionEn: "Children",
+      rows: [[
+        { key: "son", ar: "ابن / أبناء", fr: "Fils", en: "Son(s)" },
+        { key: "daughter", ar: "ابنة / بنات", fr: "Fille(s)", en: "Daughter(s)" },
+      ]],
+    },
+    {
+      sectionAr: "الأبوان", sectionFr: "Parents", sectionEn: "Parents",
+      rows: [[
+        { key: "father", ar: "أب المتوفى", fr: "Père", en: "Father", max: 1 },
+        { key: "mother", ar: "أم المتوفى", fr: "Mère", en: "Mother", max: 1 },
+      ]],
+    },
+    {
+      sectionAr: "الإخوة والأخوات الأشقاء", sectionFr: "Frères et sœurs germains", sectionEn: "Full brothers and sisters",
+      rows: [[
+        { key: "fullBrother", ar: "أخ شقيق (من الأبوين)", fr: "Frère germain", en: "Full Brother(s)" },
+        { key: "fullSister", ar: "أخت شقيقة (من الأبوين)", fr: "Sœur germaine", en: "Full Sister(s)" },
+      ]],
+    },
+  ];
+  const otherGroups: HeirGroup[] = [
+    {
+      sectionAr: "الأحفاد", sectionFr: "Petits-enfants", sectionEn: "Grandchildren",
+      rows: [[
+        { key: "sonSon", ar: "ابن الابن", fr: "Fils du fils", en: "Son's son" },
+        { key: "sonDaughter", ar: "بنت الابن", fr: "Fille du fils", en: "Son's daughter" },
+      ]],
+    },
+    {
+      sectionAr: "الأجداد", sectionFr: "Grands-parents", sectionEn: "Grandparents",
       rows: [
-        [
-          { key: "father", ar: "أب المتوفى", fr: "Père", en: "Father", max: 1 },
-          { key: "mother", ar: "أم المتوفى", fr: "Mère", en: "Mother", max: 1 },
-        ],
         [
           { key: "grandfather", ar: "جد المتوفى (أب الأب)", fr: "Grand-père paternel", en: "Paternal Grandfather", max: 1 },
           { key: "patGrandmother", ar: "جدة المتوفى (أم الأب)", fr: "Grand-mère paternelle", en: "Paternal Grandmother", max: 1 },
@@ -119,25 +149,8 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
       ],
     },
     {
-      sectionAr: "الفروع", sectionFr: "Descendants", sectionEn: "Descendants",
+      sectionAr: "الإخوة من الأب أو من الأم", sectionFr: "Demi-frères et demi-sœurs", sectionEn: "Half-brothers and half-sisters",
       rows: [
-        [
-          { key: "son", ar: "ابن / أبناء", fr: "Fils", en: "Son(s)" },
-          { key: "daughter", ar: "ابنة / بنات", fr: "Fille(s)", en: "Daughter(s)" },
-        ],
-        [
-          { key: "sonSon", ar: "ابن الابن", fr: "Fils du fils", en: "Son's son" },
-          { key: "sonDaughter", ar: "بنت الابن", fr: "Fille du fils", en: "Son's daughter" },
-        ],
-      ],
-    },
-    {
-      sectionAr: "الحواشي", sectionFr: "Collatéraux", sectionEn: "Collaterals",
-      rows: [
-        [
-          { key: "fullBrother", ar: "أخ شقيق (من الأبوين)", fr: "Frère germain", en: "Full Brother(s)" },
-          { key: "fullSister", ar: "أخت شقيقة (من الأبوين)", fr: "Sœur germaine", en: "Full Sister(s)" },
-        ],
         [
           { key: "patBrother", ar: "أخ من الأب فقط", fr: "Demi-frère paternel", en: "Half-Brother (pat.)" },
           { key: "patSister", ar: "أخت من الأب فقط", fr: "Demi-sœur paternelle", en: "Half-Sister (pat.)" },
@@ -165,6 +178,39 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
       ],
     },
   ];
+  const otherCount = otherGroups.flatMap((g) => g.rows.flat()).filter((f) => inp[f.key] > 0).length;
+
+  const renderGroup = (group: HeirGroup) => (
+    <div key={group.sectionAr}>
+      <p className="text-xs font-semibold text-green-700 uppercase tracking-wide border-b border-green-100 pb-1 mb-3">
+        {t(group.sectionAr, group.sectionFr, group.sectionEn)}
+      </p>
+      <div className="space-y-3">
+        {group.rows.map((row, ri) => (
+          <div key={ri} className={`grid gap-3 ${row.length === 2 ? "grid-cols-2" : "grid-cols-1 max-w-[calc(50%-6px)]"}`}>
+            {row.map((f) => (
+              <div key={f.key} className="space-y-1">
+                <label htmlFor={`heir-${f.key}`} className="block text-xs font-medium text-slate-500">
+                  {t(f.ar, f.fr, f.en)}
+                </label>
+                <input
+                  id={`heir-${f.key}`}
+                  type="number" inputMode="numeric" min="0" max={f.max ?? 20}
+                  value={inp[f.key] || ""}
+                  onChange={(e) => {
+                    setInp(prev => ({ ...prev, [f.key]: parseInt(e.target.value) || 0 }));
+                    setCalcResult(null);
+                  }}
+                  placeholder="0"
+                  className="input-shell py-2 text-center"
+                />
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 
   const onCalculate = (e: React.FormEvent) => {
     e.preventDefault();
@@ -224,7 +270,7 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
             {/* Estate value */}
             <div className="space-y-1">
               <label className="block text-sm font-semibold text-slate-700 mb-1.5">
-                {t("قيمة التركة الصافية (درهم)", "Valeur nette de la succession (MAD)", "Net Estate Value (MAD)")}
+                {t("قيمة التركة الصافية (درهم)", "Valeur nette de la succession (DH)", "Net Estate Value (DH)")}
               </label>
               <input type="number" min="1"
                 value={estate}
@@ -330,36 +376,22 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
                 {t("جميع الورثة التالية بالنسبة للمتوفى/المتوفاة", "Tous les héritiers suivants par rapport au défunt(e)", "All heirs below relative to the deceased")}
               </p>
               <div className="space-y-5">
-                {heirGroups.map((group) => (
-                  <div key={group.sectionAr}>
-                    <p className="text-xs font-semibold text-green-700 uppercase tracking-wide border-b border-green-100 pb-1 mb-3">
-                      {t(group.sectionAr, group.sectionFr, group.sectionEn)}
-                    </p>
-                    <div className="space-y-3">
-                      {group.rows.map((row, ri) => (
-                        <div key={ri} className={`grid gap-3 ${row.length === 2 ? "grid-cols-2" : "grid-cols-1 max-w-[calc(50%-6px)]"}`}>
-                          {row.map((f) => (
-                            <div key={f.key} className="space-y-1">
-                              <label className="block text-xs font-medium text-slate-500">
-                                {t(f.ar, f.fr, f.en)}
-                              </label>
-                              <input
-                                type="number" min="0" max={f.max ?? 20}
-                                value={inp[f.key] || ""}
-                                onChange={(e) => {
-                                  setInp(prev => ({ ...prev, [f.key]: parseInt(e.target.value) || 0 }));
-                                  setCalcResult(null);
-                                }}
-                                placeholder="0"
-                                className="input-shell py-2 text-center"
-                              />
-                            </div>
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
+                {mainGroups.map(renderGroup)}
+                <div className="rounded-xl border border-slate-200">
+                  <button
+                    type="button"
+                    onClick={() => setShowOthers((v) => !v)}
+                    aria-expanded={showOthers}
+                    className="flex w-full items-center justify-between gap-2 px-4 py-3 text-start text-sm font-semibold text-slate-700"
+                  >
+                    <span>
+                      {t("أقارب آخرون (الأحفاد، الأجداد، الإخوة من الأب أو الأم، الأعمام…)", "Autres proches (petits-enfants, grands-parents, demi-frères et sœurs, oncles…)", "Other relatives (grandchildren, grandparents, half-siblings, uncles…)")}
+                      {otherCount > 0 && <span className="ms-2 rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-700" dir="ltr">{otherCount}</span>}
+                    </span>
+                    <span aria-hidden className={`transition-transform ${showOthers ? "rotate-180" : ""}`}>▾</span>
+                  </button>
+                  {showOthers && <div className="space-y-5 border-t border-slate-100 p-4">{otherGroups.map(renderGroup)}</div>}
+                </div>
               </div>
             </div>
 
@@ -391,7 +423,7 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
                   {t("التوزيع التقديري", "Répartition estimée", "Estimated distribution")}
                 </p>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  {t(`إجمالي التركة: ${fmt(netEstate)} MAD`, `Succession nette : ${fmt(netEstate)} MAD`, `Net estate: ${fmt(netEstate)} MAD`)}
+                  {t(`إجمالي التركة: ${money(netEstate)}`, `Succession nette : ${money(netEstate)}`, `Net estate: ${money(netEstate)}`)}
                 </p>
               </div>
 
@@ -425,23 +457,23 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
                 <div className="rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm space-y-1">
                   <div className="flex justify-between text-slate-600">
                     <span>{t("إجمالي التركة المُدخلة", "Succession brute", "Gross estate")}</span>
-                    <span className="font-medium">{fmt(estateNum)} MAD</span>
+                    <span className="font-medium">{money(estateNum)}</span>
                   </div>
                   {debtsNum > 0 && (
                     <div className="flex justify-between text-red-600">
                       <span>(-) {t("الديون", "Dettes", "Debts")}</span>
-                      <span className="font-medium">{fmt(debtsNum)} MAD</span>
+                      <span className="font-medium">{money(debtsNum)}</span>
                     </div>
                   )}
                   {bequestNum > 0 && (
                     <div className="flex justify-between text-amber-700">
                       <span>(-) {t("الوصية", "Legs", "Bequest")}</span>
-                      <span className="font-medium">{fmt(bequestNum)} MAD</span>
+                      <span className="font-medium">{money(bequestNum)}</span>
                     </div>
                   )}
                   <div className="flex justify-between text-green-800 font-semibold border-t border-slate-200 pt-1 mt-1">
                     <span>= {t("صافي التركة للتوزيع", "Net à distribuer", "Net estate for distribution")}</span>
-                    <span>{fmt(netEstate)} MAD</span>
+                    <span>{money(netEstate)}</span>
                   </div>
                 </div>
               )}
@@ -467,11 +499,11 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
                       {r.totalAmount > 0 ? (
                         <>
                           <p className="text-sm font-bold text-slate-800">
-                            {fracStr(r.shareFrac)} = <span className="text-green-700">{fmt(r.totalAmount)} MAD</span>
+                            {fracStr(r.shareFrac)} = <span className="text-green-700">{money(r.totalAmount)}</span>
                           </p>
                           {r.count > 1 && (
                             <p className="text-xs text-slate-400 mt-0.5">
-                              {t("للفرد", "/ pers.", "/ person")}: {fmt(r.perPersonAmount)} MAD
+                              {t("للفرد", "/ pers.", "/ person")}: {money(r.perPersonAmount)}
                             </p>
                           )}
                         </>
@@ -488,7 +520,7 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
                     {t("المجموع", "Total", "Total")} {isBalanced ? "✓" : "≈"}
                   </span>
                   <span className={`text-xs font-semibold ${isBalanced ? "text-green-700" : "text-amber-700"}`}>
-                    {fmt(totalActive)} MAD
+                    {money(totalActive)}
                   </span>
                 </div>
               </div>
@@ -529,7 +561,7 @@ export default function HeritageCalculator({ dict, lang, cited }: HeritageCalcul
                             )}
                           </div>
                           <div className={`text-right shrink-0 ${isRtl ? "text-left" : ""}`}>
-                            <span className="text-xs text-slate-300">0 MAD</span>
+                            <span className="text-xs text-slate-300">{money(0)}</span>
                           </div>
                         </div>
                       ))}
