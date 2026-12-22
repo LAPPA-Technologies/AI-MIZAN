@@ -274,7 +274,7 @@ const HomePage = async () => {
           <p className="mx-auto mt-4 max-w-2xl text-base sm:text-lg leading-relaxed text-emerald-50/80">{L.subtitle[lang]}</p>
 
           <form action="/laws/search" role="search"
-            className="mx-auto mt-7 flex max-w-2xl items-center gap-2 rounded-2xl bg-white p-1.5 text-start shadow-[0_20px_50px_-10px_rgba(0,0,0,.5)] ring-1 ring-white/10 focus-within:ring-4 focus-within:ring-[#e2b65e]/50">
+            className="relative mx-auto mt-7 flex max-w-2xl items-center gap-2 rounded-2xl bg-white p-1.5 text-start shadow-[0_20px_50px_-10px_rgba(0,0,0,.5)] ring-1 ring-white/10 focus-within:ring-4 focus-within:ring-[#e2b65e]/50">
             <span className="ps-3 text-slate-400">{I.search}</span>
             <input name="q" required placeholder={L.searchPlaceholder[lang]} aria-label={L.search[lang]} autoComplete="off"
               className="min-w-0 flex-1 bg-transparent py-3 text-base text-slate-900 placeholder-slate-400 outline-none" />

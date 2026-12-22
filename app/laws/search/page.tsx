@@ -63,7 +63,7 @@ const SearchPage = async ({ searchParams }: Props) => {
       <Container>
         <div className="section mx-auto max-w-3xl space-y-6">
           <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{L.title[lang]}</h1>
-          <form className="flex gap-2">
+          <form className="relative flex gap-2 rounded-xl">
             <input name="q" defaultValue={query} required placeholder={SEARCH_PLACEHOLDER[lang]} aria-label={SEARCH_PLACEHOLDER[lang]} className="input-shell min-w-0 flex-1" />
             <MicButton lang={lang} className="self-center" />
             <SubmitProgress mode="navigate" className="btn-primary shrink-0">{dict.searchButton}</SubmitProgress>
