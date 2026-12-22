@@ -17,6 +17,34 @@ const LABEL: Record<Lang, { start: string; cancel: string; done: string; listeni
   en: { start: "Speak instead of typing", cancel: "Cancel", done: "Search now", listening: "Go ahead, I'm listening…" },
 };
 
+// What went wrong, in words, instead of the bar just closing.
+type Problem = "denied" | "noSpeech" | "network" | "unsupported";
+const PROBLEM: Record<Lang, Record<Problem, string>> = {
+  ar: {
+    denied: "لم يُسمح بالميكروفون. اسمح له في إعدادات المتصفح، أو افتح الموقع في Chrome.",
+    noSpeech: "لم نسمع شيئا. اضغط على الميكروفون وتحدث مرة أخرى.",
+    network: "التعرف على الصوت يحتاج إلى الإنترنت. تحقق من الاتصال.",
+    unsupported: "هذا المتصفح لا يدعم البحث بالصوت. جرب Chrome أو اكتب بحثك.",
+  },
+  fr: {
+    denied: "Micro non autorisé. Autorisez-le dans les réglages du navigateur, ou ouvrez le site dans Chrome.",
+    noSpeech: "Nous n'avons rien entendu. Appuyez sur le micro et parlez à nouveau.",
+    network: "La reconnaissance vocale a besoin d'Internet. Vérifiez la connexion.",
+    unsupported: "Ce navigateur ne permet pas la recherche vocale. Essayez Chrome ou écrivez votre recherche.",
+  },
+  en: {
+    denied: "The microphone isn't allowed. Allow it in the browser settings, or open the site in Chrome.",
+    noSpeech: "We didn't hear anything. Tap the microphone and speak again.",
+    network: "Voice recognition needs the internet. Check your connection.",
+    unsupported: "This browser can't do voice search. Try Chrome, or type your search.",
+  },
+};
+const problemFor = (code: string): Problem =>
+  code === "not-allowed" || code === "service-not-allowed" || code === "audio-capture" ? "denied"
+  : code === "no-speech" || code === "aborted" ? "noSpeech"
+  : code === "network" ? "network"
+  : "unsupported";
+
 const BARS = 28;
 
 type Recognition = {
@@ -28,7 +56,7 @@ type Recognition = {
   stop: () => void;
   onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null;
   onend: (() => void) | null;
-  onerror: (() => void) | null;
+  onerror: ((e: { error?: string }) => void) | null;
   onsoundstart?: (() => void) | null;
   onspeechstart?: (() => void) | null;
 };
@@ -66,6 +94,13 @@ export default function MicButton({ lang, className = "" }: { lang: Lang; classN
   const [supported, setSupported] = useState(false);
   const [listening, setListening] = useState(false);
   const [text, setText] = useState("");
+  const [problem, setProblem] = useState<Problem | null>(null);
+
+  useEffect(() => {
+    if (!problem) return;
+    const t = setTimeout(() => setProblem(null), 6000);
+    return () => clearTimeout(t);
+  }, [problem]);
 
   useEffect(() => setSupported(Boolean(getCtor())), []);
   useEffect(() => () => rec.current?.stop(), []);
@@ -99,18 +134,20 @@ export default function MicButton({ lang, className = "" }: { lang: Lang; classN
     submitOnEnd.current = true;
     level.current = 0.4;
     setText("");
+    setProblem(null);
     setListening(true);
     const local = await onDevice(Ctor, SPEECH_LANG[lang]);
 
     // If on-device recognition fails before hearing anything, try once more the usual way.
-    const run = (processLocally: boolean) => {
+    // If Moroccan Arabic is not offered, try general Arabic.
+    const run = (processLocally: boolean, speechLang = SPEECH_LANG[lang]) => {
       const r = new Ctor();
-      r.lang = SPEECH_LANG[lang];
+      r.lang = speechLang;
       if (processLocally) r.processLocally = true;
       r.interimResults = true;
       r.maxAlternatives = 1;
       let heard = false;
-      let failed = false;
+      let failed = "";
       r.onsoundstart = () => { level.current = Math.max(level.current, 0.5); };
       r.onspeechstart = () => { level.current = Math.max(level.current, 0.7); };
       r.onresult = (e) => {
@@ -120,18 +157,21 @@ export default function MicButton({ lang, className = "" }: { lang: Lang; classN
         input.value = words;
         setText(words);
       };
-      r.onerror = () => { failed = true; };
+      r.onerror = (e) => { failed = e?.error || "unknown"; };
       r.onend = () => {
-        if (failed && processLocally && !heard) return run(false);
+        if (failed && processLocally && !heard) return run(false, speechLang);
+        if (failed === "language-not-supported" && speechLang === "ar-MA") return run(false, "ar");
         setListening(false);
+        if (failed && !heard && submitOnEnd.current) setProblem(problemFor(failed));
         if (submitOnEnd.current && input.value.trim()) form.requestSubmit();
       };
       rec.current = r;
       try {
         r.start();
       } catch {
-        if (processLocally) return run(false);
+        if (processLocally) return run(false, speechLang);
         setListening(false);
+        setProblem("unsupported");
       }
     };
     run(local);
@@ -150,6 +190,11 @@ export default function MicButton({ lang, className = "" }: { lang: Lang; classN
 
   return (
     <>
+      {problem && !listening && (
+        <p role="alert" className="absolute inset-x-0 top-full z-10 mt-2 rounded-xl bg-white px-4 py-3 text-start text-sm leading-relaxed text-rose-800 shadow-lg ring-1 ring-rose-200">
+          {PROBLEM[lang][problem]}
+        </p>
+      )}
       {listening && (
         <div role="status" aria-live="polite"
           className="absolute inset-0 z-10 flex items-center gap-2 rounded-[inherit] bg-white px-2 text-start">
