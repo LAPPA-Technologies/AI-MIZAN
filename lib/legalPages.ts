@@ -31,9 +31,9 @@ export const PRIVACY: LegalPageText = {
     {
       title: ["الخدمات الخارجية والاستضافة", "Services externes et hébergement", "Outside services and hosting"],
       body: [
-        "يستضاف الموقع لدى Vercel، وقاعدة البيانات لدى Neon في فرانكفورت بألمانيا، أي خارج المغرب. يحمل متصفحك الخطوط من Google Fonts وصور الأعلام من flagcdn.com، فتتوصل هاتان الخدمتان بعنوان IP الخاص بك.",
-        "Le site est hébergé par Vercel et sa base de données par Neon à Francfort, en Allemagne, donc hors du Maroc. Votre navigateur charge les polices depuis Google Fonts et les drapeaux depuis flagcdn.com : ces services reçoivent votre adresse IP.",
-        "The site is hosted by Vercel and its database by Neon in Frankfurt, Germany, so outside Morocco. Your browser loads fonts from Google Fonts and flags from flagcdn.com, and those services receive your IP address.",
+        "يستضاف الموقع لدى Vercel، وقاعدة البيانات لدى Neon في فرانكفورت بألمانيا، أي خارج المغرب. الخطوط والصور تأتي من الموقع نفسه، فلا تتوصل أي خدمة خارجية أخرى بعنوان IP الخاص بك.",
+        "Le site est hébergé par Vercel et sa base de données par Neon à Francfort, en Allemagne, donc hors du Maroc. Les polices et les images viennent du site lui-même : aucun autre service externe ne reçoit votre adresse IP.",
+        "The site is hosted by Vercel and its database by Neon in Frankfurt, Germany, so outside Morocco. Fonts and images come from the site itself, so no other outside service receives your IP address.",
       ],
     },
     {

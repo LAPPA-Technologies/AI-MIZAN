@@ -16,6 +16,8 @@ type Props = {
   searchParams: Promise<{ q?: string; article?: string; chapter?: string; book?: string; title?: string; lang?: string }>;
 };
 
+const MORE_FILTERS = { ar: "تصفية حسب الباب أو اللغة", fr: "Filtrer par chapitre ou langue", en: "Filter by chapter or language" };
+
 const ArticlesPage = async ({ params, searchParams }: Props) => {
   const locale = await getLocale();
   const dict = getDictionary(locale);
@@ -106,6 +108,11 @@ const ArticlesPage = async ({ params, searchParams }: Props) => {
               <label htmlFor="article" className="block text-xs font-medium text-slate-500 mb-1">{dict.searchArticleNumber}</label>
               <input id="article" name="article" defaultValue={articleNumber} placeholder={dict.searchArticleNumber} className="input-shell" />
             </div>
+            <button className="btn-primary w-full sm:w-auto shrink-0">{dict.searchButton}</button>
+          </div>
+          <details className="mt-3" open={Boolean(chapter)}>
+            <summary className="cursor-pointer text-sm font-medium text-slate-600">{MORE_FILTERS[uiLang(locale)]}</summary>
+            <div className="mt-3 flex flex-col sm:flex-row sm:items-end gap-3">
             <div className="flex-1 min-w-0">
               <label htmlFor="chapter" className="block text-xs font-medium text-slate-500 mb-1">{dict.allChapters}</label>
               <select id="chapter" name="chapter" defaultValue={chapter || ""} className="input-shell">
@@ -123,8 +130,8 @@ const ArticlesPage = async ({ params, searchParams }: Props) => {
                 <option value="fr">{dict.languageFrench}</option>
               </select>
             </div>
-            <button className="btn-primary w-full sm:w-auto shrink-0">{dict.searchButton}</button>
-          </div>
+            </div>
+          </details>
         </form>
 
         {/* Results */}
