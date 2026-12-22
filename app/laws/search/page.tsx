@@ -27,7 +27,7 @@ const L = {
   },
 } satisfies Record<string, T>;
 
-type Props = { searchParams: Promise<{ q?: string | string[] }> };
+type Props = { searchParams: Promise<{ q?: string | string[]; alt?: string | string[] }> };
 
 export async function generateMetadata() {
   const dict = getDictionary(await getLocale());
@@ -38,9 +38,11 @@ const SearchPage = async ({ searchParams }: Props) => {
   const locale = await getLocale();
   const dict = getDictionary(locale);
   const lang = locale as Lang;
-  const { q } = await searchParams;
+  const { q, alt } = await searchParams;
   const query = (Array.isArray(q) ? q[0] : q ?? "").trim().slice(0, 100);
-  const hits = searchSite(query, lang);
+  // Voice search also sends the recogniser's other guesses; they only help matching.
+  const guesses = (Array.isArray(alt) ? alt[0] : alt ?? "").trim().slice(0, 300);
+  const hits = searchSite(guesses ? `${query} ${guesses}` : query, lang);
   const [top, ...rest] = hits;
 
   const row = (hit: SearchHit) => {

@@ -152,7 +152,8 @@ export default function MicButton({ lang, className = "" }: { lang: Lang; classN
       r.lang = speechLang;
       if (processLocally) r.processLocally = true;
       r.interimResults = true;
-      r.maxAlternatives = 1;
+      // Other guesses of the same words help the search when Darija is misheard.
+      r.maxAlternatives = 3;
       let heard = false;
       let failed = "";
       r.onsoundstart = () => { level.current = Math.max(level.current, 0.5); };
@@ -174,6 +175,19 @@ export default function MicButton({ lang, className = "" }: { lang: Lang; classN
         const words = Array.from(e.results).map((x) => x[0].transcript).join(" ").trim();
         input.value = words;
         setText(words);
+        const others = Array.from(e.results).flatMap((x) => Array.from(x).slice(1).map((a) => a.transcript)).join(" ").trim();
+        let alt = form.elements.namedItem("alt") as HTMLInputElement | null;
+        if (!alt) {
+          alt = document.createElement("input");
+          alt.type = "hidden";
+          alt.name = "alt";
+          form.appendChild(alt);
+        }
+        alt.value = others.slice(0, 300);
+        alt.disabled = !others;
+        // Typing afterwards replaces what was said, so the guesses no longer apply.
+        const altInput = alt;
+        input.addEventListener("input", () => { altInput.disabled = true; }, { once: true });
       };
       r.onerror = (e) => { failed = e?.error || "unknown"; };
       r.onend = () => {
