@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 // Speak instead of typing: uses the browser's own speech recognition (free, no key).
 // The recognised words go into the form's "q" field and the search runs. The button
 // stays hidden on browsers that cannot do it, such as Firefox.
+// Where the browser can recognise speech on the device itself (Chrome on computers
+// for now), the voice stays on the device; elsewhere the browser's usual service is used.
 
 type Lang = "ar" | "fr" | "en";
 
@@ -17,6 +19,7 @@ const LABEL: Record<Lang, { start: string; stop: string }> = {
 
 type Recognition = {
   lang: string;
+  processLocally?: boolean;
   interimResults: boolean;
   maxAlternatives: number;
   start: () => void;
@@ -25,7 +28,25 @@ type Recognition = {
   onend: (() => void) | null;
   onerror: (() => void) | null;
 };
-type RecognitionCtor = new () => Recognition;
+type LocalOptions = { langs: string[]; processLocally: true };
+type RecognitionCtor = (new () => Recognition) & {
+  available?: (o: LocalOptions) => Promise<"unavailable" | "downloadable" | "downloading" | "available">;
+  install?: (o: LocalOptions) => Promise<boolean>;
+};
+
+/** True when this language can be recognised on the device. Starts the language
+ *  download, for next time, when the browser offers one. */
+async function onDevice(Ctor: RecognitionCtor, lang: string): Promise<boolean> {
+  if (!Ctor.available) return false;
+  const opts: LocalOptions = { langs: [lang], processLocally: true };
+  try {
+    const state = await Ctor.available(opts);
+    if (state === "downloadable") Ctor.install?.(opts).catch(() => {});
+    return state === "available";
+  } catch {
+    return false;
+  }
+}
 
 const getCtor = (): RecognitionCtor | undefined => {
   const w = window as unknown as { SpeechRecognition?: RecognitionCtor; webkitSpeechRecognition?: RecognitionCtor };
@@ -43,30 +64,45 @@ export default function MicButton({ lang, className = "" }: { lang: Lang; classN
 
   if (!supported) return null;
 
-  const toggle = () => {
+  const toggle = async () => {
     if (listening) return rec.current?.stop();
     const Ctor = getCtor();
     const form = ref.current?.form;
     const input = form?.elements.namedItem("q") as HTMLInputElement | null;
     if (!Ctor || !form || !input) return;
-    const r = new Ctor();
-    r.lang = SPEECH_LANG[lang];
-    r.interimResults = true;
-    r.maxAlternatives = 1;
-    let final = false;
-    r.onresult = (e) => {
-      const text = Array.from(e.results).map((x) => x[0].transcript).join(" ").trim();
-      input.value = text;
-      final = Array.from(e.results).every((x) => x.isFinal);
-    };
-    r.onend = () => {
-      setListening(false);
-      if (final && input.value.trim()) form.requestSubmit();
-    };
-    r.onerror = () => setListening(false);
-    rec.current = r;
     setListening(true);
-    r.start();
+    const local = await onDevice(Ctor, SPEECH_LANG[lang]);
+
+    // If on-device recognition fails before hearing anything, try once more the usual way.
+    const run = (processLocally: boolean) => {
+      const r = new Ctor();
+      r.lang = SPEECH_LANG[lang];
+      if (processLocally) r.processLocally = true;
+      r.interimResults = true;
+      r.maxAlternatives = 1;
+      let heard = false;
+      let final = false;
+      let failed = false;
+      r.onresult = (e) => {
+        heard = true;
+        input.value = Array.from(e.results).map((x) => x[0].transcript).join(" ").trim();
+        final = Array.from(e.results).every((x) => x.isFinal);
+      };
+      r.onerror = () => { failed = true; };
+      r.onend = () => {
+        if (failed && processLocally && !heard) return run(false);
+        setListening(false);
+        if (final && input.value.trim()) form.requestSubmit();
+      };
+      rec.current = r;
+      try {
+        r.start();
+      } catch {
+        if (processLocally) return run(false);
+        setListening(false);
+      }
+    };
+    run(local);
   };
 
   return (
