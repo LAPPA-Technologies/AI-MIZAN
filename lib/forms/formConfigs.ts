@@ -207,7 +207,7 @@ export const documentFormConfigs: DocumentFormConfig[] = [
     icon: "💔",
     title: { ar: "طلب تطليق", fr: "Demande de Divorce", en: "Divorce Petition" },
     description: { ar: "طلب التطليق القضائي وفق مدونة الأسرة المغربية", fr: "Requête de divorce judiciaire selon le Code de la famille", en: "Judicial divorce petition per Moroccan Family Code" },
-    legalBasis: "Moudawana Art. 78-93",
+    legalBasis: "Moudawana Art. 94-114",
     steps: [
       {
         id: "petitioner",
