@@ -41,8 +41,9 @@ const nextConfig = {
           },
           {
             key: "Permissions-Policy",
-            // The site's own voice search needs the microphone; no embedded page gets it.
-            value: "camera=(), microphone=(self), geolocation=(), browsing-topics=()"
+            // Voice search is kept for the phone app; switch to microphone=(self) if it
+            // returns to the website, together with the privacy page's voice section.
+            value: "camera=(), microphone=(), geolocation=(), browsing-topics=()"
           },
           {
             key: "Content-Security-Policy",

@@ -13,13 +13,23 @@ export type Area = {
   guides: AreaLink[];
 };
 
-export const COMMON_SITUATIONS: AreaLink[] = [
-  { href: "/simulateurs/licenciement", label: { ar: "فُصلت من العمل", fr: "J'ai été licencié", en: "I was dismissed" } },
-  { href: "/guides/procedure-divorce-maroc", label: { ar: "مسطرة الطلاق", fr: "Procédure de divorce", en: "Divorce procedure" } },
-  { href: "/simulateurs/heritage", label: { ar: "قسمة الإرث", fr: "Partage de succession", en: "Sharing an inheritance" } },
-  { href: "/simulateurs/loyer", label: { ar: "زيادة الكراء", fr: "Hausse du loyer", en: "Rent increase" } },
-  { href: "/guides/demission-maroc", label: { ar: "الاستقالة", fr: "Démission", en: "Resigning" } },
-  { href: "/conduite", label: { ar: "مخالفة سير", fr: "Amende routière", en: "Traffic fine" } },
+// The home page's first question, "What happened to you?", answered in the
+// visitor's own words. Each sentence opens the page that deals with it.
+export const SITUATIONS: (AreaLink & { area: Area["key"] })[] = [
+  { area: "work", href: "/simulateurs/licenciement", label: { ar: "طردني صاحب العمل", fr: "Mon employeur m'a licencié", en: "My employer fired me" } },
+  { area: "work", href: "/guides/demission-maroc", label: { ar: "أريد أن أستقيل من عملي", fr: "Je veux démissionner", en: "I want to resign" } },
+  { area: "money", href: "/simulateurs/salaire", label: { ar: "أريد أن أعرف أجري الصافي", fr: "Je veux connaître mon salaire net", en: "I want to know my net pay" } },
+  { area: "work", href: "/simulateurs/conges", label: { ar: "كم يوما من العطلة أستحق؟", fr: "Combien de jours de congé ai-je ?", en: "How many days of leave am I owed?" } },
+  { area: "family", href: "/guides/procedure-divorce-maroc", label: { ar: "أريد الطلاق", fr: "Je veux divorcer", en: "I want a divorce" } },
+  { area: "family", href: "/guides/garde-enfants-pension-maroc", label: { ar: "حضانة أطفالي ونفقتهم", fr: "La garde et la pension de mes enfants", en: "Custody and support for my children" } },
+  { area: "inheritance", href: "/simulateurs/heritage", label: { ar: "توفي قريب لي ونريد قسمة التركة", fr: "Un proche est décédé, nous voulons partager", en: "A relative died and we need to share the estate" } },
+  { area: "housing", href: "/simulateurs/loyer", label: { ar: "المالك يريد الزيادة في الكراء", fr: "Mon propriétaire veut augmenter le loyer", en: "My landlord wants to raise the rent" } },
+  { area: "housing", href: "/guides/caution-locative-maroc", label: { ar: "المالك لا يريد إرجاع الضمان", fr: "Mon propriétaire ne rend pas la caution", en: "My landlord won't return the deposit" } },
+  { area: "housing", href: "/simulateurs/notaire", label: { ar: "سأشتري عقارا: كم ستكلف المصاريف؟", fr: "J'achète un bien : combien de frais ?", en: "I'm buying property: what will it cost?" } },
+  { area: "money", href: "/simulateurs/auto-entrepreneur", label: { ar: "أعمل لحسابي الخاص", fr: "Je travaille à mon compte", en: "I work for myself" } },
+  { area: "courts", href: "/guides/suivi-plainte-proces-verbal-maroc", label: { ar: "قدمت شكاية وأريد تتبعها", fr: "J'ai porté plainte et je veux la suivre", en: "I filed a complaint and want to follow it" } },
+  { area: "courts", href: "/simulateurs/delais", label: { ar: "هل ما زال لدي الوقت للطعن؟", fr: "Suis-je encore dans les délais ?", en: "Am I still within the deadline?" } },
+  { area: "courts", href: "/conduite", label: { ar: "توصلت بمخالفة سير", fr: "J'ai reçu une amende routière", en: "I got a traffic fine" } },
 ];
 
 export const AREAS: Area[] = [

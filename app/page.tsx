@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import Footer from "../components/Footer";
 import SubmitProgress from "../components/ui/SubmitProgress";
-import MicButton from "../components/ui/MicButton";
 import { prisma } from "../lib/prisma";
 import { cachedRead } from "../lib/cachedRead";
 import { getDictionary, getLocale } from "../lib/i18n";
@@ -10,7 +9,7 @@ import { getLawMetadata } from "../lib/lawMetadata";
 import { outdatedCodes } from "../lib/lawCatalogue";
 import { abusiveDamages, noticeIndemnity, severance } from "../lib/calculators/rules";
 import { distribute, fracStr, HEIR_LABELS } from "../lib/inheritance";
-import { AREAS, AREA_STYLE, COMMON_SITUATIONS, type Area } from "../lib/lifeAreas";
+import { AREAS, AREA_STYLE, SITUATIONS, type Area } from "../lib/lifeAreas";
 import { jsonLd, pageMetadata, SITE_URL } from "../lib/seo";
 
 export const generateMetadata = () => pageMetadata("/");
@@ -25,22 +24,20 @@ type T = Record<Lang, string>;
 
 const L = {
   eyebrow: { ar: "مرجع قانوني مجاني للمواطن", fr: "Repère juridique gratuit pour les citoyens", en: "Free legal reference for citizens" },
-  title: { ar: "صف وضعيتك، نُريك حقوقك", fr: "Décrivez votre situation, voyez vos droits", en: "Describe your situation, see your rights" },
+  title: { ar: "ماذا وقع لك؟", fr: "Que vous arrive-t-il ?", en: "What happened to you?" },
   subtitle: {
-    ar: "حاسبات وأدلة ونماذج وثائق في القانون المغربي، مع المادة التي يستند إليها كل جواب.",
-    fr: "Calculateurs, guides et modèles de documents en droit marocain, avec l'article derrière chaque réponse.",
-    en: "Calculators, guides and document templates for Moroccan law, with the article behind each answer.",
+    ar: "اختر الجملة الأقرب إلى وضعيتك، وسنريك حقوقك والمادة القانونية التي تستند إليها.",
+    fr: "Choisissez la phrase la plus proche de votre situation : nous vous montrons vos droits et l'article de loi derrière.",
+    en: "Pick the sentence closest to your situation: we show you your rights and the article of law behind them.",
   },
+  notHere: { ar: "وضعيتي ليست هنا: تصفح كل المجالات", fr: "Ma situation n'est pas là : voir tous les domaines", en: "My situation isn't here: see every area" },
+  orType: { ar: "أو اكتب وضعيتك بكلماتك", fr: "Ou décrivez-la avec vos mots", en: "Or describe it in your own words" },
   searchPlaceholder: { ar: "مثال: طُردت من العمل، زيادة الكراء، الإرث…", fr: "Ex. : licencié, hausse du loyer, succession…", en: "E.g. fired from work, rent increase, inheritance…" },
   search: { ar: "بحث", fr: "Rechercher", en: "Search" },
-  common: { ar: "الأكثر طلبا", fr: "Les plus demandés", en: "Most asked" },
   trustFree: { ar: "مجاني ودون تسجيل", fr: "Gratuit, sans inscription", en: "Free, no sign-up" },
   trustSource: { ar: "كل جواب مع مادته القانونية", fr: "Chaque réponse cite son article", en: "Every answer cites its article" },
   trustEstimate: { ar: "نتائج تقديرية بحساب مفصل", fr: "Estimations détaillées pas à pas", en: "Step-by-step estimates" },
-  step1: { ar: "صف وضعيتك", fr: "Décrivez votre situation", en: "Describe your situation" },
-  step2: { ar: "افهم حقوقك واحسبها", fr: "Comprenez et calculez", en: "Understand and calculate" },
-  step3: { ar: "حضّر وثيقتك", fr: "Préparez votre document", en: "Prepare your document" },
-  areasTitle: { ar: "ما هي وضعيتك؟", fr: "Quelle est votre situation ?", en: "What is your situation?" },
+  areasTitle: { ar: "كل المجالات", fr: "Tous les domaines", en: "Every area" },
   areasSub: { ar: "لا حاجة لمعرفة اسم القانون: اختر المجال، ستجد فيه الحاسبات والأدلة المناسبة.", fr: "Inutile de connaître la loi : choisissez un domaine, vous y trouverez calculateurs et guides.", en: "No need to know the law: pick an area to find its calculators and guides." },
   calculate: { ar: "احسب", fr: "Calculer", en: "Calculate" },
   understand: { ar: "افهم", fr: "Comprendre", en: "Understand" },
@@ -270,36 +267,42 @@ const HomePage = async () => {
           <span className="inline-flex items-center gap-2 rounded-full border border-[#e2b65e]/40 bg-[#e2b65e]/10 px-3.5 py-1 text-[13px] font-semibold text-[#f3d79c]">
             <span className="[&_svg]:h-4 [&_svg]:w-4">{I.scale}</span>{L.eyebrow[lang]}
           </span>
-          <h1 className="mt-5 text-[32px] leading-[1.2] sm:text-[54px] sm:leading-[1.1] font-extrabold tracking-tight">{L.title[lang]}</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base sm:text-lg leading-relaxed text-emerald-50/80">{L.subtitle[lang]}</p>
+          <h1 className="mt-5 text-[34px] leading-[1.2] sm:text-[54px] sm:leading-[1.1] font-extrabold tracking-tight">{L.title[lang]}</h1>
+          <p className="mx-auto mt-3 max-w-2xl text-base sm:text-lg leading-relaxed text-emerald-50/80">{L.subtitle[lang]}</p>
 
-          <form action="/laws/search" role="search"
-            className="relative mx-auto mt-7 flex max-w-2xl items-center gap-2 rounded-2xl bg-white p-1.5 text-start shadow-[0_20px_50px_-10px_rgba(0,0,0,.5)] ring-1 ring-white/10 focus-within:ring-4 focus-within:ring-[#e2b65e]/50">
-            <span className="ps-3 text-slate-400">{I.search}</span>
-            <input name="q" required placeholder={L.searchPlaceholder[lang]} aria-label={L.search[lang]} autoComplete="off"
-              className="min-w-0 flex-1 bg-transparent py-3 text-base text-slate-900 placeholder-slate-400 outline-none" />
-            <MicButton lang={lang} />
-            <SubmitProgress mode="navigate" className="shrink-0 rounded-xl bg-[#d9a94e] px-5 sm:px-7 py-3 text-sm sm:text-base font-bold text-[#0b2a1f] hover:bg-[#e8bd66]">{L.search[lang]}</SubmitProgress>
-          </form>
-
-          <nav aria-label={L.common[lang]}
-            className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0">
-            {COMMON_SITUATIONS.map((c) => (
-              <Link key={c.href} href={c.href}
-                className="shrink-0 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white hover:border-[#e2b65e]/60 hover:bg-white/15 transition-colors">
-                {c.label[lang]}
-              </Link>
-            ))}
+          {/* The visitor's own sentences: a short list to tap, not a grid of cards. */}
+          <nav aria-label={L.title[lang]} className="mx-auto mt-7 max-w-3xl overflow-hidden rounded-2xl bg-white text-start shadow-[0_20px_50px_-10px_rgba(0,0,0,.5)]">
+            <ul className="grid sm:grid-cols-2 sm:divide-x sm:divide-x-reverse divide-slate-100">
+              {[SITUATIONS.slice(0, Math.ceil(SITUATIONS.length / 2)), SITUATIONS.slice(Math.ceil(SITUATIONS.length / 2))].map((col, c) => (
+                <li key={c}>
+                  <ul className="divide-y divide-slate-100">
+                    {col.map((s) => (
+                      <li key={s.href + s.label.en}>
+                        <Link href={s.href} className="group flex items-center gap-3 px-4 py-3 text-[15px] sm:text-base text-slate-800 hover:bg-emerald-50/70">
+                          <span className={`h-2 w-2 shrink-0 rounded-full ${AREA_STYLE[s.area].bar}`} aria-hidden />
+                          <span className="min-w-0 flex-1 font-medium group-hover:text-emerald-900">{s.label[lang]}</span>
+                          <span className="shrink-0 text-slate-300 group-hover:text-emerald-700 rtl:rotate-180 [&_svg]:h-4 [&_svg]:w-4">{I.arrow}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+            <a href="#areas" className="flex items-center justify-center gap-2 border-t border-slate-100 bg-slate-50 px-4 py-3 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">
+              {L.notHere[lang]}<span className="rotate-90 [&_svg]:h-4 [&_svg]:w-4">{I.arrow}</span>
+            </a>
           </nav>
 
-          <ol className="mx-auto mt-9 grid max-w-3xl grid-cols-3 gap-2 sm:gap-4">
-            {[L.step1, L.step2, L.step3].map((s, n) => (
-              <li key={s.en} className="flex flex-col items-center gap-2 rounded-2xl border border-white/10 bg-white/[.05] px-2 py-3 sm:flex-row sm:px-4 sm:text-start">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#d9a94e] text-sm font-extrabold text-[#0b2a1f]">{n + 1}</span>
-                <span className="text-[13px] sm:text-sm font-semibold leading-snug text-emerald-50">{s[lang]}</span>
-              </li>
-            ))}
-          </ol>
+          <form action="/laws/search" role="search" className="mx-auto mt-5 max-w-3xl text-start">
+            <label htmlFor="home-q" className="mb-2 block text-center text-sm text-emerald-50/75">{L.orType[lang]}</label>
+            <div className="flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 p-1 focus-within:border-[#e2b65e]/70 focus-within:bg-white/15">
+              <span className="ps-2.5 text-emerald-50/60">{I.search}</span>
+              <input id="home-q" name="q" required placeholder={L.searchPlaceholder[lang]} autoComplete="off"
+                className="min-w-0 flex-1 bg-transparent py-2.5 text-[15px] text-white placeholder-emerald-50/50 outline-none" />
+              <SubmitProgress mode="navigate" className="shrink-0 rounded-lg bg-[#d9a94e] px-4 py-2 text-sm font-bold text-[#0b2a1f] hover:bg-[#e8bd66]">{L.search[lang]}</SubmitProgress>
+            </div>
+          </form>
 
           <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[13px] sm:text-sm text-emerald-50/75">
             {[L.trustFree, L.trustSource, L.trustEstimate].map((t) => (
@@ -314,7 +317,7 @@ const HomePage = async () => {
       <div className="bg-gradient-to-b from-[#f4f7f5] to-white">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-16 space-y-16 sm:space-y-20">
           {/* ── Life areas with their calculators and guides ── */}
-          <section className="space-y-7">
+          <section id="areas" className="scroll-mt-20 space-y-7">
             <SectionHead title={L.areasTitle[lang]} sub={L.areasSub[lang]} />
             <div className="gap-5 sm:columns-2 lg:columns-3 [&>*]:mb-5 [&>*]:break-inside-avoid">
               {AREAS.map((a) => {

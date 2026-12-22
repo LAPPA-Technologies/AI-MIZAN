@@ -2,6 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 
+// Not shown on the website for now (Dec 2026): kept for the phone app. To bring it
+// back, render it in a search form, allow microphone=(self) in next.config.mjs and
+// restore the "Voice search" section of the privacy page (git history, PR 37).
+//
 // Speak instead of typing: uses the browser's own speech recognition (free, no key).
 // The recognised words go into the form's "q" field and the search runs. The button
 // stays hidden on browsers that cannot do it, such as Firefox.
