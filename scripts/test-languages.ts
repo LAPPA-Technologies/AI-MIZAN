@@ -76,7 +76,7 @@ for (const [code, m] of Object.entries(lawMetadata))
 
 /* Number formats */
 const eq = (got: string, want: string) => { if (got.replace(/\u00a0/g, " ") !== want) problems.add(`format: got ${got}, want ${want}`); };
-eq(formatMoney(1234567.5, "ar"), "1.234.567,50 درهم");
+eq(formatMoney(1234567.5, "ar"), "1 234 567,50 درهم");
 eq(formatMoney(9346.35, "fr"), "9 346,35 DH");
 eq(formatMoney(9346.35, "en"), "9,346.35 DH");
 eq(formatPercent(0.005, "ar"), "0,5%");
