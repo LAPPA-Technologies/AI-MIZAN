@@ -1,3 +1,5 @@
+import { PROCEDURE_GUIDES } from "./guidesProcedures";
+
 export interface GuideSection {
   id: string;
   titleAr: string;
@@ -1099,6 +1101,7 @@ If the urgent procedure is insufficient or the amount is significant, file a ful
       },
     ],
   },
+  ...PROCEDURE_GUIDES,
 ];
 
 export const getGuide = (slug: string): Guide | undefined =>
