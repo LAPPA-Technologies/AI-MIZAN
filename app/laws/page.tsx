@@ -35,7 +35,7 @@ const INTRO: T = {
 const BROWSE: T = {
   ar: "تصفح النص (غير مراجع بعد)",
   fr: "Parcourir le texte (non encore vérifié)",
-  en: "Browse the text (not yet checked)",
+  en: "Browse the French text (no official English; not yet checked)",
 };
 const DETAILS: T = { ar: "مراجع النص", fr: "Références du texte", en: "Legal reference" };
 
