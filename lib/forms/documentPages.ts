@@ -9,17 +9,17 @@ export const PAGE_W = 794; // A4 at 96 dpi
 export const PAGE_H = 1123;
 
 export const pageCss = `
-.mzd{--ink:#14213d;--navy:#0b2545;--teal:#0f7c90;--gold:#b98e3e;--line:#d5dbe3;--mute:#5b677a;color:var(--ink);font:400 14px/1.65 "Source Sans 3","Noto Serif Arabic",Arial,sans-serif}
+.mzd{--ink:#14213d;--navy:#0b2545;--teal:#0f7c90;--gold:#b98e3e;--line:#d5dbe3;--mute:#5b677a;color:var(--ink);font:400 14px/1.65 var(--font-source-sans),var(--font-serif-arabic),Arial,sans-serif}
 .mzd,.mzd *{box-sizing:border-box;margin:0;padding:0}
-.mzd[dir=rtl]{font-family:"Noto Serif Arabic","Source Sans 3",serif;font-size:13.5px;line-height:1.8}
+.mzd[dir=rtl]{font-family:var(--font-serif-arabic),var(--font-source-sans),serif;font-size:13.5px;line-height:1.8}
 .mzd-page{position:relative;width:${PAGE_W}px;height:${PAGE_H}px;background:#fff;overflow:hidden;padding:0 68px;display:flex;flex-direction:column}
 .mzd-head{display:flex;align-items:center;justify-content:space-between;padding:40px 0 14px;border-bottom:2px solid var(--navy);position:relative}
 .mzd-head::after{content:"";position:absolute;left:0;right:0;bottom:-6px;border-bottom:1px solid var(--gold)}
 .mzd-brand{display:flex;align-items:center;gap:12px;direction:ltr}
 .mzd-brand img{height:54px;width:auto;display:block}
-.mzd-name{font:700 22px/1.1 "Source Sans 3",Arial,sans-serif;color:var(--navy)}
+.mzd-name{font:700 22px/1.1 var(--font-source-sans),Arial,sans-serif;color:var(--navy)}
 .mzd-name b{color:var(--teal)}
-.mzd-site{font:400 11px/1.5 "Source Sans 3",Arial,sans-serif;color:var(--mute)}
+.mzd-site{font:400 11px/1.5 var(--font-source-sans),Arial,sans-serif;color:var(--mute)}
 .mzd-meta{font-size:12px;line-height:1.75;color:var(--mute);text-align:end}
 .mzd-meta bdi{color:var(--ink);font-weight:600}
 .mzd-run{padding:26px 0 8px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute)}
