@@ -18,29 +18,33 @@ const LABEL: Record<Lang, { start: string; cancel: string; done: string; listeni
 };
 
 // What went wrong, in words, instead of the bar just closing.
-type Problem = "denied" | "noSpeech" | "network" | "unsupported";
+type Problem = "denied" | "noMic" | "noSpeech" | "network" | "unsupported";
 const PROBLEM: Record<Lang, Record<Problem, string>> = {
   ar: {
     denied: "لم يُسمح بالميكروفون. اسمح له في إعدادات المتصفح، أو افتح الموقع في Chrome.",
+    noMic: "لم نجد ميكروفونا يعمل. تأكد أنه موصول وأن تطبيقا آخر لا يستعمله.",
     noSpeech: "لم نسمع شيئا. اضغط على الميكروفون وتحدث مرة أخرى.",
     network: "التعرف على الصوت يحتاج إلى الإنترنت. تحقق من الاتصال.",
     unsupported: "هذا المتصفح لا يدعم البحث بالصوت. جرب Chrome أو اكتب بحثك.",
   },
   fr: {
     denied: "Micro non autorisé. Autorisez-le dans les réglages du navigateur, ou ouvrez le site dans Chrome.",
+    noMic: "Aucun micro utilisable. Vérifiez qu'il est branché et qu'une autre application ne l'utilise pas.",
     noSpeech: "Nous n'avons rien entendu. Appuyez sur le micro et parlez à nouveau.",
     network: "La reconnaissance vocale a besoin d'Internet. Vérifiez la connexion.",
     unsupported: "Ce navigateur ne permet pas la recherche vocale. Essayez Chrome ou écrivez votre recherche.",
   },
   en: {
     denied: "The microphone isn't allowed. Allow it in the browser settings, or open the site in Chrome.",
+    noMic: "No working microphone found. Check it is connected and that no other app is using it.",
     noSpeech: "We didn't hear anything. Tap the microphone and speak again.",
     network: "Voice recognition needs the internet. Check your connection.",
     unsupported: "This browser can't do voice search. Try Chrome, or type your search.",
   },
 };
 const problemFor = (code: string): Problem =>
-  code === "not-allowed" || code === "service-not-allowed" || code === "audio-capture" ? "denied"
+  code === "not-allowed" || code === "service-not-allowed" ? "denied"
+  : code === "audio-capture" ? "noMic"
   : code === "no-speech" || code === "aborted" ? "noSpeech"
   : code === "network" ? "network"
   : "unsupported";
@@ -96,6 +100,8 @@ export default function MicButton({ lang, className = "" }: { lang: Lang; classN
   const [listening, setListening] = useState(false);
   const [text, setText] = useState("");
   const [problem, setProblem] = useState<Problem | null>(null);
+  // The browser's own error code, shown small so a report can name it.
+  const [code, setCode] = useState("");
 
   useEffect(() => {
     if (!problem) return;
@@ -158,6 +164,7 @@ export default function MicButton({ lang, className = "" }: { lang: Lang; classN
           try { r.abort?.(); r.stop(); } catch {}
           rec.current = null;
           setListening(false);
+          setCode(failed);
           setProblem(problemFor(failed));
         }
       }, 10000);
@@ -175,7 +182,7 @@ export default function MicButton({ lang, className = "" }: { lang: Lang; classN
         if (failed && processLocally && !heard) return run(false, speechLang);
         if (failed === "language-not-supported" && speechLang === "ar-MA") return run(false, "ar");
         setListening(false);
-        if (failed && !heard && submitOnEnd.current) setProblem(problemFor(failed));
+        if (failed && !heard && submitOnEnd.current) { setCode(failed); setProblem(problemFor(failed)); }
         if (submitOnEnd.current && input.value.trim()) form.requestSubmit();
       };
       rec.current = r;
@@ -184,6 +191,7 @@ export default function MicButton({ lang, className = "" }: { lang: Lang; classN
       } catch {
         if (processLocally) return run(false, speechLang);
         setListening(false);
+        setCode("start-failed");
         setProblem("unsupported");
       }
     };
@@ -213,7 +221,7 @@ export default function MicButton({ lang, className = "" }: { lang: Lang; classN
     <>
       {problem && !listening && (
         <p role="alert" className="absolute inset-x-0 top-full z-10 mt-2 rounded-xl bg-white px-4 py-3 text-start text-sm leading-relaxed text-rose-800 shadow-lg ring-1 ring-rose-200">
-          {PROBLEM[lang][problem]}
+          {PROBLEM[lang][problem]} <span dir="ltr" className="text-xs text-slate-400">({code})</span>
         </p>
       )}
       {listening && (
